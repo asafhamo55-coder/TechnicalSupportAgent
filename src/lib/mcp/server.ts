@@ -1,3 +1,4 @@
+import type { McpServer } from '@modelcontextprotocol/server'
 import type { ToolDef } from './tools'
 
 export const SERVER_INFO = { name: 'priority-support-agent', version: '0.1.0' }
@@ -11,16 +12,10 @@ Workflow for a ticket:
 5. Reply in chat with a short summary and the case link. For follow-ups, search again and save an updated diagnosis when the picture changes.
 6. When the user says it is solved (or not), call close_case.`
 
-type Registrar = {
-  registerTool(
-    name: string,
-    config: { title: string; description: string; inputSchema: ToolDef['inputSchema'] },
-    handler: (args: unknown) => Promise<unknown>,
-  ): unknown
-}
+type Registrar = Pick<McpServer, 'registerTool'>
 
 export function registerTools(server: Registrar, tools: ToolDef[]): void {
   for (const t of tools) {
-    server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: t.inputSchema }, (args) => t.handler(args))
+    server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: t.inputSchema }, (args: unknown) => t.handler(args))
   }
 }

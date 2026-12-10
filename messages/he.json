@@ -28,7 +28,8 @@
       "fix": "תיקון",
       "agentReasoning": "הסקת הסוכן – ללא מקור",
       "likelihoodLabel": "סבירות: {label}",
-      "copyFix": "העתק את שלבי הפתרון"
+      "copyFix": "העתק את שלבי הפתרון",
+      "sourceSays": "מה כתוב במקור"
     },
     "likelihood": {
       "very_likely": "סביר מאוד",

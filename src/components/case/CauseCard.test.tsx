@@ -92,3 +92,15 @@ test('"Copy fix steps" copies the numbered fix list, and each step has its own c
   // 1 confirm step + 2 fix steps, each with an icon-only Copy button.
   expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(3)
 })
+
+test('a cited step shows what the source says, inline', () => {
+  const quoted = causeWith()
+  quoted.fix[0] = { ...quoted.fix[0], quote: 'Options Menu > Mail > Mail Options > Gmail/Office 365 > Mail Settings' }
+  render(
+    <Intl locale="en">
+      <CauseCard cause={quoted} index={0} sources={[src]} onFeedback={() => {}} />
+    </Intl>,
+  )
+  expect(screen.getAllByText('What the source says').length).toBeGreaterThan(0)
+  expect(screen.getByText('Options Menu > Mail > Mail Options > Gmail/Office 365 > Mail Settings')).toBeInTheDocument()
+})

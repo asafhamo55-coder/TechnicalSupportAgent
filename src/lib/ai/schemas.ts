@@ -30,7 +30,13 @@ export function isTaxonomyKey(v: string): v is TaxonomyKey {
   return (TAXONOMY as readonly string[]).includes(v)
 }
 
-const Step = z.object({ text: z.string(), sourceIds: z.array(z.string()), agentReasoning: z.boolean() })
+const Step = z.object({
+  text: z.string(),
+  sourceIds: z.array(z.string()),
+  agentReasoning: z.boolean(),
+  /** Short verbatim passage from the cited source that this step relies on. */
+  quote: z.string().optional(),
+})
 
 const Cause = z.object({
   title: z.string(),

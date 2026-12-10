@@ -37,3 +37,12 @@ test('instructions put reproduce first, then pinpoint, then guide the customer',
   expect(at('1. Reproduce')).toBeLessThan(at('2. Pinpoint'))
   expect(at('2. Pinpoint')).toBeLessThan(at('3. Guide the customer'))
 })
+
+test('sets a top-tier standard: embed source content, quote it, exact paths, few sharp questions', () => {
+  const text = buildDiagnosisInstructions({ locale: 'en', playbook: '' })
+  expect(text).toMatch(/`quote`/)
+  expect(text).toMatch(/never just "see the document"/i)
+  expect(text).toMatch(/exact menu path/i)
+  expect(text).toMatch(/at most 3/i)
+  expect(text).toMatch(/version/i)
+})

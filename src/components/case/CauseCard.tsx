@@ -110,6 +110,15 @@ export function StepItem({
             <SourceChip key={s.itemId} item={s} />
           ))}
         </div>
+        {cited.length > 0 && (step.quote || cited.some((s) => s.snippet)) ? (
+          <details open={Boolean(step.quote)} className="rounded-md border-s-2 border-teal-brand bg-subtle px-3 py-2 text-sm">
+            <summary className="cursor-pointer font-medium text-foreground-secondary">{t('sourceSays')}</summary>
+            <div className="mt-1 flex items-start gap-1">
+              <blockquote className="flex-1 whitespace-pre-wrap text-foreground">{step.quote ?? cited.find((s) => s.snippet)?.snippet}</blockquote>
+              <CopyButton text={step.quote ?? cited.find((s) => s.snippet)?.snippet ?? ''} iconOnly />
+            </div>
+          </details>
+        ) : null}
       </div>
       {control}
     </li>

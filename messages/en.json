@@ -28,7 +28,8 @@
       "fix": "Fix",
       "agentReasoning": "Agent reasoning – no source",
       "likelihoodLabel": "Likelihood: {label}",
-      "copyFix": "Copy fix steps"
+      "copyFix": "Copy fix steps",
+      "sourceSays": "What the source says"
     },
     "likelihood": {
       "very_likely": "Very likely",

@@ -9,7 +9,12 @@ const LIKELIHOOD_ORDER: DiagnosisCause['likelihood'][] = ['unlikely', 'possible'
 export function enforceCitations(d: Diagnosis, retrievedIds: Set<string>): Diagnosis {
   const fixStep = (s: DiagnosisStep): DiagnosisStep => {
     const sourceIds = s.sourceIds.filter((id) => retrievedIds.has(id))
-    return { ...s, sourceIds, agentReasoning: sourceIds.length === 0 ? true : s.agentReasoning }
+    // A quote is only shown when its source is real; an unverifiable quote is dropped.
+    if (sourceIds.length === 0) {
+      const { quote: _dropped, ...rest } = s
+      return { ...rest, sourceIds, agentReasoning: true }
+    }
+    return { ...s, sourceIds }
   }
   return {
     ...d,

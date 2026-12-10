@@ -51,3 +51,16 @@ test('shows what was read from the ticket and uses it in the reproduce steps', (
   expect(screen.getByText('Cloud')).toBeInTheDocument()
   expect(screen.getAllByText(/the same invoice/).length).toBeGreaterThan(0)
 })
+
+test('related knowledge shows the relevant passage, not just a link', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel
+        text="Invoices stopped sending by mail, error 535 5.7.3"
+        locale="en"
+        related={[{ itemId: 'k1', title: 'Send Mail', sourceUrl: 'https://x', trustTier: 'official', docType: 'dev_doc', updatedAt: null, priorityVersions: [], snippet: 'Use MAILMSG to send a message to a user or an email address.', caseId: null }]}
+      />
+    </Intl>,
+  )
+  expect(screen.getByText('Use MAILMSG to send a message to a user or an email address.')).toBeInTheDocument()
+})

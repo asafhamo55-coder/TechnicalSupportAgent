@@ -105,8 +105,14 @@ export function AssistPanel({ text, locale, related }: { text: string; locale: '
             ) : (
               <ul className="flex flex-col gap-2">
                 {related.map((r) => (
-                  <li key={r.itemId} className="flex flex-col gap-1">
+                  <li key={r.itemId} className="flex flex-col gap-1.5 rounded-md border-s-2 border-teal-brand bg-subtle px-3 py-2">
                     <span className="text-sm font-medium">{r.title}</span>
+                    {r.snippet && (
+                      <div className="flex items-start gap-1">
+                        <p className="line-clamp-5 flex-1 whitespace-pre-wrap text-sm text-foreground">{r.snippet}</p>
+                        <CopyButton text={r.snippet} iconOnly />
+                      </div>
+                    )}
                     <SourceChip item={r} />
                   </li>
                 ))}

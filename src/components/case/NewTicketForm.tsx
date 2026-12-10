@@ -6,6 +6,8 @@ import { Button } from '@/ui/components/Button'
 import { Input } from '@/ui/components/Input'
 import { Textarea } from '@/ui/components/Textarea'
 import { Alert } from '@/ui/components/Alert'
+import { Card } from '@/ui/components/Card'
+import { ChevronDown, SendHorizontal } from 'lucide-react'
 import { createCaseAction, type CreateCaseState } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
@@ -17,8 +19,9 @@ const SEARCH_DEBOUNCE_MS = 700
 const ANALYZE_DEBOUNCE_MS = 1500
 const ANALYZE_MIN_CHARS = 40
 
-const field = 'flex flex-col gap-1.5 text-sm font-medium'
-const select = 'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-base'
+const field = 'flex min-w-0 flex-col gap-1.5 text-sm font-medium text-foreground'
+const select =
+  'min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-base text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
   const t = useTranslations('newTicket')
@@ -78,69 +81,92 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
   }, [text, locale])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <form action={action} className="flex flex-col gap-4">
+    // Desktop: ticket box and guidance side by side, the guidance column sticky with its own scroll so
+    // it stays beside the text being typed. Phone: one column, guidance under the ticket box.
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
+      <form action={action} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
         <input type="hidden" name="locale" value={locale} />
-        <div className={field}>
-          <label htmlFor="ticket-body">{t('body')}</label>
-          <Textarea
-            id="ticket-body"
-            name="body"
-            required
-            minLength={10}
-            rows={10}
-            className="text-base"
-            aria-describedby="ticket-body-hint"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <span id="ticket-body-hint" className="text-xs font-normal text-muted">
-            {t('bodyHint')}
-          </span>
-        </div>
-        <details className="rounded-md border border-border p-3" open={autoFilled || undefined}>
-          <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t('more')}</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className={field}>
-              {t('version')}
-              <Input
-                name="priorityVersion"
-                placeholder={t('versionHint')}
-                pattern="\d{2}\.\d"
-                dir="ltr"
-                inputMode="decimal"
-                value={value('priorityVersion')}
-                onChange={edit('priorityVersion')}
-              />
+        <Card className="flex flex-col gap-4 p-4 sm:p-5">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="ticket-body" className="text-base font-semibold text-foreground">
+              {t('body')}
             </label>
-            <label className={field}>
-              {t('label')}
-              <Input name="label" maxLength={80} />
-            </label>
-            <label className={field}>
-              {t('deployment')}
-              <select name="deployment" value={value('deployment')} onChange={edit('deployment')} className={select}>
-                <option value="unknown">{t('unknown')}</option>
-                <option value="cloud">{t('cloud')}</option>
-                <option value="onprem">{t('onprem')}</option>
-              </select>
-            </label>
-            <label className={field}>
-              {t('interface')}
-              <select name="interface" value={value('interface')} onChange={edit('interface')} className={select}>
-                <option value="unknown">{t('unknown')}</option>
-                <option value="web">{t('web')}</option>
-                <option value="windows">{t('windows')}</option>
-              </select>
-            </label>
+            <Textarea
+              id="ticket-body"
+              name="body"
+              required
+              minLength={10}
+              rows={10}
+              dir="auto"
+              className="min-h-56 text-base leading-relaxed"
+              aria-describedby="ticket-body-hint"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <span id="ticket-body-hint" className="text-sm text-muted">
+              {t('bodyHint')}
+            </span>
           </div>
-        </details>
-        {state.error && <Alert variant="error">{t('invalid', { fields: state.error })}</Alert>}
-        <Button type="submit" size="lg" disabled={pending}>
-          {t('submit')}
-        </Button>
+          <details className="group rounded-lg border border-border bg-subtle/50" open={autoFilled || undefined}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <span className="flex flex-col py-2 sm:flex-row sm:items-center sm:gap-2">
+                {t('more')}
+                {autoFilled && <span className="text-xs font-normal text-muted">{t('autoFilled')}</span>}
+              </span>
+              <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-3 px-3 pb-3 pt-1 sm:grid-cols-2">
+              <label className={field}>
+                {t('version')}
+                <Input
+                  name="priorityVersion"
+                  placeholder={t('versionHint')}
+                  pattern="\d{2}\.\d"
+                  dir="ltr"
+                  inputMode="decimal"
+                  className="min-h-11"
+                  value={value('priorityVersion')}
+                  onChange={edit('priorityVersion')}
+                />
+              </label>
+              <label className={field}>
+                {t('label')}
+                <Input name="label" maxLength={80} className="min-h-11" />
+              </label>
+              <label className={field}>
+                {t('deployment')}
+                <select name="deployment" value={value('deployment')} onChange={edit('deployment')} className={select}>
+                  <option value="unknown">{t('unknown')}</option>
+                  <option value="cloud">{t('cloud')}</option>
+                  <option value="onprem">{t('onprem')}</option>
+                </select>
+              </label>
+              <label className={field}>
+                {t('interface')}
+                <select name="interface" value={value('interface')} onChange={edit('interface')} className={select}>
+                  <option value="unknown">{t('unknown')}</option>
+                  <option value="web">{t('web')}</option>
+                  <option value="windows">{t('windows')}</option>
+                </select>
+              </label>
+            </div>
+          </details>
+          {state.error && <Alert variant="error">{t('invalid', { fields: state.error })}</Alert>}
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-sm text-muted">{t('submitHint')}</span>
+            <Button type="submit" size="lg" disabled={pending} loading={pending} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
+              {t('submit')}
+            </Button>
+          </div>
+        </Card>
       </form>
-      <AssistPanel text={text} locale={locale} related={related} analysis={analysis} />
+      <AssistPanel
+        text={text}
+        locale={locale}
+        related={related}
+        analysis={analysis}
+        className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain"
+      />
     </div>
   )
 }

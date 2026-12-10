@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { Page } from '@/ui/components/Page'
 import { NewTicketForm } from '@/components/case/NewTicketForm'
 
 export default async function NewTicketPage({ params }: { params: Promise<{ locale: 'he' | 'en' }> }) {
@@ -6,9 +7,8 @@ export default async function NewTicketPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale)
   const t = await getTranslations('newTicket')
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{t('heading')}</h1>
+    <Page width="wide" title={t('heading')} description={t('intro')}>
       <NewTicketForm locale={locale} />
-    </main>
+    </Page>
   )
 }

@@ -1,9 +1,11 @@
 'use client'
 
-import { Bot, ListChecks, MessageSquareText, RotateCcw } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { isTaxonomyKey, type Diagnosis } from '@/lib/ai/schemas'
 import { Badge } from '@/ui/components/Badge'
+import { Card } from '@/ui/components/Card'
+import { StepMarker, StepTitleText, splitStepTitle } from '@/components/common/StepTitle'
 import { CauseCard, StepItem } from './CauseCard'
 import { CopyButton, formatSteps } from '@/components/common/CopyButton'
 import { NeedFromCustomer } from './NeedFromCustomer'
@@ -28,36 +30,34 @@ export function DiagnosisView({
   const category = isTaxonomyKey(diagnosis.category) ? diagnosis.category : 'other'
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col items-start gap-2">
-        <Badge variant="default" size="md">
-          {t(`taxonomy.${category}`)}
-        </Badge>
-        <p className="whitespace-pre-wrap text-base text-foreground">{diagnosis.summary}</p>
-      </header>
+    <div className="flex flex-col gap-8">
+      <Card variant="subtle" className="flex flex-col items-start gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t('caseView.diagnosis')}</span>
+          <Badge variant="default" size="md">
+            {t(`taxonomy.${category}`)}
+          </Badge>
+        </div>
+        <p className="whitespace-pre-wrap text-base leading-7 text-foreground">{diagnosis.summary}</p>
+      </Card>
 
       {diagnosis.reproduce.length > 0 && (
-        <section aria-labelledby="step-reproduce" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="step-reproduce" className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <RotateCcw aria-hidden className="size-5 text-primary" />
-              {t('case.step1')}
-            </h2>
-            <CopyButton text={formatSteps(diagnosis.reproduce.map((s) => s.text))} label={t('case.copyReproduce')} variant="secondary" />
-          </div>
-          <ol className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-            {diagnosis.reproduce.map((s, i) => (
-              <StepItem key={i} step={s} n={i + 1} sources={sources} />
-            ))}
-          </ol>
-        </section>
+        <StepSection
+          id="step-reproduce"
+          title={t('case.step1')}
+          action={<CopyButton text={formatSteps(diagnosis.reproduce.map((s) => s.text))} label={t('case.copyReproduce')} variant="secondary" />}
+        >
+          <Card className="p-4 sm:p-5">
+            <ol className="flex flex-col gap-4">
+              {diagnosis.reproduce.map((s, i) => (
+                <StepItem key={i} step={s} n={i + 1} sources={sources} />
+              ))}
+            </ol>
+          </Card>
+        </StepSection>
       )}
 
-      <section aria-labelledby="step-pinpoint" className="flex flex-col gap-3">
-        <h2 id="step-pinpoint" className="flex items-center gap-2 text-base font-semibold text-foreground">
-          <Bot aria-hidden className="size-5 text-primary" />
-          {t('case.step2')}
-        </h2>
+      <StepSection id="step-pinpoint" title={t('case.step2')}>
         <ol className="flex flex-col gap-3">
           {diagnosis.causes.map((cause, i) => (
             <li key={i}>
@@ -65,15 +65,11 @@ export function DiagnosisView({
             </li>
           ))}
         </ol>
-      </section>
+      </StepSection>
 
-      <section aria-labelledby="step-customer" className="flex flex-col gap-3">
-        <h2 id="step-customer" className="flex items-center gap-2 text-base font-semibold text-foreground">
-          <MessageSquareText aria-hidden className="size-5 text-primary" />
-          {t('case.step3')}
-        </h2>
+      <StepSection id="step-customer" title={t('case.step3')}>
         {diagnosis.customerSteps.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
+          <Card className="flex flex-col gap-2 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <ListChecks aria-hidden className="size-4 text-muted" />
@@ -81,20 +77,39 @@ export function DiagnosisView({
               </h3>
               <CopyButton text={formatSteps(diagnosis.customerSteps)} label={t('case.copyCustomerSteps')} variant="secondary" />
             </div>
-            <ol className="flex flex-col gap-1">
+            <ol className="flex flex-col">
               {diagnosis.customerSteps.map((s, i) => (
-                <li key={i} className="flex items-start gap-2 text-base">
-                  <span className="mt-2.5 w-5 shrink-0 text-muted">{i + 1}.</span>
-                  <span className="flex-1 py-2.5">{s}</span>
+                <li key={i} className="-mx-2 flex items-start gap-2 rounded-lg px-2 text-base hover:bg-subtle/70">
+                  <span className="num mt-2.5 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
+                  <span className="min-w-0 flex-1 py-2.5">{s}</span>
                   <CopyButton text={s} iconOnly />
                 </li>
               ))}
             </ol>
-          </div>
+          </Card>
         )}
         <NeedFromCustomer items={diagnosis.needFromCustomer} locale={locale} />
         <Recommendations recommendations={diagnosis.recommendations} replyDraft={diagnosis.customerReplyDraft} />
-      </section>
+      </StepSection>
     </div>
+  )
+}
+
+/** A numbered working step: marker + h2 + optional action, then its cards. */
+function StepSection({ id, title, action, children }: { id: string; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  const [n] = splitStepTitle(title)
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <StepMarker n={n} />
+          <h2 id={id} className="text-lg font-semibold tracking-[-0.01em] text-foreground">
+            <StepTitleText title={title} />
+          </h2>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
   )
 }

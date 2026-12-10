@@ -28,6 +28,15 @@ export type KnowledgeInput = {
   caseId?: string
 }
 
+/** One ranked chunk from a single retrieval list (vector or keyword). rank is 1-based. */
+export type Hit = {
+  chunkId: string
+  itemId: string
+  trustTier: TrustTier
+  priorityVersions: string[]
+  rank: number
+}
+
 export type RetrievedItem = {
   itemId: string
   title: string

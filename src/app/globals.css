@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Intentionally empty beyond the directives. Every token (colour — light
+   and dark — type, radius, shadow, motion) is emitted by the shared
+   Tailwind preset from src/tokens.ts; see
+   docs/specs/2026-10-15-design-system-v2.md. */

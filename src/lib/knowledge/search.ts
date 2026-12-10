@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { embed } from './embed'
 import { fuseResults } from './fuse'
 import { extractErrorCodes } from './codes'
+import { bestPassage } from './passage'
 import type { DocType, Hit, RetrievedItem, TrustTier } from './types'
 
 const CANDIDATES = 40
@@ -56,7 +57,8 @@ export async function searchKnowledge(
         docType: i.doc_type as DocType,
         updatedAt: (i.updated_at as string | null) ?? null,
         priorityVersions: (i.priority_versions as string[] | null) ?? [],
-        snippet: (textById.get(h.chunkId) ?? '').slice(0, SNIPPET_CHARS),
+        // The sentences that answer this query, not the chunk's first characters.
+        snippet: bestPassage(textById.get(h.chunkId) ?? '', query, SNIPPET_CHARS),
         caseId: (i.case_id as string | null) ?? null,
       },
     ]

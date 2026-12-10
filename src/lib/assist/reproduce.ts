@@ -26,35 +26,68 @@ const WHO = {
   any: { en: 'any affected user', he: 'משתמש שנתקל בבעיה' },
 }
 
-const MAX_STEPS = 6
+const MAX_STEPS = 5
 const MAX_AREA_STEPS = 3
+// Area steps that a partial-failure step already covers.
+const COVERED_BY_PARTIAL = /single failing line|לשורה הבודדת/
 
-/** Concrete, numbered reproduce steps built from the detected area and what the ticket says. */
-export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, locale: Locale): string[] {
+export type ReproducePlan = { setup: string; steps: string[] }
+
+/**
+ * Reproduce plan for this ticket. The environment goes in `setup`; step 1 is the most telling action
+ * for the issue (isolate a failing vs a working record, the area's key test, …), so it differs per ticket.
+ */
+export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, locale: Locale): ReproducePlan {
   const he = locale === 'he'
   const env = ENV[facts.deployment ?? 'unknown'][locale]
   const who = WHO[facts.scope === 'one' ? 'one' : facts.scope === 'some' ? 'some' : 'any'][locale]
   const version = facts.version ? (he ? ` בגרסה ${facts.version}` : ` on version ${facts.version}`) : ''
   const iface = facts.interface ? (he ? `, בממשק ${facts.interface === 'web' ? 'Web' : 'Windows'}` : `, in the ${facts.interface === 'web' ? 'Web' : 'Windows'} interface`) : ''
   const doc = (facts.documents[0] ? DOC[facts.documents[0]] : ANY_DOC)[locale]
+  const setup = he ? `הכנה: ${env}${version}${iface}, כ${who}.` : `Setup: ${env}${version}${iface}, as ${who}.`
 
-  const steps: string[] = [he ? `עבוד ב${env}${version}${iface}, כ${who}.` : `Work in ${env}${version}${iface}, as ${who}.`]
+  const steps: string[] = []
+  const p = facts.partial
+  if (p) {
+    steps.push(
+      he
+        ? `קח רשומה אחת שנכשלת ורשומה אחת שעוברת תקין (${p.failed} מתוך ${p.total} נכשלות), והרץ כל אחת לבד.`
+        : `Take one record that fails and one that loads fine (${p.failed} of ${p.total} fail), and run each on its own.`,
+    )
+  }
+  if (facts.errorHint) {
+    steps.push(
+      p
+        ? he
+          ? `השווה בין השתיים: מה שונה ב${facts.errorHint}?`
+          : `Compare the two: what is different in their ${facts.errorHint}?`
+        : he
+          ? `בדוק את ${facts.errorHint} ברשומה שנכשלת והשווה לרשומה שעובדת.`
+          : `Check the ${facts.errorHint} in the failing record and compare it with one that works.`,
+    )
+  }
 
-  const area = categories.flatMap((c) => GUIDANCE[c].reproduce).slice(0, MAX_AREA_STEPS)
-  const core = area.length > 0 ? area : [GENERIC_REPRODUCE[0]]
-  steps.push(...core.map((t) => t[locale].replaceAll('{doc}', doc)))
+  const area = categories
+    .flatMap((c) => GUIDANCE[c].reproduce)
+    .map((t) => t[locale].replaceAll('{doc}', doc))
+    .filter((t) => !(p && COVERED_BY_PARTIAL.test(t)))
+    .slice(0, MAX_AREA_STEPS)
+  steps.push(...(area.length > 0 || steps.length > 0 ? area : [GENERIC_REPRODUCE[0][locale]]))
 
+  // Checks at the end carry the most signal, so they are kept when area steps are trimmed.
+  const checks: string[] = []
   const expected = facts.messages[0] ?? facts.codes[0]
-  if (expected) steps.push(he ? `ודא שמתקבלת בדיוק ההודעה: "${expected}".` : `Confirm you get exactly: "${expected}".`)
+  if (expected) checks.push(he ? `ודא שמתקבלת בדיוק ההודעה: "${expected}".` : `Confirm you get exactly: "${expected}".`)
   if (facts.scope === 'some' || facts.scope === 'one')
-    steps.push(he ? 'חזור על אותם שלבים עם משתמש שאין לו את הבעיה, והשווה את ההגדרות שלו.' : 'Repeat the same steps as a user who does not have the problem, and compare their settings.')
+    checks.push(he ? 'חזור על אותם שלבים עם משתמש שאין לו את הבעיה, והשווה את ההגדרות שלו.' : 'Repeat the same steps as a user who does not have the problem, and compare their settings.')
   if (facts.afterUpgrade) {
     const to = facts.version ? (he ? ` ל-${facts.version}` : ` to ${facts.version}`) : ''
-    steps.push(
+    checks.push(
       he
         ? `בדוק אם זה עבד לפני השדרוג${to}: ודא שה-CU העדכני הותקן וחפש את התחום הזה בהערות הגרסה.`
         : `Check whether it worked before the upgrade${to}: confirm the latest CU is installed and look for this area in the release notes.`,
     )
   }
-  return [...new Set(steps)].slice(0, MAX_STEPS)
+  const lead = [...new Set(steps)].slice(0, Math.max(1, MAX_STEPS - checks.length))
+  return { setup, steps: [...lead, ...checks].slice(0, MAX_STEPS) }
 }

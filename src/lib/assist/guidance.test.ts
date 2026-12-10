@@ -63,3 +63,11 @@ test('questions the ticket already answers are not suggested again', async () =>
   expect(g.questions.some((q) => /all users or only some/.test(q))).toBe(false)
   expect(g.questions.some((q) => /exact error message/.test(q))).toBe(false)
 })
+
+test('an error already described in the ticket is not asked about again', async () => {
+  const { extractTicketFacts } = await import('./facts')
+  const text = 'Journal entry import fails on 40 of 900 lines. Error mentions transaction date. 25.1 cloud.'
+  const g = getGuidance(['interfaces'], 'en', extractTicketFacts(text))
+  expect(g.questions.some((q) => /What error appears/.test(q))).toBe(false)
+  expect(g.questions.some((q) => /exact error message/.test(q))).toBe(false)
+})

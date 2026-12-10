@@ -35,3 +35,10 @@ test('returns at most two categories, strongest first', () => {
   expect(r.length).toBeLessThanOrEqual(2)
   expect(r).toContain('email')
 })
+
+const JOURNAL = "Our monthly journal entry import from the payroll system fails. The interface report shows errors only on about 40 of 900 lines. The file looks identical to last month's. Error mentions transaction date. 25.1 cloud."
+
+test('"interface report" / "error report" is not the Reports area', () => {
+  expect(detectCategories(JOURNAL)).toEqual(['interfaces'])
+  expect(detectCategories('דוח שגיאות הטעינה מציג שגיאה בקליטת קובץ')).toEqual(['interfaces'])
+})

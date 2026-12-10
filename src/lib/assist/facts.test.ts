@@ -31,6 +31,18 @@ test('web interface and a single user', () => {
 
 test('nothing to extract gives empty facts', () => {
   expect(extractTicketFacts('Priority is not working well. Please fix ASAP.')).toEqual({
-    version: null, deployment: null, interface: null, scope: null, afterUpgrade: false, documents: [], messages: [], codes: [],
+    version: null, deployment: null, interface: null, scope: null, afterUpgrade: false, documents: [], messages: [], codes: [], partial: null, errorHint: null,
   })
+})
+
+test('reads a partial failure and an unquoted error description', () => {
+  const f = extractTicketFacts('The interface report shows errors only on about 40 of 900 lines. Error mentions transaction date. 25.1 cloud.')
+  expect(f.partial).toEqual({ failed: 40, total: 900 })
+  expect(f.errorHint).toBe('transaction date')
+})
+
+test('Hebrew partial failure and error description', () => {
+  const f = extractTicketFacts('נכשלות 12 מתוך 300 שורות. השגיאה מדברת על תאריך ערך.')
+  expect(f.partial).toEqual({ failed: 12, total: 300 })
+  expect(f.errorHint).toBe('תאריך ערך')
 })

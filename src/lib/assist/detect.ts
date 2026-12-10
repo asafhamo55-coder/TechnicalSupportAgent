@@ -24,14 +24,19 @@ const SIGNALS: Partial<Record<TaxonomyKey, RegExp[]>> = {
   mobile: [/\bmobile|android|iphone|\bapk\b|app generator|applet/i, /מובייל|נייד|יישומון/],
   web_interface: [/\bbrowser|chrome|edge|web interface|priority web|plugin\b/i, /דפדפן|ממשק web/],
   reports: [/\breport|analytics|dashboard|portal\b/i, /דוח|דו"ח|דשבורד|אנליטיקס/],
-  payments: [/\bshva|credit card|sepa|nacha|bank (file|interface)|payroll/i, /שב"א|אשראי|קובץ בנק|שכר|מס"ב/],
+  // "payroll" alone is usually just where an import file comes from, so it is not a payments signal.
+  payments: [/\bshva|credit card|sepa|nacha|bank (file|interface)/i, /שב"א|אשראי|קובץ בנק|מס"ב/],
 }
 
 const MIN_CHARS = 8
 const MAX_RESULTS = 2
 
-export function detectCategories(text: string): TaxonomyKey[] {
-  if (text.trim().length < MIN_CHARS) return []
+// Phrases that contain an area word without being about that area ("interface report" is not Reports).
+const NOT_A_SIGNAL = [/\b(interface|error|load(ing)?|import)\s+(error\s+)?reports?\b/gi, /דו"?ח(ות)?\s+(ה)?(שגיאות|טעינה|הטעינה|ממשק)/g]
+
+export function detectCategories(input: string): TaxonomyKey[] {
+  if (input.trim().length < MIN_CHARS) return []
+  const text = NOT_A_SIGNAL.reduce((t, re) => t.replace(re, ' interface '), input)
   const scored = (Object.entries(SIGNALS) as [TaxonomyKey, RegExp[]][])
     .map(([key, patterns]) => ({ key, score: patterns.filter((p) => p.test(text)).length }))
     .filter((s) => s.score > 0)

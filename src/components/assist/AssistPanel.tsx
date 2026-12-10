@@ -72,7 +72,7 @@ export function AssistPanel({ text, locale, related }: { text: string; locale: '
   const started = text.trim().length >= 8
   const facts = extractTicketFacts(text)
   const { questions, checks } = getGuidance(categories, locale, facts)
-  const reproduce = buildReproduce(categories, facts, locale)
+  const plan = buildReproduce(categories, facts, locale)
   const message = formatCustomerMessage(questions.map((question) => ({ question, why: '' })), locale)
 
   return (
@@ -89,8 +89,12 @@ export function AssistPanel({ text, locale, related }: { text: string; locale: '
           {categories.length > 0 && (
             <p className="text-sm font-medium">{t('assist.area', { areas: categories.map((c) => t(`taxonomy.${c}`)).join(', ') })}</p>
           )}
-          <Step title={t('assist.step1')} action={<CopyButton text={formatSteps(reproduce)} label={t('assist.copyReproduce')} variant="secondary" />}>
-            <CopyList items={reproduce} />
+          <Step
+            title={t('assist.step1')}
+            action={<CopyButton text={`${plan.setup}\n${formatSteps(plan.steps)}`} label={t('assist.copyReproduce')} variant="secondary" />}
+          >
+            <p className="text-sm text-muted">{plan.setup}</p>
+            <CopyList items={plan.steps} />
           </Step>
           <Step title={t('assist.step2')}>
             {checks.length > 0 && (

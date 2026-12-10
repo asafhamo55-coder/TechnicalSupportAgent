@@ -6,7 +6,8 @@ import type { TicketFacts } from './facts'
  * Hand-written from the playbooks and Priority docs; Claude gives the tailored diagnosis afterwards.
  * DRAFT — pending Asaf review, same as the playbooks.
  */
-type Text = { en: string; he: string }
+/** `askedFor: 'error'` marks a question the ticket answers when it already describes the error. */
+type Text = { en: string; he: string; askedFor?: 'error' }
 type Entry = { reproduce: Text[]; questions: Text[]; checks: Text[] }
 
 const q = (en: string, he: string): Text => ({ en, he })
@@ -107,7 +108,7 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
     ],
     questions: [
       q('Which interface (form load) and which file? Can you send a sample file?', 'איזה ממשק (טעינה) ואיזה קובץ? אפשר לשלוח קובץ לדוגמה?'),
-      q('What error appears in the interface error report?', 'איזו שגיאה מופיעה בדוח שגיאות הטעינה?'),
+      { ...q('What error appears in the interface error report?', 'איזו שגיאה מופיעה בדוח שגיאות הטעינה?'), askedFor: 'error' },
     ],
     checks: [
       q('Run the load for a single line to isolate the failing record.', 'להריץ טעינה של שורה אחת כדי לבודד את הרשומה הבעייתית.'),
@@ -250,7 +251,7 @@ function alreadyAnswered(facts: TicketFacts | undefined): Set<number> {
   if (!facts) return known
   if (facts.version && facts.deployment) known.add(0)
   if (facts.interface) known.add(1)
-  if (facts.messages.length > 0 || facts.codes.length > 0) known.add(2)
+  if (facts.messages.length > 0 || facts.codes.length > 0 || facts.errorHint) known.add(2)
   if (facts.scope) known.add(4)
   return known
 }
@@ -263,7 +264,15 @@ export function getGuidance(
   const entries = categories.map((c) => GUIDANCE[c])
   const answered = alreadyAnswered(facts)
   // Keep room for the two basic questions (version/deployment, interface) whatever the area.
-  const specific = [...new Set(entries.flatMap((e) => e.questions).map((t) => t[locale]))].slice(0, MAX_QUESTIONS - 2)
+  const errorKnown = answered.has(2)
+  const specific = [
+    ...new Set(
+      entries
+        .flatMap((e) => e.questions)
+        .filter((t) => !(errorKnown && t.askedFor === 'error'))
+        .map((t) => t[locale]),
+    ),
+  ].slice(0, MAX_QUESTIONS - 2)
   const questions = [...specific, ...GENERIC.filter((_, i) => !answered.has(i)).map((t) => t[locale])]
   const checks = entries.flatMap((e) => e.checks).map((t) => t[locale])
   const reproduce = [...entries.flatMap((e) => e.reproduce), ...GENERIC_REPRODUCE].map((t) => t[locale])

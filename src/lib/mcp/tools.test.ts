@@ -25,7 +25,7 @@ function fakeDeps(over: Partial<McpDeps> = {}): McpDeps {
     getKnowledgeItem: vi.fn(async () => null),
     findSimilarCases: vi.fn(async () => []),
     createCase: vi.fn(async () => ({ caseId: 'c1' })),
-    getCase: vi.fn(async () => ({ id: 'c1', locale: 'en' })),
+    getCase: vi.fn(async () => ({ id: 'c1', locale: 'en' as const })),
     existingKnowledgeIds: vi.fn(async (ids: string[]) => new Set(ids.filter((i) => i === 'real'))),
     saveDiagnosis: vi.fn(async () => ({ diagnosisId: 'd1' })),
     recordStepFeedback: vi.fn(async () => {}),

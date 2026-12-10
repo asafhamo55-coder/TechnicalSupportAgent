@@ -480,3 +480,76 @@ test('unresolved never ranks as verified', () => {
 
 - **Spec coverage in this plan:** intent/case flow (§1, §6 screens 1–4), bilingual (§6), trust tiers and citations (§5, §8), anti-goals (Review Focus 3–5), Email playbook (§7), Developer Portal source (§5 #3), verified fixes (§5 #10), architecture (§9), privacy (§10).
 - **Deferred to Plans 2–4 by design:** sources #1, 2, 4–9; Knowledge/Sources/Insights screens; contradiction detector; ⌘K palette; web and Telegram Save-to-knowledge; the bilingual glossary (it needs the Xpert KB pairs, so it lands in Plan 2); the 30-ticket evaluation set (Plan 2, once the KB has content).
+
+---
+
+## Amendment A (2026-12-10): no Anthropic API — Claude connector instead (spec §13)
+
+This amendment overrides the tasks below where they conflict. Global Constraints change as follows:
+- The diagnosis/chat/close **API-model** lines and the Haiku line are void.
+- The app has **no** `@anthropic-ai/sdk` dependency and no `ANTHROPIC_API_KEY`.
+- New env var: `MCP_SECRET`, at least 32 random URL-safe characters.
+
+**Task 6 (amended):** after `createCase`, the case page shows **"Open in Claude"**, which links to `https://claude.ai/new?q=` + `encodeURIComponent(openInClaudePrompt(caseId, locale))`. No Inngest event is sent.
+- `openInClaudePrompt(caseId: string, locale: 'he'|'en'): string` returns, in the UI locale, "Diagnose Priority support case <caseId> using the Priority Support Agent connector: call get_case, then follow get_instructions."
+- Test: the prompt contains the case id and is in the correct language (English: contains "Diagnose"; Hebrew: contains "אבחן").
+- The diagnosis row is no longer created at intake; `save_diagnosis` creates it.
+
+**Task 7 (amended):** keep `Diagnosis`, `TAXONOMY`, `enforceCitations`. Replace `buildDiagnosisPrompt` with `buildDiagnosisInstructions({ locale, playbook })`. Add `parseDiagnosisSubmission(raw, retrievedIds)`. There is no `runDiagnosis`, Anthropic client or Inngest diagnose function.
+
+**Task 8 (amended):**
+- Remove `translateText` and the Translate button.
+- The page states are now:
+  - "No diagnosis yet": an "Open in Claude" button, with polling every 5s;
+  - `ready`: the saved diagnosis.
+  The `pending`/`failed` states are removed.
+- Diagnoses are versioned: each `save_diagnosis` inserts a new row and the page shows the latest.
+
+**Task 9 (replaced): Claude connector (MCP server)**
+- **Files:** `src/lib/mcp/{auth,tools,server}.ts`, `src/app/mcp/[key]/[transport]/route.ts`; tests `src/lib/mcp/{auth,tools}.test.ts`.
+- **Deps:** `mcp-handler`, `@modelcontextprotocol/sdk`.
+- **Interfaces:**
+  - `isValidMcpKey(key: string, secret = process.env.MCP_SECRET): boolean`. Constant-time comparison (`crypto.timingSafeEqual` on equal-length buffers); false when the secret is unset or shorter than 32 characters.
+  - `registerTools(server, deps)` registers these tools. `deps` holds repo and search functions so tests use fakes.
+    | Tool | Input schema | Behavior |
+    |---|---|---|
+    | `get_instructions` | `{ locale: 'he'\|'en' }` | Returns `buildDiagnosisInstructions` plus the playbooks text |
+    | `search_knowledge` | `{ query: string; versionHint?: string; k?: number (1–20, default 8) }` | Returns RetrievedItem[] as JSON |
+    | `get_knowledge_item` | `{ id: uuid }` | Full body plus metadata |
+    | `find_similar_cases` | `{ query: string }` | Searches verified fixes and open cases |
+    | `create_case` | NewCaseInput minus files | Returns `{ caseId, url }` |
+    | `get_case` | `{ caseId }` | Body, metadata, latest diagnosis, step feedback |
+    | `save_diagnosis` | `{ caseId; diagnosis; retrievedIds: string[] }` | Runs `parseDiagnosisSubmission` (citations restricted to `retrievedIds` that exist in `knowledge_items`); on failure returns `isError: true` with the zod error text so Claude can fix and resubmit; on success inserts a `diagnoses` row and sets the case category |
+    | `record_step_feedback` | as Task 8 | |
+    | `close_case` | `{ caseId; draft: CloseDraft }` | `confirmClose` |
+    | `list_cases` | `{ status?; query? }` | |
+  - The server `instructions` describe the workflow: get_case/create_case → get_instructions → search_knowledge (several queries, including exact error strings) and find_similar_cases → save_diagnosis → answer the user in chat with a short summary and a link to the case page.
+  - Route: `createMcpHandler(server => registerTools(server, defaultDeps), { serverInfo }, { basePath: '/mcp/' + key })`. Returns 404 unless `isValidMcpKey(key)`. Middleware excludes `/mcp`.
+- **Tests:**
+  - `isValidMcpKey` rejects a wrong key, a short secret, an unset secret and a different length; accepts the exact key.
+  - `save_diagnosis` with an invalid payload returns `isError` and writes nothing.
+  - `save_diagnosis` with a ghost sourceId stores the step as `agentReasoning`.
+  - `create_case` rejects a body shorter than 10 characters.
+  - The tool list contains all 10 tool names.
+- **Commit:** `feat: Claude connector (MCP) with diagnosis tools`.
+
+**Task 10 (amended):**
+- Remove `draftCloseSummary`.
+- `<CloseCaseSheet>` pre-fills, without AI:
+  - `rootCause` = the title of the cause with the most `worked` feedback, else the first cause;
+  - `fixThatWorked` = that cause's fix steps with `worked`, else all of them;
+  - `category` = the case category.
+- `prefillCloseDraft(diagnosis, feedback): CloseDraft` is pure and tested.
+- `verifiedFixFromDraft`/`confirmClose` are unchanged and shared with the `close_case` tool.
+
+**Task 11 (amended):**
+- Env list: drop `ANTHROPIC_API_KEY`, add `MCP_SECRET`.
+- Production verification:
+  1. Add the custom connector in claude.ai (Settings → Connectors → Add custom connector → `https://<domain>/mcp/<MCP_SECRET>/mcp`).
+  2. Diagnose an English and a Hebrew ticket through Claude; each must appear in the app with ≥1 cited source.
+  3. Close one case through Claude and one in the app.
+- README documents connector setup.
+
+**Review Focus changes:**
+- Item 4 (refusal/parse failure) becomes: "Claude submits a malformed diagnosis → `save_diagnosis` returns a readable error and nothing is stored" (Task 9 test).
+- Item 1 is covered by the `buildDiagnosisInstructions` locale test.

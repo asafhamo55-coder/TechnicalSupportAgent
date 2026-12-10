@@ -214,3 +214,46 @@ Further playbooks (TTS, licensing, Tax Authority) are left for after v1.
 - Ingestion schedules (daily / hourly / nightly / weekly as listed).
 - Email as the only built-in playbook in v1.
 - Insights screen included in v1.
+
+---
+
+## 13. Change (2026-12-10): AI runs in Claude, not via the API — decided by Asaf (option B)
+
+The app **does not call the Anthropic API**. Asaf's Claude subscription does the reasoning inside claude.ai / Claude Desktop. The app plugs into Claude as a **custom connector**, a remote MCP server, which is Anthropic's supported way to give Claude your own tools.
+
+**Flow:**
+1. Asaf pastes a ticket into Claude, or clicks "Open in Claude" on a case he started in the app. That button opens `https://claude.ai/new?q=<prompt>` with the case id.
+2. Claude calls the connector:
+   - `get_instructions(locale)` returns the diagnosis rules and playbooks;
+   - `search_knowledge` and `find_similar_cases` retrieve material;
+   - `create_case` runs if the case doesn't exist yet;
+   - `save_diagnosis(caseId, diagnosis)` is validated against the `Diagnosis` schema, and `enforceCitations` runs on it.
+3. The app's case screen renders the saved diagnosis (cause cards, citations, step ticks, need-from-customer). Follow-up questions happen in the Claude chat. Claude can save an updated diagnosis at any time.
+4. Closing a case works two ways:
+   - in Claude via `close_case(caseId, draft)` (Claude drafts it), or
+   - in the app's close sheet, pre-filled from the diagnosis without AI and edited by Asaf.
+
+   Both create the verified fix.
+
+**Connector tools (v1):**
+- `get_instructions`
+- `search_knowledge(query, versionHint?, k?)`
+- `get_knowledge_item(id)`
+- `find_similar_cases(query)`
+- `create_case(...)`
+- `get_case(caseId)`
+- `save_diagnosis(caseId, diagnosis)`
+- `record_step_feedback(...)`
+- `close_case(caseId, draft)`
+- `list_cases(status?, query?)`
+
+The server also sends `instructions` at initialize time, so Claude knows the workflow without being told.
+
+**Connector security:** single user. v1 uses a long random secret in the connector URL (`/mcp/<MCP_SECRET>/mcp`), compared in constant time, with HTTPS only. Writes use the service role with `OWNER_USER_ID`. If the URL leaks, rotating `MCP_SECRET` revokes it. OAuth for the connector is a later upgrade.
+
+**Effects on the rest of the design:**
+- No in-app chat and no AI translate button (both happen in Claude).
+- No API-key cost; embeddings still use Voyage, which is not Anthropic.
+- Ingestion classification becomes rule-based (path, keyword and tag rules) instead of Haiku.
+- Telegram thread → Q&A summarization (Plan 3) will run either through Claude via the connector (a "process inbox" tool) or as a scheduled Claude Code job on Asaf's Mac. That is decided in Plan 3.
+- Model choice (§9) no longer applies to the app. Asaf picks the model in Claude.

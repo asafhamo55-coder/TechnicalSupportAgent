@@ -249,7 +249,7 @@ The app **does not call the Anthropic API**. Asaf's Claude subscription does the
 
 The server also sends `instructions` at initialize time, so Claude knows the workflow without being told.
 
-**Connector security:** single user. v1 uses a long random secret in the connector URL (`/mcp/<MCP_SECRET>/mcp`), compared in constant time, with HTTPS only. Writes use the service role with `OWNER_USER_ID`. If the URL leaks, rotating `MCP_SECRET` revokes it. OAuth for the connector is a later upgrade.
+**Connector security:** single user. v1 uses a long random secret in the connector URL (`/mcp/<MCP_SECRET>` (or `/mcp/<MCP_SECRET>/mcp`)), compared in constant time, with HTTPS only. Writes use the service role with `OWNER_USER_ID`. If the URL leaks, rotating `MCP_SECRET` revokes it. OAuth for the connector is a later upgrade.
 
 **Effects on the rest of the design:**
 - No in-app chat and no AI translate button (both happen in Claude).

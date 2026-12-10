@@ -70,6 +70,8 @@ test('exact error code finds its article first', async () => {
   const results = await searchKnowledge('error 80040e14')
   expect(results[0].itemId).toBe(targetId)
   expect(results[0].snippet).toContain('80040e14')
+  expect(results[0].highlight).toBe('The import stops with error 80040e14 when the column type is wrong.')
+  expect(results[0].snippet).toContain(results[0].highlight)
   expect(results[0].caseId).toBeNull()
 })
 

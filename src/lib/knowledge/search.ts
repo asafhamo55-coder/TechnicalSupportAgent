@@ -2,7 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { embed } from './embed'
 import { fuseResults } from './fuse'
 import { extractErrorCodes } from './codes'
-import { bestPassage } from './passage'
+import { bestPassageWithHighlight } from './passage'
 import type { DocType, Hit, RetrievedItem, TrustTier } from './types'
 
 const CANDIDATES = 40
@@ -48,6 +48,8 @@ export async function searchKnowledge(
   return fused.flatMap((h): RetrievedItem[] => {
     const i = itemById.get(h.itemId)
     if (!i) return []
+    // The sentences that answer this query (not the chunk's first characters), with the answering one highlighted.
+    const { passage, highlight } = bestPassageWithHighlight(textById.get(h.chunkId) ?? '', query, SNIPPET_CHARS)
     return [
       {
         itemId: h.itemId,
@@ -57,8 +59,8 @@ export async function searchKnowledge(
         docType: i.doc_type as DocType,
         updatedAt: (i.updated_at as string | null) ?? null,
         priorityVersions: (i.priority_versions as string[] | null) ?? [],
-        // The sentences that answer this query, not the chunk's first characters.
-        snippet: bestPassage(textById.get(h.chunkId) ?? '', query, SNIPPET_CHARS),
+        snippet: passage,
+        ...(highlight ? { highlight } : {}),
         caseId: (i.case_id as string | null) ?? null,
       },
     ]

@@ -26,7 +26,78 @@ test('partial failure: step 1 isolates a failing vs a working line, step 2 compa
 test('step 1 differs per ticket and follows the issue', () => {
   const firsts = [plan(JOURNAL).steps[0], plan(EMAIL_SOME).steps[0], plan('After the upgrade to 25.0 scheduled tasks (TTS) stopped running. on-prem').steps[0]]
   expect(new Set(firsts).size).toBe(3)
-  expect(plan(EMAIL_SOME).steps[0]).toMatch(/Send Test Message/)
+  // Step 1 follows the failure shape; the area's key test (Send Test Message) is still in the plan.
+  expect(plan(EMAIL_SOME).steps.some((s) => /Send Test Message/.test(s))).toBe(true)
+})
+
+// --- failure shape decides the plan; every plan has a parallel `expected` array ---
+
+const SLOW = 'The customer balances report is very slow, it takes 10 minutes instead of 30 seconds. We run it for all years. Cloud 25.1.'
+const ONE_USER = 'Only one user cannot open Purchase Orders, everyone else can. 24.0.'
+const EMAIL_EN = 'Mail stopped this morning for all users: "535 5.7.3 Authentication unsuccessful". 25.1 cloud.'
+const SOMETIMES = 'Sometimes the invoice mail is not sent, other days it works. 24.1 on-prem.'
+
+test('expected is the same length as steps, and every shape step has an expected result', () => {
+  for (const t of [JOURNAL, EMAIL_HE, EMAIL_SOME, SLOW, ONE_USER, EMAIL_EN, SOMETIMES, 'It does not work.']) {
+    for (const locale of ['en', 'he'] as const) {
+      const r = plan(t, locale)
+      expect(r.expected).toHaveLength(r.steps.length)
+      expect(r.steps.length).toBeLessThanOrEqual(5)
+    }
+  }
+  for (const t of [JOURNAL, SLOW, ONE_USER, EMAIL_EN, SOMETIMES]) expect(plan(t).expected[0]).toEqual(expect.any(String))
+})
+
+test('partial: a 2-record file (one failing + one passing control), swap one field at a time', () => {
+  const r = plan(JOURNAL)
+  expect(r.steps[0]).toMatch(/2-record file/)
+  expect(r.steps[0]).toMatch(/control/)
+  expect(r.expected[0]).toMatch(/fails with the same error/)
+  expect(r.expected[0]).toMatch(/control.*loads|loads.*control/)
+  expect(r.steps[1]).toMatch(/transaction date/)
+  expect(r.expected[1]).toMatch(/transaction date/)
+  expect(r.steps.some((s) => /one at a time/.test(s))).toBe(true)
+  const he = plan(JOURNAL, 'he')
+  expect(he.steps[0]).toMatch(/קובץ של 2 רשומות/)
+  expect(he.expected[0]).toMatch(/[֐-׿]/)
+})
+
+test('total after a change: diff what changed since it last worked', () => {
+  const r = plan(EMAIL_EN)
+  expect(r.steps[0]).toMatch(/this morning/)
+  expect(r.steps[0]).toMatch(/config/i)
+  expect(r.steps[0]).toMatch(/version/)
+  expect(r.steps[0]).toMatch(/credential|password/)
+  expect(r.steps[0]).toMatch(/period/)
+  expect(r.expected[0]).toEqual(expect.any(String))
+  const he = plan(EMAIL_HE, 'he')
+  expect(he.steps[0]).toMatch(/מאז הבוקר/)
+  expect(he.steps[0]).toMatch(/מה השתנה/)
+})
+
+test('single user: the same action as a known-good user, swap privileges/settings one at a time', () => {
+  const r = plan(ONE_USER)
+  expect(r.steps[0]).toMatch(/user who does not have the problem/)
+  expect(r.steps[1]).toMatch(/privileges/)
+  expect(r.steps[1]).toMatch(/one at a time/)
+  expect(r.expected[0]).toMatch(/known-good user/)
+  expect(plan(ONE_USER, 'he').steps[0]).toMatch(/משתמש שאין לו את הבעיה/)
+})
+
+test('performance: same query with a narrower range, compare timings', () => {
+  const r = plan(SLOW)
+  expect(r.steps[0]).toMatch(/time it/i)
+  expect(r.steps[1]).toMatch(/narrower/)
+  expect(r.expected[1]).toMatch(/faster/)
+  expect(plan(SLOW, 'he').steps[1]).toMatch(/טווח צר/)
+})
+
+test('intermittent: correlate the failure times with scheduled jobs, period rollover and load', () => {
+  const r = plan(SOMETIMES)
+  expect(r.steps.join(' ')).toMatch(/scheduled/)
+  expect(r.steps.join(' ')).toMatch(/period/)
+  expect(r.steps.join(' ')).toMatch(/load/)
+  expect(plan(SOMETIMES, 'he').steps.join(' ')).toMatch(/משימות מתוזמנות/)
 })
 
 test('Hebrew email: exact message to confirm, invoice, setup in Hebrew', () => {

@@ -27,3 +27,15 @@ export type KnowledgeInput = {
   body: string
   caseId?: string
 }
+
+export type RetrievedItem = {
+  itemId: string
+  title: string
+  sourceUrl: string | null
+  trustTier: TrustTier
+  docType: DocType
+  updatedAt: string | null
+  priorityVersions: string[]
+  snippet: string
+  caseId: string | null
+}

@@ -9,6 +9,7 @@ function sampleDiagnosis(
   return {
     category: opts.category ?? 'email',
     summary: 'Mail stopped',
+    reproduce: [step('Send Test Message as the same user')],
     needFromCustomer: [{ question: 'Which mail method?', why: 'Each method fails differently' }],
     causes: [
       {
@@ -21,6 +22,7 @@ function sampleDiagnosis(
     ],
     recommendations: [{ kind: 'preventive', text: 'Audit SMTP customers' }],
     customerReplyDraft: 'Hi',
+    customerSteps: ['Open Mail Options', 'Click Send Test Message'],
   }
 }
 
@@ -84,5 +86,27 @@ describe('parseDiagnosisSubmission', () => {
     if (r.ok) return
     expect(r.error).toContain('category')
     expect(r.error).toContain('tax_authority')
+  })
+})
+
+describe('reproduce-first structure', () => {
+  test('a submission without reproduce steps is rejected with a fixable error', () => {
+    const { reproduce: _omit, ...rest } = sampleDiagnosis()
+    const r = parseDiagnosisSubmission(rest, new Set())
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toMatch(/reproduce/)
+  })
+
+  test('reproduce steps get the same citation enforcement', () => {
+    const d = enforceCitations(sampleDiagnosis({ sourceIds: ['ghost'] }), new Set())
+    expect(d.reproduce[0]).toMatchObject({ agentReasoning: true, sourceIds: [] })
+  })
+
+  test('a diagnosis saved before this change still reads, with empty new sections', async () => {
+    const { Diagnosis } = await import('./schemas')
+    const { reproduce: _a, customerSteps: _b, ...legacy } = sampleDiagnosis()
+    const parsed = Diagnosis.parse(legacy)
+    expect(parsed.reproduce).toEqual([])
+    expect(parsed.customerSteps).toEqual([])
   })
 })

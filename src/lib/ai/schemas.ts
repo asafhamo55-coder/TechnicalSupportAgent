@@ -43,12 +43,17 @@ const Cause = z.object({
 export const Diagnosis = z.object({
   category: z.string(), // one of TAXONOMY keys; normalized to 'other' after parsing if not
   summary: z.string(),
+  // 1 · reproduce → 2 · pinpoint (causes) → 3 · guide the customer. Defaults keep older saved diagnoses readable;
+  // new submissions must include reproduce steps (checked in parseDiagnosisSubmission).
+  reproduce: z.array(Step).default([]),
   needFromCustomer: z.array(z.object({ question: z.string(), why: z.string() })),
   causes: z.array(Cause).min(1).max(5),
   recommendations: z.array(
     z.object({ kind: z.enum(['reply_draft', 'preventive', 'pattern', 'other']), text: z.string() }),
   ),
   customerReplyDraft: z.string(),
+  /** Step-by-step instructions written for the end customer. */
+  customerSteps: z.array(z.string()).default([]),
 })
 
 export type Diagnosis = z.infer<typeof Diagnosis>

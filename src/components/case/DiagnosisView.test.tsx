@@ -28,6 +28,8 @@ const diagnosis: Diagnosis = {
   ],
   recommendations: [{ kind: 'preventive', text: 'Audit all customers on basic SMTP before Dec 31' }],
   customerReplyDraft: 'Hi, we found the cause…',
+  reproduce: [],
+  customerSteps: [],
 }
 
 test('every taxonomy key has a label in both locales', () => {
@@ -59,4 +61,25 @@ test('an unknown category falls back to "Other"', () => {
     </Intl>,
   )
   expect(screen.getByText('Other')).toBeInTheDocument()
+})
+
+test('shows 1 reproduce, 2 pinpoint, 3 guide the customer, in that order, each copyable', () => {
+  const d: Diagnosis = {
+    ...diagnosis,
+    reproduce: [{ text: 'Run Send Test Message as the same user', sourceIds: [], agentReasoning: true }],
+    customerSteps: ['Open Mail Options', 'Click Send Test Message and send us the result'],
+  }
+  render(
+    <Intl locale="en">
+      <DiagnosisView diagnosis={d} sources={[]} feedback={[]} onFeedback={() => {}} locale="en" />
+    </Intl>,
+  )
+  const steps = screen
+    .getAllByRole('heading', { level: 2 })
+    .map((h) => h.textContent ?? '')
+    .filter((t) => /^\d\./.test(t))
+  expect(steps).toEqual(['1. Reproduce the issue', '2. Pinpoint the problem', '3. Guide the customer'])
+  expect(screen.getByText('Run Send Test Message as the same user')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copy reproduce steps' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copy steps for the customer' })).toBeInTheDocument()
 })

@@ -28,3 +28,14 @@ test('empty text shows the hint only', () => {
   )
   expect(screen.getByText('התחל לתאר את הבעיה כדי לקבל הצעות.')).toBeInTheDocument()
 })
+
+test('guidance is ordered: 1 reproduce, 2 pinpoint, 3 guide the customer', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} />
+    </Intl>,
+  )
+  const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+  expect(headings).toEqual(['1. Reproduce the issue', '2. Pinpoint the problem', '3. Guide the customer'])
+  expect(screen.getByRole('button', { name: 'Copy reproduce steps' })).toBeInTheDocument()
+})

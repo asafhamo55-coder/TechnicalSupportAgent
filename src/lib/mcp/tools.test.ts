@@ -4,6 +4,7 @@ import { createTools, TOOL_NAMES, type McpDeps } from './tools'
 const validDiagnosis = (sourceIds: string[]) => ({
   category: 'email',
   summary: 's',
+  reproduce: [{ text: 'Send Test Message as the same user', sourceIds, agentReasoning: false }],
   needFromCustomer: [],
   causes: [
     {

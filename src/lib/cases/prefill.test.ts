@@ -13,6 +13,8 @@ const diagnosis: Diagnosis = {
   ],
   recommendations: [],
   customerReplyDraft: '',
+  reproduce: [],
+  customerSteps: [],
 }
 
 test('picks the cause with worked feedback and only its worked fix steps', () => {

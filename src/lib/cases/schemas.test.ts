@@ -12,3 +12,7 @@ test('CloseDraft requires an outcome and a fix', () => {
   expect(CloseDraft.safeParse({ outcome: 'resolved', rootCause: 'r', fixThatWorked: 'f', category: 'email', priorityVersion: null, interface: 'any', title: 't' }).success).toBe(true)
   expect(CloseDraft.safeParse({ outcome: 'maybe', rootCause: 'r', fixThatWorked: 'f', category: 'email', priorityVersion: null, interface: 'any', title: 't' }).success).toBe(false)
 })
+
+test('no upper limit on ticket length (long email threads are fine)', () => {
+  expect(NewCaseInput.safeParse({ body: 'x'.repeat(500_000), locale: 'he' }).success).toBe(true)
+})

@@ -73,7 +73,7 @@ function StepControl({
   )
 }
 
-function StepItem({
+export function StepItem({
   step,
   n,
   sources,

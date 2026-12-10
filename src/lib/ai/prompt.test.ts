@@ -28,3 +28,12 @@ describe('buildDiagnosisInstructions', () => {
     expect(s.indexOf('EMAIL PLAYBOOK BODY')).toBeGreaterThan(s.indexOf('sourceIds'))
   })
 })
+
+test('instructions put reproduce first, then pinpoint, then guide the customer', () => {
+  const text = buildDiagnosisInstructions({ locale: 'en', playbook: '' })
+  const at = (s: string) => text.indexOf(s)
+  expect(at('`reproduce`')).toBeGreaterThan(-1)
+  expect(at('`customerSteps`')).toBeGreaterThan(-1)
+  expect(at('1. Reproduce')).toBeLessThan(at('2. Pinpoint'))
+  expect(at('2. Pinpoint')).toBeLessThan(at('3. Guide the customer'))
+})

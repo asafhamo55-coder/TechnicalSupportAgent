@@ -31,3 +31,25 @@ test('every entry has both languages and every taxonomy key is defined', () => {
       expect(item.he).toMatch(/[א-ת]/)
     }
 })
+
+test('reproduce steps come first: area-specific, then the generic ones, at most 4', () => {
+  const g = getGuidance(['email'], 'en')
+  expect(g.reproduce.length).toBeGreaterThan(1)
+  expect(g.reproduce.length).toBeLessThanOrEqual(4)
+  expect(g.reproduce[0]).toMatch(/Send Test Message/)
+  expect(g.reproduce.some((s) => /same user/i.test(s))).toBe(true)
+})
+
+test('without a detected area there are still generic reproduce steps, in Hebrew too', () => {
+  const g = getGuidance([], 'he')
+  expect(g.reproduce.length).toBeGreaterThan(0)
+  expect(g.reproduce[0]).toMatch(/[א-ת]/)
+})
+
+test('every reproduce entry has both languages', () => {
+  for (const entry of Object.values(GUIDANCE))
+    for (const item of entry.reproduce) {
+      expect(item.en.length).toBeGreaterThan(5)
+      expect(item.he).toMatch(/[א-ת]/)
+    }
+})

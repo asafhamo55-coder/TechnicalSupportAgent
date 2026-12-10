@@ -13,6 +13,7 @@ export function enforceCitations(d: Diagnosis, retrievedIds: Set<string>): Diagn
   }
   return {
     ...d,
+    reproduce: d.reproduce.map(fixStep),
     causes: d.causes.map((c) => {
       const confirm = c.confirm.map(fixStep)
       const fix = c.fix.map(fixStep)
@@ -38,6 +39,9 @@ export function parseDiagnosisSubmission(raw: unknown, retrievedIds: Set<string>
       .map((i) => `${i.path.length ? i.path.join('.') : '(root)'}: ${i.message}`)
       .join('; ')
     return { ok: false, error: `Invalid diagnosis: ${error}` }
+  }
+  if (parsed.data.reproduce.length === 0) {
+    return { ok: false, error: 'Invalid diagnosis: reproduce: add at least one step that reproduces the issue (it comes first)' }
   }
   if (!isTaxonomyKey(parsed.data.category)) {
     return {

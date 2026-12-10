@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const NewCaseInput = z.object({
-  body: z.string().trim().min(10).max(100_000),
+  body: z.string().trim().min(10), // no upper limit: whole email threads are welcome
   priorityVersion: z.string().regex(/^\d{2}\.\d$/).optional(),
   deployment: z.enum(['cloud', 'onprem', 'unknown']).default('unknown'),
   interface: z.enum(['web', 'windows', 'unknown']).default('unknown'),

@@ -1,10 +1,14 @@
-import { expect, test, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Intl } from '@/test/intl'
+import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
 
 vi.mock('@/lib/cases/actions', () => ({ createCaseAction: vi.fn(async () => ({})) }))
 vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => []) }))
+vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, reason: 'no_key' })) }))
 const { NewTicketForm } = await import('./NewTicketForm')
+const { analyzeTicketAction } = await import('@/lib/assist/analyze-action')
+const analyze = vi.mocked(analyzeTicketAction)
 
 test('pasting a ticket fills the optional details, and a manual change is kept', () => {
   render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
@@ -17,4 +21,92 @@ test('pasting a ticket fills the optional details, and a manual change is kept',
   fireEvent.change(screen.getByLabelText('Priority version'), { target: { value: '24.0' } })
   fireEvent.change(body, { target: { value: 'Some users cannot send mail. Priority 24.1 on-prem, Windows client. Still failing.' } })
   expect((screen.getByLabelText('Priority version') as HTMLInputElement).value).toBe('24.0')
+})
+
+function analysisWithReply(reply: string): LiveAnalysis {
+  const empty = { is: [], isNot: [], unknown: [] }
+  return {
+    grid: { what: empty, where: empty, when: empty, extent: empty },
+    area: { primary: 'interfaces', secondary: null, confidence: 'medium', evidence: [] },
+    failureShape: 'partial',
+    hypotheses: [],
+    reproduce: { setup: 'Test company', steps: [{ text: 'Load the file', expected: 'It fails' }] },
+    questions: [],
+    customerSteps: [],
+    customerReply: reply,
+  }
+}
+
+const TEXT_A = 'Journal entries import: 40 of 900 lines fail with a transaction date error.'
+const TEXT_B = 'Journal entries import: 40 of 900 lines fail with a transaction date error. Started today.'
+
+describe('live AI analysis', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    analyze.mockReset()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('calls the action once, only after typing pauses for 1500 ms with at least 40 characters', async () => {
+    analyze.mockResolvedValue({ ok: true, analysis: analysisWithReply('Reply A'), sources: [] })
+    render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+    const body = screen.getByLabelText('Describe the problem')
+
+    fireEvent.change(body, { target: { value: 'Too short to analyze, under forty.' } })
+    await act(async () => vi.advanceTimersByTime(3000))
+    expect(analyze).not.toHaveBeenCalled()
+
+    fireEvent.change(body, { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1499))
+    expect(analyze).not.toHaveBeenCalled()
+    await act(async () => vi.advanceTimersByTime(1))
+    expect(analyze).toHaveBeenCalledTimes(1)
+    expect(analyze).toHaveBeenCalledWith(TEXT_A, 'en')
+    expect(screen.getByText('Reply A')).toBeInTheDocument()
+
+    // Same text again (only trailing whitespace differs): no second call.
+    fireEvent.change(body, { target: { value: `${TEXT_A}  ` } })
+    await act(async () => vi.advanceTimersByTime(3000))
+    expect(analyze).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Reply A')).toBeInTheDocument()
+  })
+
+  test('shows the analyzing indicator while the call is in flight', async () => {
+    analyze.mockReturnValue(new Promise(() => {}))
+    render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+    fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status')).toHaveTextContent('Analyzing the ticket…')
+  })
+
+  test('ignores a stale response that arrives after a newer one', async () => {
+    type Result = Awaited<ReturnType<typeof analyzeTicketAction>>
+    const pending: Record<string, (r: Result) => void> = {}
+    analyze.mockImplementation((text: string) => new Promise<Result>((resolve) => (pending[text] = resolve)))
+    render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+    const body = screen.getByLabelText('Describe the problem')
+
+    fireEvent.change(body, { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    fireEvent.change(body, { target: { value: TEXT_B } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(analyze).toHaveBeenCalledTimes(2)
+
+    await act(async () => pending[TEXT_B]({ ok: true, analysis: analysisWithReply('Reply B'), sources: [] }))
+    expect(screen.getByText('Reply B')).toBeInTheDocument()
+    await act(async () => pending[TEXT_A]({ ok: true, analysis: analysisWithReply('Reply A'), sources: [] }))
+    expect(screen.getByText('Reply B')).toBeInTheDocument()
+    expect(screen.queryByText('Reply A')).not.toBeInTheDocument()
+  })
+
+  test('a failed analysis keeps the rules guidance and shows a subtle note', async () => {
+    analyze.mockResolvedValue({ ok: false, reason: 'no_key' })
+    render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+    fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(screen.getByText(/AI analysis isn’t available right now/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: '1. Reproduce the issue' })).toBeInTheDocument()
+  })
 })

@@ -8,6 +8,8 @@ export const EMBEDDING_DIM = 1024
 const VOYAGE_URL = 'https://api.voyageai.com/v1/embeddings'
 const MODEL = 'voyage-3.5'
 const BATCH = 64
+// The free tier allows 10K tokens/min; ~4 chars per token keeps one request at ≤ ~8K tokens.
+const MAX_BATCH_CHARS = 32_000
 // Rate limits (e.g. 3 requests/min on an account without billing) are waited out, not fatal.
 const MAX_RETRIES = 6
 const BASE_WAIT_MS = 20_000
@@ -23,9 +25,24 @@ export async function embed(texts: string[], inputType: 'document' | 'query'): P
   if (!key) throw new Error('Missing required environment variable VOYAGE_API_KEY')
 
   const out: number[][] = []
-  for (let i = 0; i < texts.length; i += BATCH) {
-    out.push(...(await embedBatch(texts.slice(i, i + BATCH), inputType, key)))
+  for (const batch of batches(texts)) out.push(...(await embedBatch(batch, inputType, key)))
+  return out
+}
+
+function batches(texts: string[]): string[][] {
+  const out: string[][] = []
+  let current: string[] = []
+  let chars = 0
+  for (const t of texts) {
+    if (current.length > 0 && (current.length >= BATCH || chars + t.length > MAX_BATCH_CHARS)) {
+      out.push(current)
+      current = []
+      chars = 0
+    }
+    current.push(t)
+    chars += t.length
   }
+  if (current.length > 0) out.push(current)
   return out
 }
 
@@ -37,7 +54,8 @@ async function embedBatch(input: string[], inputType: 'document' | 'query', key:
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ input, model: MODEL, input_type: inputType, output_dimension: EMBEDDING_DIM }),
     })
-    const retryable = res.status === 429 || res.status >= 500
+    // Searches must answer now (they fall back to keyword search); only ingestion waits.
+    const retryable = inputType === 'document' && (res.status === 429 || res.status >= 500)
     if (!retryable || attempt >= MAX_RETRIES) break
     const retryAfter = Number(res.headers.get('retry-after'))
     await sleep(retryAfter > 0 ? retryAfter * 1000 : Math.min(BASE_WAIT_MS * 2 ** attempt, MAX_WAIT_MS))

@@ -17,6 +17,8 @@ async function main() {
     upsert: upsertKnowledge,
     repo: supabaseDevPortalRepo(createAdminClient()),
     token: process.env.GITHUB_TOKEN || undefined,
+    // One file at a time keeps within the free embedding rate limit.
+    concurrency: 1,
   })
   console.log('developer portal:', result)
 }

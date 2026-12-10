@@ -1,6 +1,8 @@
 import { expect, test, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Intl } from '@/test/intl'
+import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
+import type { RetrievedItem } from '@/lib/knowledge/types'
 import { AssistPanel } from './AssistPanel'
 
 test('email ticket shows the mail-method question and copies all questions as a message', async () => {
@@ -63,4 +65,180 @@ test('related knowledge shows the relevant passage, not just a link', () => {
     </Intl>,
   )
   expect(screen.getByText('Use MAILMSG to send a message to a user or an email address.')).toBeInTheDocument()
+})
+
+// --- AI-upgraded panel (spec §14) ---
+
+const JOURNAL_TEXT = 'Journal entries import: 40 of 900 lines fail with an error about the transaction date. The other lines load.'
+
+const JOURNAL: LiveAnalysis = {
+  grid: {
+    what: { is: ['Journal entries import fails'], isNot: ['Other imports'], unknown: [] },
+    where: { is: ['Interface for journal entries'], isNot: [], unknown: ['Which company'] },
+    when: { is: [], isNot: [], unknown: ['Whether this template worked before'] },
+    extent: { is: ['40 of 900 lines fail'], isNot: ['The other 860 lines load'], unknown: [] },
+  },
+  area: { primary: 'interfaces', secondary: 'database', confidence: 'high', evidence: ['import', 'transaction date'] },
+  failureShape: 'partial',
+  hypotheses: [
+    {
+      title: 'The 40 dates fall in a closed period',
+      explainsExtent: 'Only lines dated in the closed period fail; the 860 others are in open periods.',
+      check: 'Compare the failing dates with the period lock date',
+      expected: 'All 40 failing dates are before the lock date',
+      sourceIds: ['k1'],
+    },
+    {
+      title: 'Day/month format ambiguity',
+      explainsExtent: 'Lines with day > 12 fail; the others parse.',
+      check: 'Look at the day value on the failing lines',
+      expected: 'Every failing line has day > 12',
+      sourceIds: [],
+    },
+  ],
+  reproduce: {
+    setup: 'Test company, same interface definition',
+    steps: [
+      { text: 'Build a 2-line file: line A fails, line B passes', expected: 'A fails with the same message, B loads' },
+      { text: "Copy B's date onto A and reload", expected: 'A loads if the cause is the date' },
+    ],
+  },
+  questions: [
+    { question: 'Please send the load file and the error list', discriminates: 'Answers H1–H4 at once' },
+    { question: 'Has this template worked before?', discriminates: 'Separates a change from a long-standing issue' },
+  ],
+  customerSteps: ['Open the error list for the load', 'Check the period lock date'],
+  customerReply: 'Thanks, we are checking the 40 failing lines.',
+}
+
+const SOURCE: RetrievedItem = {
+  itemId: 'k1',
+  title: 'Closing periods',
+  sourceUrl: 'https://x/periods',
+  trustTier: 'official',
+  docType: 'dev_doc',
+  updatedAt: null,
+  priorityVersions: [],
+  snippet: 'Periods can be locked. Lines dated before the lock date are rejected on import. Unlock the period to load them.',
+  highlight: 'Lines dated before the lock date are rejected on import.',
+  caseId: null,
+}
+
+function renderReady() {
+  return render(
+    <Intl locale="en">
+      <AssistPanel text={JOURNAL_TEXT} locale="en" related={[]} analysis={{ status: 'ready', data: JOURNAL, sources: [SOURCE] }} />
+    </Intl>,
+  )
+}
+
+const before = (a: HTMLElement, b: HTMLElement) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+test('ready analysis renders AI sections in order: facts grid, area, reproduce, pinpoint, guide', () => {
+  renderReady()
+  expect(screen.getByText('AI analysis')).toBeInTheDocument()
+  const grid = screen.getByText('40 of 900 lines fail')
+  const isNot = screen.getByText('The other 860 lines load')
+  const area = screen.getByText(/Area: Interfaces/)
+  const [h1, h2, h3] = screen.getAllByRole('heading', { level: 3 })
+  expect(h1.textContent).toBe('1. Reproduce the issue')
+  expect(h2.textContent).toBe('2. Pinpoint the problem')
+  expect(h3.textContent).toBe('3. Guide the customer')
+  expect(before(grid, area)).toBe(true)
+  expect(before(isNot, area)).toBe(true)
+  expect(before(area, h1)).toBe(true)
+  const setup = screen.getByText('Test company, same interface definition')
+  expect(before(h1, setup) && before(setup, h2)).toBe(true)
+  expect(screen.getByText('A fails with the same message, B loads')).toBeInTheDocument()
+  const hyp = screen.getByText('The 40 dates fall in a closed period')
+  expect(before(h2, hyp) && before(hyp, h3)).toBe(true)
+  expect(screen.getByText('Only lines dated in the closed period fail; the 860 others are in open periods.')).toBeInTheDocument()
+  expect(screen.getByText('Compare the failing dates with the period lock date')).toBeInTheDocument()
+  expect(screen.getByText('All 40 failing dates are before the lock date')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: /Closing periods/ }).length).toBeGreaterThan(0)
+  const q = screen.getByText('Please send the load file and the error list')
+  expect(before(h3, q)).toBe(true)
+  expect(screen.getByText('Open the error list for the load')).toBeInTheDocument()
+  expect(screen.getByText('Thanks, we are checking the 40 failing lines.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copy reply' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copy all steps' })).toBeInTheDocument()
+})
+
+test('ready analysis: area shows secondary, confidence and evidence', () => {
+  renderReady()
+  expect(screen.getByText(/also possibly Database/)).toBeInTheDocument()
+  expect(screen.getByText('High confidence')).toBeInTheDocument()
+  expect(screen.getByText('transaction date')).toBeInTheDocument()
+})
+
+test('ready analysis: each question shows a muted "Why:" line and copy-all uses the AI questions', async () => {
+  const writeText = vi.fn(async (_text: string) => {})
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  renderReady()
+  expect(screen.getAllByText('Why:')).toHaveLength(2)
+  expect(screen.getByText('Answers H1–H4 at once')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Copy all as a message/ }))
+  await waitFor(() => expect(writeText).toHaveBeenCalled())
+  const message = writeText.mock.calls[0][0] as string
+  expect(message).toMatch(/^Hi,/)
+  expect(message).toContain('1. Please send the load file and the error list')
+  expect(message).not.toContain('Answers H1')
+})
+
+test('ready analysis: copy reproduce steps includes setup and expected results', async () => {
+  const writeText = vi.fn(async (_text: string) => {})
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  renderReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Copy reproduce steps' }))
+  await waitFor(() => expect(writeText).toHaveBeenCalled())
+  const copied = writeText.mock.calls[0][0] as string
+  expect(copied).toContain('Test company, same interface definition')
+  expect(copied).toContain('1. Build a 2-line file: line A fails, line B passes')
+  expect(copied).toContain('Expected: A fails with the same message, B loads')
+})
+
+test('related knowledge renders the highlight sentence as <mark> inside its snippet', () => {
+  const { container } = render(
+    <Intl locale="en">
+      <AssistPanel text={JOURNAL_TEXT} locale="en" related={[SOURCE]} />
+    </Intl>,
+  )
+  const mark = container.querySelector('mark')
+  expect(mark).not.toBeNull()
+  expect(mark!.textContent).toBe('Lines dated before the lock date are rejected on import.')
+  expect(mark!.parentElement!.textContent).toBe(SOURCE.snippet)
+})
+
+test('loading: shows the analyzing indicator while the rules guidance stays visible', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} analysis={{ status: 'loading' }} />
+    </Intl>,
+  )
+  expect(screen.getByRole('status')).toHaveTextContent('Analyzing the ticket…')
+  expect(screen.getByText(/Looks like: Email/)).toBeInTheDocument()
+  expect(screen.getAllByText(/Which mail method/).length).toBeGreaterThan(0)
+  expect(screen.queryByText('AI analysis')).not.toBeInTheDocument()
+})
+
+test('failed: falls back to rules guidance with a subtle note', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} analysis={{ status: 'failed' }} />
+    </Intl>,
+  )
+  expect(screen.getByText(/AI analysis isn’t available right now/)).toBeInTheDocument()
+  expect(screen.getByText(/Looks like: Email/)).toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  expect(screen.queryByText('AI analysis')).not.toBeInTheDocument()
+})
+
+test('Hebrew: the AI panel renders with Hebrew labels', () => {
+  render(
+    <Intl locale="he">
+      <AssistPanel text={JOURNAL_TEXT} locale="he" related={[]} analysis={{ status: 'ready', data: JOURNAL, sources: [SOURCE] }} />
+    </Intl>,
+  )
+  expect(screen.getByText('ניתוח AI')).toBeInTheDocument()
+  expect(screen.getAllByText('למה:')).toHaveLength(2)
 })

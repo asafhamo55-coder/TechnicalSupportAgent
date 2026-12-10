@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/ui/components/Button'
 import { Input } from '@/ui/components/Input'
@@ -9,10 +9,13 @@ import { Alert } from '@/ui/components/Alert'
 import { createCaseAction, type CreateCaseState } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
-import { AssistPanel } from '@/components/assist/AssistPanel'
+import { analyzeTicketAction } from '@/lib/assist/analyze-action'
+import { AssistPanel, type AnalysisState } from '@/components/assist/AssistPanel'
 import { extractTicketFacts } from '@/lib/assist/facts'
 
 const SEARCH_DEBOUNCE_MS = 700
+const ANALYZE_DEBOUNCE_MS = 1500
+const ANALYZE_MIN_CHARS = 40
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium'
 const select = 'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-base'
@@ -43,6 +46,36 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
       clearTimeout(id)
     }
   }, [text])
+
+  // Live AI analysis (spec §14): once per distinct text, after a longer pause. Results are cached by
+  // text so returning to an analyzed text never re-runs it, and only the current text's response is shown.
+  const [analysis, setAnalysis] = useState<AnalysisState>({ status: 'idle' })
+  const results = useRef(new Map<string, AnalysisState>())
+  const inFlight = useRef(new Set<string>())
+  const current = useRef('')
+  useEffect(() => {
+    const key = text.trim()
+    current.current = key
+    if (key.length < ANALYZE_MIN_CHARS) return setAnalysis({ status: 'idle' })
+    const known = results.current.get(key)
+    if (known) return setAnalysis(known)
+    if (inFlight.current.has(key)) return setAnalysis({ status: 'loading' })
+    const id = setTimeout(async () => {
+      inFlight.current.add(key)
+      setAnalysis({ status: 'loading' })
+      let next: AnalysisState
+      try {
+        const res = await analyzeTicketAction(key, locale)
+        next = res.ok ? { status: 'ready', data: res.analysis, sources: res.sources } : { status: 'failed' }
+      } catch {
+        next = { status: 'failed' }
+      }
+      inFlight.current.delete(key)
+      results.current.set(key, next)
+      if (current.current === key) setAnalysis(next)
+    }, ANALYZE_DEBOUNCE_MS)
+    return () => clearTimeout(id)
+  }, [text, locale])
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -107,7 +140,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
           {t('submit')}
         </Button>
       </form>
-      <AssistPanel text={text} locale={locale} related={related} />
+      <AssistPanel text={text} locale={locale} related={related} analysis={analysis} />
     </div>
   )
 }

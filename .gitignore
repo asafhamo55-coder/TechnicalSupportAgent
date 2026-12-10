@@ -11,3 +11,5 @@ supabase/.temp/
 .vercel
 .claude/worktrees/
 .env.vercel
+test-results/
+playwright-report/

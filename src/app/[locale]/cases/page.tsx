@@ -5,12 +5,12 @@ import { TAXONOMY, isTaxonomyKey } from '@/lib/ai/schemas'
 import { CaseStatus } from '@/components/case/CaseStatus'
 import { EmptyState } from '@/ui/components/EmptyState'
 import { Input } from '@/ui/components/Input'
-import { Button, buttonVariants } from '@/ui/components/Button'
+import { Button } from '@/ui/components/Button'
 
 export const dynamic = 'force-dynamic'
 
 const STATUSES = ['open', 'resolved', 'unresolved'] as const
-const select = 'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-base'
+const select = 'min-h-11 min-w-0 max-w-full flex-1 basis-40 rounded-md border border-border-strong bg-surface px-3 text-base'
 
 export default async function CasesPage({
   params,
@@ -33,9 +33,9 @@ export default async function CasesPage({
     <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t('cases.heading')}</h1>
-        <a href={`/${locale}`} className={buttonVariants({ size: 'md' })}>
-          {t('nav.newTicket')}
-        </a>
+        <Button asChild size="md">
+          <a href={`/${locale}`}>{t('nav.newTicket')}</a>
+        </Button>
       </div>
       <form className="flex flex-wrap gap-2" role="search">
         <Input name="q" defaultValue={sp.q ?? ''} placeholder={t('cases.search')} aria-label={t('cases.search')} className="min-w-0 flex-1 basis-48" />

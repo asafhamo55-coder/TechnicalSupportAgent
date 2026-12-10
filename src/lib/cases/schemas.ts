@@ -10,6 +10,11 @@ export const NewCaseInput = z.object({
 })
 export type NewCaseInput = z.infer<typeof NewCaseInput>
 
+/**
+ * Close-case draft, captured KCS-style: Issue (customer's words) · Environment · Cause (`rootCause`) ·
+ * Cause test · Resolution (`fixThatWorked`, customer-facing) · Internal resolution (engineer-only).
+ * The KCS fields default to '' so older callers and closures still validate.
+ */
 export const CloseDraft = z.object({
   outcome: z.enum(['resolved', 'unresolved']),
   rootCause: z.string(),
@@ -18,6 +23,14 @@ export const CloseDraft = z.object({
   priorityVersion: z.string().nullable(),
   interface: z.enum(['web', 'windows', 'cloud', 'any']),
   title: z.string(),
+  /** The problem in the customer's own words. */
+  issue: z.string().default(''),
+  /** Facts true before and after the fix: version, deployment, interface, module. */
+  environment: z.string().default(''),
+  /** How to confirm this cause applies. */
+  causeTest: z.string().default(''),
+  /** Engineer-only steps (never sent to the customer). */
+  internalResolution: z.string().default(''),
 })
 export type CloseDraft = z.infer<typeof CloseDraft>
 

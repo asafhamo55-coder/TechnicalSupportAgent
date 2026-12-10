@@ -89,3 +89,19 @@ test('get_instructions includes locale rule and playbooks', async () => {
   expect(res.content[0].text).toContain('Respond entirely in Hebrew')
   expect(res.content[0].text).toContain('PLAYBOOK')
 })
+
+describe('close_case (KCS fields)', () => {
+  test('description names the KCS fields so Claude fills them', () => {
+    const d = tool(fakeDeps(), 'close_case').description
+    for (const f of ['issue', 'environment', 'rootCause', 'causeTest', 'fixThatWorked', 'internalResolution']) expect(d).toContain(f)
+    expect(d).toMatch(/customer's own words/i)
+  })
+
+  test('an old-style draft without KCS fields still closes', async () => {
+    const deps = fakeDeps()
+    const draft = { outcome: 'resolved', rootCause: 'r', fixThatWorked: 'f', category: 'email', priorityVersion: null, interface: 'any', title: 't' }
+    const res = await tool(deps, 'close_case').handler({ caseId: 'c1', draft })
+    expect(res.isError).toBeFalsy()
+    expect(vi.mocked(deps.closeCase).mock.calls[0][1]).toMatchObject({ issue: '', environment: '', causeTest: '', internalResolution: '' })
+  })
+})

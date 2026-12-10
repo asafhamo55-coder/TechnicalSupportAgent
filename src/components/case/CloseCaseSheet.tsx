@@ -68,6 +68,30 @@ export function CloseCaseSheet({ caseId, initial }: { caseId: string; initial: C
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={field}>
+            {t('close.causeTest')}
+            <Textarea rows={3} value={draft.causeTest} onChange={(e) => set('causeTest', e.target.value)} />
+          </label>
+          <label className={field}>
+            {t('close.internalResolution')}
+            <Textarea rows={3} value={draft.internalResolution} onChange={(e) => set('internalResolution', e.target.value)} />
+          </label>
+        </div>
+        {/* KCS Issue + Environment are pre-filled from the case; collapsed so closing stays under 30 s. */}
+        <details className="rounded-md border border-border px-3 py-2">
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t('close.more')}</summary>
+          <div className="flex flex-col gap-3 pb-2 pt-1">
+            <label className={field}>
+              {t('close.issue')}
+              <Textarea rows={3} value={draft.issue} onChange={(e) => set('issue', e.target.value)} />
+            </label>
+            <label className={field}>
+              {t('close.environment')}
+              <Input value={draft.environment} onChange={(e) => set('environment', e.target.value)} />
+            </label>
+          </div>
+        </details>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={field}>
             {t('close.category')}
             <select className="min-h-11 rounded-md border border-border-strong bg-surface px-3 text-base" value={draft.category} onChange={(e) => set('category', e.target.value)}>
               {TAXONOMY.map((k) => (

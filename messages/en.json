@@ -152,7 +152,12 @@
     "version": "Priority version",
     "confirm": "Save and close",
     "saving": "Saving…",
-    "error": "Could not close: {fields}"
+    "error": "Could not close: {fields}",
+    "causeTest": "Cause test (how to confirm it)",
+    "internalResolution": "Internal resolution (engineer-only)",
+    "more": "More: issue and environment",
+    "issue": "Issue (customer's words)",
+    "environment": "Environment"
   },
   "cases": {
     "heading": "Cases",

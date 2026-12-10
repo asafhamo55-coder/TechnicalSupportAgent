@@ -10,6 +10,80 @@
   "locale": {
     "switchTo": "Switch language"
   },
+  "case": {
+    "causesHeading": "Likely causes",
+    "need": {
+      "heading": "Need from customer ({count})",
+      "copy": "Copy as message",
+      "copied": "Copied"
+    },
+    "customerMessage": {
+      "greeting": "Hi,",
+      "intro": "To keep looking into this, could you please send us the following:",
+      "closing": "Thank you!"
+    },
+    "cause": {
+      "confirm": "How to confirm",
+      "fix": "Fix",
+      "agentReasoning": "Agent reasoning – no source",
+      "likelihoodLabel": "Likelihood: {label}"
+    },
+    "likelihood": {
+      "very_likely": "Very likely",
+      "likely": "Likely",
+      "possible": "Possible",
+      "unlikely": "Unlikely"
+    },
+    "step": {
+      "control": "Step {n}: {state}. Tap to change.",
+      "none": "Not tried",
+      "tried": "Tried",
+      "worked": "Worked",
+      "failed": "Didn't work"
+    },
+    "source": {
+      "verified": "You solved this on {date}",
+      "official": "Official",
+      "vendor": "Vendor",
+      "community": "Community – unverified",
+      "opensInNewTab": "(opens in a new tab)"
+    },
+    "recommendations": {
+      "heading": "Recommendations",
+      "replyDraft": "Customer reply draft",
+      "copy": "Copy reply",
+      "copied": "Copied",
+      "kind": {
+        "reply_draft": "Reply draft",
+        "preventive": "Preventive check",
+        "pattern": "Pattern",
+        "other": "Other"
+      }
+    }
+  },
+  "taxonomy": {
+    "email": "Email",
+    "printing": "Printing & document design",
+    "privileges": "Users & privileges",
+    "bpm": "BPM / statuses / business rules",
+    "interfaces": "Interfaces & imports",
+    "installation": "Installation / application server",
+    "database": "Database",
+    "licensing": "Licensing",
+    "performance": "Performance",
+    "upgrades": "Upgrades / CU / BIN",
+    "login": "Login / authentication / SSO",
+    "api": "REST/OData API & webhooks",
+    "tts": "TTS scheduler",
+    "backup": "Backups",
+    "tax_authority": "Israel Tax Authority / e-invoicing",
+    "mobile": "Priority Mobile / app generator",
+    "web_interface": "Web interface / browser / plugin",
+    "reports": "Reports / Analytics / portals",
+    "hardware_cloud": "Hardware & cloud ops",
+    "payments": "Payments / SHVA / bank / payroll files",
+    "other": "Other"
+  },
   "login": {
     "title": "Sign in",
     "email": "Email",

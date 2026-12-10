@@ -91,5 +91,63 @@
     "sent": "Check your inbox for the sign-in link.",
     "denied": "This email is not allowed to sign in.",
     "error": "Could not send the link. Try again."
+  },
+  "newTicket": {
+    "heading": "New ticket",
+    "body": "Describe the problem",
+    "bodyHint": "Paste the technical description and any error text. No customer names, emails or phone numbers.",
+    "more": "More details (optional)",
+    "version": "Priority version",
+    "versionHint": "e.g. 25.1",
+    "deployment": "Deployment",
+    "interface": "Interface",
+    "label": "Your label",
+    "unknown": "Unknown",
+    "cloud": "Cloud",
+    "onprem": "On-premises",
+    "web": "Web",
+    "windows": "Windows",
+    "submit": "Create case",
+    "invalid": "Please check: {fields}"
+  },
+  "caseView": {
+    "openInClaude": "Open in Claude",
+    "noDiagnosis": "No diagnosis yet",
+    "noDiagnosisHint": "Open the case in Claude. When Claude saves its diagnosis it appears here automatically.",
+    "updated": "Diagnosis saved {date}",
+    "close": "Close case",
+    "status": {
+      "open": "Open",
+      "diagnosing": "Diagnosing",
+      "resolved": "Resolved",
+      "unresolved": "Unresolved"
+    },
+    "problem": "Problem",
+    "notFound": "Case not found"
+  },
+  "close": {
+    "title": "Close case",
+    "outcome": "Outcome",
+    "resolved": "Resolved",
+    "unresolved": "Not resolved / escalated",
+    "rootCause": "Root cause",
+    "fix": "Fix that worked",
+    "fixUnresolved": "What was tried",
+    "titleField": "Short title",
+    "category": "Category",
+    "version": "Priority version",
+    "confirm": "Save and close",
+    "saving": "Saving…",
+    "error": "Could not close: {fields}"
+  },
+  "cases": {
+    "heading": "Cases",
+    "search": "Search cases",
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "empty": "No cases yet",
+    "emptyHint": "Create your first ticket to get started.",
+    "filter": "Filter",
+    "created": "Created"
   }
 }

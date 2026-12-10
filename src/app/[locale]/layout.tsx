@@ -33,6 +33,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
   const t = await getTranslations('app')
+  const nav = await getTranslations("nav")
   return (
     <html lang={locale} dir={dirFor(locale)} className={`${inter.variable} ${heebo.variable}`}>
       <body className="min-h-dvh" style={{ fontFamily: 'var(--font-inter), var(--font-heebo), system-ui, sans-serif' }}>
@@ -42,9 +43,14 @@ export default async function LocaleLayout({
               <span aria-hidden className="inline-block size-2.5 rounded-sm bg-teal-brand" />
               {t('name')}
             </a>
-            <Suspense>
-              <LocaleToggle />
-            </Suspense>
+            <nav className="flex items-center gap-1">
+              <a href={`/${locale}/cases`} className="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-foreground-secondary hover:text-foreground">
+                {nav("cases")}
+              </a>
+              <Suspense>
+                <LocaleToggle />
+              </Suspense>
+            </nav>
           </header>
           {children}
         </NextIntlClientProvider>

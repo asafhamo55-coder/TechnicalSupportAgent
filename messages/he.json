@@ -91,5 +91,63 @@
     "sent": "בדקו את תיבת הדואר לקישור הכניסה.",
     "denied": "כתובת האימייל הזו אינה מורשית להיכנס.",
     "error": "שליחת הקישור נכשלה. נסו שוב."
+  },
+  "newTicket": {
+    "heading": "פנייה חדשה",
+    "body": "תאר את הבעיה",
+    "bodyHint": "הדבק את התיאור הטכני וכל טקסט שגיאה. בלי שמות לקוחות, אימיילים או טלפונים.",
+    "more": "פרטים נוספים (רשות)",
+    "version": "גרסת Priority",
+    "versionHint": "למשל 25.1",
+    "deployment": "התקנה",
+    "interface": "ממשק",
+    "label": "תווית שלך",
+    "unknown": "לא ידוע",
+    "cloud": "ענן",
+    "onprem": "מקומי (On-prem)",
+    "web": "Web",
+    "windows": "Windows",
+    "submit": "יצירת פנייה",
+    "invalid": "נא לבדוק: {fields}"
+  },
+  "caseView": {
+    "openInClaude": "פתח ב-Claude",
+    "noDiagnosis": "עדיין אין אבחון",
+    "noDiagnosisHint": "פתח את הפנייה ב-Claude. כש-Claude ישמור את האבחון, הוא יופיע כאן אוטומטית.",
+    "updated": "האבחון נשמר {date}",
+    "close": "סגירת פנייה",
+    "status": {
+      "open": "פתוחה",
+      "diagnosing": "באבחון",
+      "resolved": "נפתרה",
+      "unresolved": "לא נפתרה"
+    },
+    "problem": "הבעיה",
+    "notFound": "הפנייה לא נמצאה"
+  },
+  "close": {
+    "title": "סגירת פנייה",
+    "outcome": "תוצאה",
+    "resolved": "נפתרה",
+    "unresolved": "לא נפתרה / הועברה",
+    "rootCause": "גורם שורש",
+    "fix": "הפתרון שעבד",
+    "fixUnresolved": "מה נוסה",
+    "titleField": "כותרת קצרה",
+    "category": "קטגוריה",
+    "version": "גרסת Priority",
+    "confirm": "שמור וסגור",
+    "saving": "שומר…",
+    "error": "הסגירה נכשלה: {fields}"
+  },
+  "cases": {
+    "heading": "פניות",
+    "search": "חיפוש פניות",
+    "allStatuses": "כל הסטטוסים",
+    "allCategories": "כל הקטגוריות",
+    "empty": "אין עדיין פניות",
+    "emptyHint": "צור את הפנייה הראשונה כדי להתחיל.",
+    "filter": "סינון",
+    "created": "נוצרה"
   }
 }

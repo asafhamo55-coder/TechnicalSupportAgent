@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:int": "vitest run --config vitest.int.config.ts",
     "e2e": "playwright test",
-    "seed:knowledge": "dotenv -e .env.local -- tsx scripts/seed-knowledge.ts"
+    "seed:knowledge": "dotenv -e .env.local -- tsx scripts/seed-knowledge.ts",
+    "signin-link": "dotenv -e .env.local -- tsx scripts/signin-link.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",

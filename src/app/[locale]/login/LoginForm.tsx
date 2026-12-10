@@ -2,12 +2,13 @@
 
 import { useActionState } from 'react'
 import { useTranslations } from 'next-intl'
+import { ChevronDown } from 'lucide-react'
 import { Button } from '@/ui/components/Button'
 import { Input } from '@/ui/components/Input'
 import { Alert } from '@/ui/components/Alert'
 import { requestMagicLink, signInWithPassword, type LoginState, type PasswordState } from './actions'
 
-const field = 'flex flex-col gap-1.5 text-sm font-medium'
+const field = 'flex flex-col gap-1.5 text-sm font-medium text-foreground'
 
 export function LoginForm({ locale, denied }: { locale: string; denied: boolean }) {
   const t = useTranslations('login')
@@ -21,27 +22,30 @@ export function LoginForm({ locale, denied }: { locale: string; denied: boolean 
         <input type="hidden" name="locale" value={locale} />
         <label className={field}>
           {t('email')}
-          <Input type="email" name="email" required autoComplete="email" dir="ltr" />
+          <Input type="email" name="email" required autoComplete="email" dir="ltr" className="min-h-11" />
         </label>
         <label className={field}>
           {t('password')}
-          <Input type="password" name="password" required autoComplete="current-password" dir="ltr" />
+          <Input type="password" name="password" required autoComplete="current-password" dir="ltr" className="min-h-11" />
         </label>
-        <Button type="submit" disabled={pwPending}>
+        <Button type="submit" size="lg" loading={pwPending}>
           {t('signIn')}
         </Button>
         {pw.status === 'invalid' && <Alert variant="error">{t('invalid')}</Alert>}
         {pw.status === 'denied' && <Alert variant="error">{t('denied')}</Alert>}
       </form>
-      <details className="rounded-md border border-border p-3">
-        <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t('orLink')}</summary>
-        <form action={linkAction} className="mt-3 flex flex-col gap-4">
+      <details className="group rounded-lg border border-border bg-subtle/50">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          {t('orLink')}
+          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+        </summary>
+        <form action={linkAction} className="flex flex-col gap-4 px-3 pb-3 pt-1">
           <input type="hidden" name="locale" value={locale} />
           <label className={field}>
             {t('email')}
-            <Input type="email" name="email" required autoComplete="email" dir="ltr" />
+            <Input type="email" name="email" required autoComplete="email" dir="ltr" className="min-h-11" />
           </label>
-          <Button type="submit" variant="outline" disabled={linkPending}>
+          <Button type="submit" variant="secondary" size="lg" loading={linkPending}>
             {t('send')}
           </Button>
           {link.status === 'sent' && <Alert variant="success">{t('sent')}</Alert>}

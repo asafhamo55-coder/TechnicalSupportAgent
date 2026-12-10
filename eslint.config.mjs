@@ -23,6 +23,10 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      ".claude/**",
+      ".superpowers/**",
+      "test-results/**",
+      "playwright-report/**",
     ],
   },
 ];

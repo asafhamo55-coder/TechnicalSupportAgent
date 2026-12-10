@@ -8,6 +8,8 @@ export const DEFAULT_TIER_BOOST: Record<TrustTier, number> = {
 }
 
 const VERSION_BOOST = 1.15
+// Exact error-code matches outrank anything fusion alone can score (max RRF sum is ~0.03).
+const EXACT_BONUS = 1
 
 export type FusedHit = Hit & { score: number }
 
@@ -25,6 +27,8 @@ export function fuseResults(
     rrfK?: number
     tierBoost?: Record<TrustTier, number>
     versionHint?: string | null
+    /** Hits from a keyword search on extracted error codes; always ranked first. */
+    exact?: Hit[]
   },
 ): FusedHit[] {
   const k = opts.k ?? 12
@@ -36,6 +40,11 @@ export function fuseResults(
   for (const hit of [...vector, ...keyword]) {
     const entry = rrf.get(hit.chunkId) ?? { hit, sum: 0 }
     entry.sum += 1 / (rrfK + hit.rank)
+    rrf.set(hit.chunkId, entry)
+  }
+  for (const hit of opts.exact ?? []) {
+    const entry = rrf.get(hit.chunkId) ?? { hit, sum: 0 }
+    entry.sum += EXACT_BONUS + 1 / (rrfK + hit.rank)
     rrf.set(hit.chunkId, entry)
   }
 

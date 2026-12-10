@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { embed } from './embed'
 import { fuseResults } from './fuse'
+import { extractErrorCodes } from './codes'
 import type { DocType, Hit, RetrievedItem, TrustTier } from './types'
 
 const CANDIDATES = 40
@@ -20,8 +21,14 @@ export async function searchKnowledge(
   if (!query.trim()) return []
   const db = createAdminClient()
 
-  const [vector, keyword] = await Promise.all([vectorHits(db, query), keywordHits(db, query)])
-  const fused = fuseResults(vector, keyword, { k: opts.k ?? 12, versionHint: opts.versionHint ?? null })
+  const codes = extractErrorCodes(query)
+  const [vector, keyword, exact] = await Promise.all([
+    vectorHits(db, query),
+    keywordHits(db, query),
+    // Each code as a quoted phrase, so "535 5.7.3" matches as written.
+    codes.length > 0 ? keywordHits(db, codes.map((c) => `"${c}"`).join(' ')) : Promise.resolve([]),
+  ])
+  const fused = fuseResults(vector, keyword, { k: opts.k ?? 12, versionHint: opts.versionHint ?? null, exact })
   if (fused.length === 0) return []
 
   const [items, chunks] = await Promise.all([

@@ -47,3 +47,11 @@ test('ranks in the output are 1-based fused positions', () => {
   const r = fuseResults([hit('a', 'community', 1), hit('b', 'community', 2)], [], {})
   expect(r.map(h => h.rank)).toEqual([1, 2])
 })
+
+test('exact error-code hits stay in the top k even when many chunks overlap both lists', () => {
+  const both = Array.from({ length: 10 }, (_, i) => hit(`o${i}`, 'official', i + 1))
+  const keyword = [...both.map((h) => ({ ...h, rank: h.rank + 1 })), hit('exact', 'community', 12)]
+  const r = fuseResults(both, keyword, { k: 8, exact: [hit('exact', 'community', 1)] })
+  expect(r.map((h) => h.itemId)).toContain('exact')
+  expect(r[0].itemId).toBe('exact')
+})

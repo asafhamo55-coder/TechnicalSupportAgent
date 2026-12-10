@@ -130,7 +130,8 @@
     "autoFilled": "Filled from the ticket — change if needed",
     "intro": "Paste the ticket. Guidance builds as you type: reproduce, pinpoint, then guide the customer.",
     "ticketHeading": "The ticket",
-    "submitHint": "Creates the case and opens it in Claude for a full diagnosis."
+    "submitHint": "Creates the case and opens it in Claude for a full diagnosis.",
+    "analyzeInClaude": "Analyze in Claude"
   },
   "caseView": {
     "openInClaude": "Open in Claude",

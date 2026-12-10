@@ -130,7 +130,8 @@
     "autoFilled": "מולא מתוך הפנייה — אפשר לשנות",
     "intro": "הדבק את הפנייה. ההכוונה נבנית תוך כדי הקלדה: שחזור, איתור הבעיה והנחיית הלקוח.",
     "ticketHeading": "הפנייה",
-    "submitHint": "יוצר את הפנייה ופותח אותה ב-Claude לאבחון מלא."
+    "submitHint": "יוצר את הפנייה ופותח אותה ב-Claude לאבחון מלא.",
+    "analyzeInClaude": "נתח ב-Claude"
   },
   "caseView": {
     "openInClaude": "פתח ב-Claude",

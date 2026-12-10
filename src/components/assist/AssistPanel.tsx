@@ -23,14 +23,22 @@ export type AnalysisState = {
   sources?: RetrievedItem[]
 }
 
-function CopyList({ items }: { items: string[] }) {
+function CopyList({ items, expected }: { items: string[]; expected?: (string | null)[] }) {
+  const t = useTranslations('assist')
   return (
     <ol className="flex flex-col">
       {items.map((item, i) => (
         <li key={item} className="group/row -mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
           <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
-          <span className="min-w-0 flex-1 py-2 text-foreground">{item}</span>
-          <CopyButton text={item} iconOnly />
+          <span className="min-w-0 flex-1 py-2 text-foreground">
+            {item}
+            {expected?.[i] ? (
+              <span className="mt-0.5 block text-muted">
+                {t('expected')} {expected[i]}
+              </span>
+            ) : null}
+          </span>
+          <CopyButton text={expected?.[i] ? `${item}\n${t('expected')} ${expected[i]}` : item} iconOnly />
         </li>
       ))}
     </ol>
@@ -425,7 +433,7 @@ export function AssistPanel({
                 action={<CopyButton text={`${plan.setup}\n${formatSteps(plan.steps)}`} label={t('assist.copyReproduce')} variant="secondary" />}
               >
                 <p className="text-sm text-muted">{plan.setup}</p>
-                <CopyList items={plan.steps} />
+                <CopyList items={plan.steps} expected={plan.expected} />
               </Step>
               <Step title={t('assist.step2')}>
                 {checks.length > 0 && (

@@ -242,3 +242,16 @@ test('Hebrew: the AI panel renders with Hebrew labels', () => {
   expect(screen.getByText('ניתוח AI')).toBeInTheDocument()
   expect(screen.getAllByText('למה:')).toHaveLength(2)
 })
+
+test('rules mode shows the expected result under reproduce steps that have one', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel
+        text="Our monthly journal entry import fails on about 40 of 900 lines. Error mentions transaction date. 25.1 cloud."
+        locale="en"
+        related={[]}
+      />
+    </Intl>,
+  )
+  expect(screen.getAllByText(/^Expected:/).length).toBeGreaterThan(0)
+})

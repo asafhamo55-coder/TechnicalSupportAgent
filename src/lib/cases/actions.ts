@@ -18,12 +18,12 @@ async function userCtx(): Promise<repo.Ctx> {
 
 export type CreateCaseState = { error?: string }
 
-export async function createCaseAction(_prev: CreateCaseState, form: FormData): Promise<CreateCaseState> {
+function parseNewCase(form: FormData) {
   const blank = (k: string) => {
     const v = String(form.get(k) ?? '').trim()
     return v === '' ? undefined : v
   }
-  const parsed = NewCaseInput.safeParse({
+  return NewCaseInput.safeParse({
     body: form.get('body'),
     priorityVersion: blank('priorityVersion'),
     deployment: blank('deployment'),
@@ -31,9 +31,23 @@ export async function createCaseAction(_prev: CreateCaseState, form: FormData): 
     label: blank('label'),
     locale: form.get('locale'),
   })
+}
+
+export async function createCaseAction(_prev: CreateCaseState, form: FormData): Promise<CreateCaseState> {
+  const parsed = parseNewCase(form)
   if (!parsed.success) return { error: parsed.error.issues.map((i) => i.path.join('.')).join(', ') }
   const { caseId } = await repo.insertCase(await userCtx(), parsed.data)
   redirect(`/${parsed.data.locale}/cases/${caseId}`)
+}
+
+/** Saves the case and returns its id, so the client can open Claude on it (no redirect). */
+export async function createCaseForClaudeAction(
+  form: FormData,
+): Promise<{ caseId: string; locale: 'he' | 'en' } | { error: string }> {
+  const parsed = parseNewCase(form)
+  if (!parsed.success) return { error: parsed.error.issues.map((i) => i.path.join('.')).join(', ') }
+  const { caseId } = await repo.insertCase(await userCtx(), parsed.data)
+  return { caseId, locale: parsed.data.locale }
 }
 
 export async function stepFeedbackAction(input: {

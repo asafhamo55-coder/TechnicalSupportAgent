@@ -3,7 +3,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Intl } from '@/test/intl'
 import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
 
-vi.mock('@/lib/cases/actions', () => ({ createCaseAction: vi.fn(async () => ({})) }))
+vi.mock('@/lib/cases/actions', () => ({ createCaseAction: vi.fn(async () => ({})), createCaseForClaudeAction: vi.fn() }))
+const push = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
 vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => []) }))
 vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, reason: 'no_key' })) }))
 const { NewTicketForm } = await import('./NewTicketForm')
@@ -109,4 +111,19 @@ describe('live AI analysis', () => {
     expect(screen.getByText(/AI analysis isn’t available right now/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: '1. Reproduce the issue' })).toBeInTheDocument()
   })
+})
+
+test('"Analyze in Claude" saves the case, opens Claude on it in a new tab, and goes to the case page', async () => {
+  const tab = { location: { href: '' }, close: vi.fn() }
+  const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window)
+  const actions = await import('@/lib/cases/actions')
+  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ caseId: 'c-42', locale: 'en' })
+  render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+  fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: 'Invoices stopped sending by mail, error 535 5.7.3' } })
+  fireEvent.click(screen.getByRole('button', { name: /Analyze in Claude/ }))
+  expect(open).toHaveBeenCalledTimes(1) // opened synchronously inside the click, so it is not popup-blocked
+  await vi.waitFor(() => expect(tab.location.href).toContain('https://claude.ai/new?q='))
+  expect(decodeURIComponent(tab.location.href)).toContain('c-42')
+  expect(push).toHaveBeenCalledWith('/en/cases/c-42')
+  open.mockRestore()
 })

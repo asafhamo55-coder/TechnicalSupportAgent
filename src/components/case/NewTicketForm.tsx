@@ -7,8 +7,10 @@ import { Input } from '@/ui/components/Input'
 import { Textarea } from '@/ui/components/Textarea'
 import { Alert } from '@/ui/components/Alert'
 import { Card } from '@/ui/components/Card'
-import { ChevronDown, SendHorizontal } from 'lucide-react'
-import { createCaseAction, type CreateCaseState } from '@/lib/cases/actions'
+import { ChevronDown, SendHorizontal, Sparkles } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { claudeUrl } from '@/lib/cases/claude-link'
+import { createCaseAction, createCaseForClaudeAction, type CreateCaseState } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { analyzeTicketAction } from '@/lib/assist/analyze-action'
@@ -26,6 +28,28 @@ const select =
 export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
   const t = useTranslations('newTicket')
   const [state, action, pending] = useActionState<CreateCaseState, FormData>(createCaseAction, {})
+  const router = useRouter()
+  const formRef = useRef<HTMLFormElement>(null)
+  const [opening, setOpening] = useState(false)
+  const [claudeError, setClaudeError] = useState<string | null>(null)
+
+  // Save the case, then point a tab opened during the click (so it isn't popup-blocked) at Claude.
+  async function analyzeInClaude() {
+    const form = formRef.current
+    if (!form || !form.reportValidity()) return
+    const tab = window.open('about:blank', '_blank')
+    setOpening(true)
+    setClaudeError(null)
+    const res = await createCaseForClaudeAction(new FormData(form))
+    setOpening(false)
+    if ('error' in res) {
+      tab?.close()
+      setClaudeError(res.error)
+      return
+    }
+    if (tab) tab.location.href = claudeUrl(res.caseId, res.locale)
+    router.push(`/${res.locale}/cases/${res.caseId}`)
+  }
   const [text, setText] = useState('')
   const [related, setRelated] = useState<RetrievedItem[]>([])
   // Optional details are read from the ticket text until the technician edits a field themselves.
@@ -84,7 +108,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
     // Desktop: ticket box and guidance side by side, the guidance column sticky with its own scroll so
     // it stays beside the text being typed. Phone: one column, guidance under the ticket box.
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
-      <form action={action} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+      <form ref={formRef} action={action} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
         <input type="hidden" name="locale" value={locale} />
         <Card className="flex flex-col gap-4 p-4 sm:p-5">
           <div className="flex flex-col gap-2">
@@ -151,12 +175,17 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
               </label>
             </div>
           </details>
-          {state.error && <Alert variant="error">{t('invalid', { fields: state.error })}</Alert>}
+          {(state.error || claudeError) && <Alert variant="error">{t('invalid', { fields: state.error ?? claudeError ?? '' })}</Alert>}
           <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-sm text-muted">{t('submitHint')}</span>
-            <Button type="submit" size="lg" disabled={pending} loading={pending} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
-              {t('submit')}
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button type="button" variant="outline" size="lg" disabled={pending || opening} loading={opening} icon={<Sparkles />} onClick={analyzeInClaude}>
+                {t('analyzeInClaude')}
+              </Button>
+              <Button type="submit" size="lg" disabled={pending || opening} loading={pending} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
+                {t('submit')}
+              </Button>
+            </div>
           </div>
         </Card>
       </form>

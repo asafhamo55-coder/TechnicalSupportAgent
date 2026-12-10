@@ -152,7 +152,12 @@
     "version": "גרסת Priority",
     "confirm": "שמור וסגור",
     "saving": "שומר…",
-    "error": "הסגירה נכשלה: {fields}"
+    "error": "הסגירה נכשלה: {fields}",
+    "causeTest": "בדיקת גורם (איך מאמתים)",
+    "internalResolution": "פתרון פנימי (לצוות בלבד)",
+    "more": "עוד: בעיה וסביבה",
+    "issue": "בעיה (במילים של הלקוח)",
+    "environment": "סביבה"
   },
   "cases": {
     "heading": "פניות",

@@ -79,7 +79,14 @@ export function CaseScreen({ detail }: { detail: CaseDetail }) {
           {detail.status === 'open' && (
             <CloseCaseSheet
               caseId={detail.id}
-              initial={prefillCloseDraft(detail.diagnosis.result, feedback, { category: detail.category, priorityVersion: detail.priority_version })}
+              initial={prefillCloseDraft(detail.diagnosis.result, feedback, {
+                category: detail.category,
+                priorityVersion: detail.priority_version,
+                body: detail.body,
+                deployment: detail.deployment,
+                interface: detail.interface,
+                locale: detail.locale,
+              })}
             />
           )}
         </div>

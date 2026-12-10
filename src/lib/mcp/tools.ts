@@ -157,7 +157,7 @@ export function createTools(deps: McpDeps): ToolDef[] {
     define(
       'close_case',
       'Close case',
-      'Close a case. A resolved case becomes a verified fix in the knowledge base (customer details are scrubbed).',
+      "Close a case. A resolved case becomes a verified fix in the knowledge base (customer details are scrubbed), written as a KCS article. Fill the draft's KCS fields: `issue` (the problem in the customer's own words, not yours), `environment` (version, deployment, interface, module: facts true before and after the fix), `rootCause` (the cause), `causeTest` (how to confirm this cause applies), `fixThatWorked` (the customer-facing resolution) and `internalResolution` (engineer-only steps, never sent to the customer). `issue`, `environment`, `causeTest` and `internalResolution` are optional but make the fix findable and reusable.",
       z.object({ caseId: z.string(), draft: CloseDraft }),
       async ({ caseId, draft }) => {
         const c = await deps.getCase(caseId)

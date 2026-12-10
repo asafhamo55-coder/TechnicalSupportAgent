@@ -1,0 +1,5 @@
+{
+  "app": { "name": "סוכן תמיכה Priority", "tagline": "עוזר לפתרון תקלות בפריוריטי" },
+  "nav": { "newTicket": "פנייה חדשה", "cases": "פניות" },
+  "locale": { "switchTo": "החלפת שפה" }
+}

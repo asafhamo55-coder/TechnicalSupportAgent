@@ -1,0 +1,5 @@
+{
+  "app": { "name": "Priority Support Agent", "tagline": "Troubleshooting assistant for Priority ERP" },
+  "nav": { "newTicket": "New ticket", "cases": "Cases" },
+  "locale": { "switchTo": "Switch language" }
+}

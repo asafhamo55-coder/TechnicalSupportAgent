@@ -93,7 +93,8 @@ export function parseDevPortalDoc(path: string, raw: string): KnowledgeInput {
   return {
     sourceKey: DEVPORTAL_SOURCE_KEY,
     externalId: path,
-    sourceUrl: `${SITE}${dir}/${base}`,
+    // Jekyll serves a page at its front-matter permalink when set (files are often named "1.introduction.md").
+    sourceUrl: meta.permalink ? `${SITE}${meta.permalink.replace(/^\//, '')}` : `${SITE}${dir}/${base}`,
     title: meta.title || firstHeading || base,
     language: 'en',
     docType: 'dev_doc',
@@ -172,7 +173,11 @@ export async function syncDevPortal(deps: SyncDeps): Promise<SyncResult> {
       const url = `https://raw.githubusercontent.com/${DEVPORTAL_REPO}/${sha}/${path.split('/').map(encodeURIComponent).join('/')}`
       const res = await f(url, { headers: { 'User-Agent': 'priority-support-agent' } })
       if (!res.ok) throw new Error(`raw ${res.status} for ${path}`)
-      const { changed } = await deps.upsert(parseDevPortalDoc(path, await res.text()))
+      const doc = parseDevPortalDoc(path, await res.text())
+      // Some files are never published (no front matter, drafts): link to the file on GitHub instead.
+      const live = doc.sourceUrl ? await f(doc.sourceUrl, { method: 'HEAD' }).then((r) => r.ok, () => false) : false
+      if (!live) doc.sourceUrl = `https://github.com/${DEVPORTAL_REPO}/blob/${default_branch}/${path}`
+      const { changed } = await deps.upsert(doc)
       if (!changed) result.skipped++
       else if (known.has(path)) result.updated++
       else result.added++

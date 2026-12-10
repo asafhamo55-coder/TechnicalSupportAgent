@@ -76,7 +76,7 @@ describe('parseDevPortalDoc details', () => {
 
 type Call = { url: string; headers: Record<string, string> }
 
-function fakeGitHub(opts: { sha: string; paths: string[]; files?: Record<string, string>; failRaw?: string }) {
+function fakeGitHub(opts: { sha: string; paths: string[]; files?: Record<string, string>; failRaw?: string; livePages?: string[] }) {
   const calls: Call[] = []
   const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
@@ -92,6 +92,7 @@ function fakeGitHub(opts: { sha: string; paths: string[]; files?: Record<string,
       if (p === opts.failRaw) return new Response('boom', { status: 500 })
       return new Response(opts.files?.[p] ?? `---\ntitle: ${p}\n---\n\nBody of ${p}`, { status: 200 })
     }
+    if (opts.livePages?.includes(url)) return new Response('', { status: 200 })
     return new Response('not found', { status: 404 })
   })
   return { fetchFn: fetchFn as unknown as typeof fetch, calls }
@@ -181,4 +182,24 @@ describe('syncDevPortal', () => {
     expect(r.runs).toHaveLength(1)
     expect(r.runs[0].error).toMatch(/_sdk\/B\.md/)
   })
+})
+
+test('uses the front-matter permalink for the source URL when present', () => {
+  const raw = '---\ntitle: Introduction\npermalink: /restapi/\n---\n# Intro\nText.'
+  expect(parseDevPortalDoc('_restapi/1.introduction.md', raw).sourceUrl).toBe('https://prioritysoftware.github.io/restapi/')
+  const mcp = '---\ntitle: Release Notes\npermalink: /mcp/release-notes/\n---\nBody'
+  expect(parseDevPortalDoc('_mcp/8.release-notes.md', mcp).sourceUrl).toBe('https://prioritysoftware.github.io/mcp/release-notes/')
+})
+
+test('links to the GitHub file when the page is not published on the site', async () => {
+  const { fetchFn } = fakeGitHub({
+    sha: 's1',
+    paths: ['_sdk/Live.md', '_sdk/Draft.md'],
+    livePages: ['https://prioritysoftware.github.io/sdk/Live'],
+  })
+  const saved: KnowledgeInput[] = []
+  await syncDevPortal({ upsert: async (k) => (saved.push(k), { id: k.externalId, changed: true }), repo: fakeRepo().repo, fetch: fetchFn })
+  const url = (p: string) => saved.find((k) => k.externalId === p)?.sourceUrl
+  expect(url('_sdk/Live.md')).toBe('https://prioritysoftware.github.io/sdk/Live')
+  expect(url('_sdk/Draft.md')).toBe(`https://github.com/${DEVPORTAL_REPO}/blob/master/_sdk/Draft.md`)
 })

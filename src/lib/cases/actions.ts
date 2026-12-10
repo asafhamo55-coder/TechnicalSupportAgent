@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
+import { requireAllowedUser } from '@/lib/auth/allowed'
 import * as repo from './repo'
 import { confirmClose } from './service'
 import { CloseDraft, NewCaseInput, StepOutcome } from './schemas'
@@ -12,8 +13,7 @@ async function userCtx(): Promise<repo.Ctx> {
   const {
     data: { user },
   } = await db.auth.getUser()
-  if (!user) throw new Error('Not signed in')
-  return { db, ownerId: user.id }
+  return { db, ownerId: requireAllowedUser(user) }
 }
 
 export type CreateCaseState = { error?: string }

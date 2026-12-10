@@ -3,6 +3,7 @@ import createIntlMiddleware from 'next-intl/middleware'
 import { createServerClient } from '@supabase/ssr'
 import { routing } from './i18n/routing'
 import { loginRedirect } from './lib/auth/gate'
+import { isAllowedEmail } from './lib/auth/allowed'
 
 const intl = createIntlMiddleware(routing)
 
@@ -26,7 +27,8 @@ export default async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const target = loginRedirect(request.nextUrl.pathname, Boolean(user))
+  // Signed in is not enough: only the single allowed user gets past the gate.
+  const target = loginRedirect(request.nextUrl.pathname, Boolean(user) && isAllowedEmail(user?.email))
   if (!target) return response
   const redirect = NextResponse.redirect(new URL(target, request.url))
   for (const c of response.cookies.getAll()) redirect.cookies.set(c)

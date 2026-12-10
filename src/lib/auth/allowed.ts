@@ -12,3 +12,13 @@ export function isAllowedEmail(
   if (!want || !got) return false
   return want === got
 }
+
+/** The signed-in user's id, only when it is the single allowed user; throws otherwise. */
+export function requireAllowedUser(
+  user: { id: string; email?: string | null } | null,
+  allowed: string | undefined = process.env.ALLOWED_EMAIL,
+): string {
+  if (!user) throw new Error('Not signed in')
+  if (!isAllowedEmail(user.email, allowed)) throw new Error('Not allowed')
+  return user.id
+}

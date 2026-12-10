@@ -1,6 +1,7 @@
 'use server'
 
 import { createServerClient } from '@/lib/supabase/server'
+import { isAllowedEmail } from '@/lib/auth/allowed'
 import { searchKnowledge } from '@/lib/knowledge/search'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 
@@ -12,7 +13,7 @@ export async function relatedKnowledgeAction(text: string): Promise<RetrievedIte
   const {
     data: { user },
   } = await db.auth.getUser()
-  if (!user || text.trim().length < 15) return []
+  if (!user || !isAllowedEmail(user.email) || text.trim().length < 15) return []
   try {
     return await searchKnowledge(text.slice(0, MAX_QUERY), { k: 5 })
   } catch (e) {

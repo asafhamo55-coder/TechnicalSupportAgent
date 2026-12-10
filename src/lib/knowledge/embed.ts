@@ -8,6 +8,12 @@ export const EMBEDDING_DIM = 1024
 const VOYAGE_URL = 'https://api.voyageai.com/v1/embeddings'
 const MODEL = 'voyage-3.5'
 const BATCH = 64
+// Rate limits (e.g. 3 requests/min on an account without billing) are waited out, not fatal.
+const MAX_RETRIES = 6
+const BASE_WAIT_MS = 20_000
+const MAX_WAIT_MS = 60_000
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type VoyageResponse = { data: { index: number; embedding: number[] }[] }
 
@@ -24,11 +30,18 @@ export async function embed(texts: string[], inputType: 'document' | 'query'): P
 }
 
 async function embedBatch(input: string[], inputType: 'document' | 'query', key: string): Promise<number[][]> {
-  const res = await fetch(VOYAGE_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input, model: MODEL, input_type: inputType, output_dimension: EMBEDDING_DIM }),
-  })
+  let res: Response
+  for (let attempt = 0; ; attempt++) {
+    res = await fetch(VOYAGE_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input, model: MODEL, input_type: inputType, output_dimension: EMBEDDING_DIM }),
+    })
+    const retryable = res.status === 429 || res.status >= 500
+    if (!retryable || attempt >= MAX_RETRIES) break
+    const retryAfter = Number(res.headers.get('retry-after'))
+    await sleep(retryAfter > 0 ? retryAfter * 1000 : Math.min(BASE_WAIT_MS * 2 ** attempt, MAX_WAIT_MS))
+  }
   if (!res.ok) {
     const detail = await res.text().catch(() => '')
     throw new Error(`Voyage embeddings failed: ${res.status} ${detail.slice(0, 200)}`)

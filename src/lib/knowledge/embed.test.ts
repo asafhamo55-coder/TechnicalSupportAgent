@@ -42,8 +42,28 @@ test('empty input makes no request', async () => {
 })
 
 test('throws on HTTP errors and on a missing key', async () => {
-  fetchMock.mockResolvedValueOnce(new Response('rate limited', { status: 429 }))
-  await expect(embed(['x'], 'query')).rejects.toThrow(/429/)
+  fetchMock.mockResolvedValueOnce(new Response('bad input', { status: 400 }))
+  await expect(embed(['x'], 'query')).rejects.toThrow(/400/)
   vi.stubEnv('VOYAGE_API_KEY', '')
   await expect(embed(['x'], 'query')).rejects.toThrow(/VOYAGE_API_KEY/)
+})
+
+test('retries a 429 after waiting, then succeeds', async () => {
+  vi.useFakeTimers()
+  fetchMock.mockImplementationOnce(async () => new Response('slow down', { status: 429, headers: { 'retry-after': '2' } }))
+  const p = embed(['t1'], 'query')
+  await vi.advanceTimersByTimeAsync(2000)
+  await expect(p).resolves.toEqual([[1]])
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  vi.useRealTimers()
+})
+
+test('gives up after repeated 429s with a clear error', async () => {
+  vi.useFakeTimers()
+  fetchMock.mockImplementation(async () => new Response('slow down', { status: 429 }))
+  const p = embed(['t1'], 'query').catch((e: Error) => e)
+  await vi.advanceTimersByTimeAsync(10 * 60_000)
+  expect(String(await p)).toMatch(/429/)
+  vi.useRealTimers()
+  fetchMock.mockReset()
 })

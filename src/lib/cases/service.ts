@@ -9,7 +9,7 @@ export async function confirmClose(
   ctx: Ctx,
   caseId: string,
   draft: CloseDraft,
-  upsert: (k: KnowledgeInput) => Promise<{ id: string }> = upsertKnowledge,
+  upsert: (k: KnowledgeInput) => Promise<{ id: string }> = (k) => upsertKnowledge(k, { bestEffortEmbedding: true }),
 ): Promise<{ knowledgeItemId: string }> {
   const c = await getCaseDetail(ctx, caseId)
   if (!c) throw new Error(`No case ${caseId}`)

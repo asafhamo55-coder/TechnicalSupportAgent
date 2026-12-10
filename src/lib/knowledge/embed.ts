@@ -19,13 +19,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type VoyageResponse = { data: { index: number; embedding: number[] }[] }
 
-export async function embed(texts: string[], inputType: 'document' | 'query'): Promise<number[][]> {
+export async function embed(
+  texts: string[],
+  inputType: 'document' | 'query',
+  // wait: false fails fast on rate limits instead of backing off (interactive callers).
+  opts: { wait?: boolean } = {},
+): Promise<number[][]> {
   if (texts.length === 0) return []
   const key = process.env.VOYAGE_API_KEY
   if (!key) throw new Error('Missing required environment variable VOYAGE_API_KEY')
 
   const out: number[][] = []
-  for (const batch of batches(texts)) out.push(...(await embedBatch(batch, inputType, key)))
+  for (const batch of batches(texts)) out.push(...(await embedBatch(batch, inputType, key, opts.wait ?? inputType === 'document')))
   return out
 }
 
@@ -46,7 +51,7 @@ function batches(texts: string[]): string[][] {
   return out
 }
 
-async function embedBatch(input: string[], inputType: 'document' | 'query', key: string): Promise<number[][]> {
+async function embedBatch(input: string[], inputType: 'document' | 'query', key: string, wait: boolean): Promise<number[][]> {
   let res: Response
   for (let attempt = 0; ; attempt++) {
     res = await fetch(VOYAGE_URL, {
@@ -54,8 +59,8 @@ async function embedBatch(input: string[], inputType: 'document' | 'query', key:
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ input, model: MODEL, input_type: inputType, output_dimension: EMBEDDING_DIM }),
     })
-    // Searches must answer now (they fall back to keyword search); only ingestion waits.
-    const retryable = inputType === 'document' && (res.status === 429 || res.status >= 500)
+    // Searches and case closing must answer now; only ingestion waits.
+    const retryable = wait && (res.status === 429 || res.status >= 500)
     if (!retryable || attempt >= MAX_RETRIES) break
     const retryAfter = Number(res.headers.get('retry-after'))
     await sleep(retryAfter > 0 ? retryAfter * 1000 : Math.min(BASE_WAIT_MS * 2 ** attempt, MAX_WAIT_MS))

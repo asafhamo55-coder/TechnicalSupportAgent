@@ -14,7 +14,11 @@ import type { KnowledgeInput } from './types'
  * content_hash is written last, after the new chunks are in place, so a
  * failure part-way leaves the item marked stale and the next run retries.
  */
-export async function upsertKnowledge(input: KnowledgeInput): Promise<{ id: string; changed: boolean }> {
+export async function upsertKnowledge(
+  input: KnowledgeInput,
+  // Best effort (closing a case): if embedding fails, keep the item keyword-searchable and stale.
+  opts: { bestEffortEmbedding?: boolean } = {},
+): Promise<{ id: string; changed: boolean }> {
   const db = createAdminClient()
   const body = scrub(input.body)
   const title = scrub(input.title)
@@ -31,7 +35,17 @@ export async function upsertKnowledge(input: KnowledgeInput): Promise<{ id: stri
 
   // Embed before writing anything, so an embedding failure changes nothing.
   const texts = unchanged ? [] : chunk(body)
-  const vectors = unchanged ? [] : await embed(texts.map((t) => `${title}\n\n${t}`), 'document')
+  let vectors: (number[] | null)[] = []
+  if (!unchanged) {
+    const inputs = texts.map((t) => `${title}\n\n${t}`)
+    vectors = opts.bestEffortEmbedding
+      ? await embed(inputs, 'document', { wait: false }).catch((e) => {
+          console.warn('embedding deferred; stored for keyword search only', e)
+          return texts.map(() => null)
+        })
+      : await embed(inputs, 'document')
+  }
+  const embedded = vectors.every((v) => v !== null)
 
   const row = {
     owner_id: ownerUserId(),
@@ -71,13 +85,16 @@ export async function upsertKnowledge(input: KnowledgeInput): Promise<{ id: stri
         item_id: id,
         ord,
         text,
-        embedding: JSON.stringify(vectors[ord]),
+        embedding: vectors[ord] ? JSON.stringify(vectors[ord]) : null,
       })),
     )
     if (ins.error) throw ins.error
   }
 
-  const fin = await db.from('knowledge_items').update({ content_hash: hash }).eq('id', id)
-  if (fin.error) throw fin.error
+  // Without embeddings the hash stays null, so the item is re-processed on a later run.
+  if (embedded) {
+    const fin = await db.from('knowledge_items').update({ content_hash: hash }).eq('id', id)
+    if (fin.error) throw fin.error
+  }
   return { id, changed: true }
 }

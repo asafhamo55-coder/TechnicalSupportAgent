@@ -10,3 +10,4 @@ supabase/.temp/
 *.tsbuildinfo
 .vercel
 .claude/worktrees/
+.env.vercel

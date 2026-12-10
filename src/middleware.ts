@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 import { createServerClient } from '@supabase/ssr'
-import { routing } from './src/i18n/routing'
-import { loginRedirect } from './src/lib/auth/gate'
+import { routing } from './i18n/routing'
+import { loginRedirect } from './lib/auth/gate'
 
 const intl = createIntlMiddleware(routing)
 

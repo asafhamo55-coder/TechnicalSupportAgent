@@ -26,7 +26,8 @@
       "confirm": "How to confirm",
       "fix": "Fix",
       "agentReasoning": "Agent reasoning – no source",
-      "likelihoodLabel": "Likelihood: {label}"
+      "likelihoodLabel": "Likelihood: {label}",
+      "copyFix": "Copy fix steps"
     },
     "likelihood": {
       "very_likely": "Very likely",
@@ -149,5 +150,19 @@
     "emptyHint": "Create your first ticket to get started.",
     "filter": "Filter",
     "created": "Created"
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "assist": {
+    "heading": "Guidance while you type",
+    "area": "Looks like: {areas}",
+    "askCustomer": "Ask the customer",
+    "copyAll": "Copy all as a message",
+    "firstChecks": "First checks",
+    "related": "Related knowledge",
+    "noRelated": "Nothing related in the knowledge base yet.",
+    "hint": "Start describing the problem to get suggestions."
   }
 }

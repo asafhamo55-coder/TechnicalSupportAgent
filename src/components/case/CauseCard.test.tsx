@@ -78,3 +78,17 @@ test('step control shows the saved outcome in Hebrew', () => {
   )
   expect(screen.getByText('עבד')).toBeInTheDocument()
 })
+
+test('"Copy fix steps" copies the numbered fix list, and each step has its own copy', async () => {
+  const writeText = vi.fn(async () => {})
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  render(
+    <Intl locale="en">
+      <CauseCard cause={causeWith()} index={0} sources={[src]} onFeedback={() => {}} />
+    </Intl>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Copy fix steps' }))
+  await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('1. Switch the mail method to O365\n2. Re-send the invoice'))
+  // 1 confirm step + 2 fix steps, each with an icon-only Copy button.
+  expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(3)
+})

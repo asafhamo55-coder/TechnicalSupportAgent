@@ -1,0 +1,30 @@
+import { expect, test, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Intl } from '@/test/intl'
+import { AssistPanel } from './AssistPanel'
+
+test('email ticket shows the mail-method question and copies all questions as a message', async () => {
+  const writeText = vi.fn(async (_text: string) => {})
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText(/Looks like: Email/)).toBeInTheDocument()
+  expect(screen.getAllByText(/Which mail method/).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('button', { name: /Copy all as a message/ }))
+  await waitFor(() => expect(writeText).toHaveBeenCalled())
+  const message = writeText.mock.calls[0][0] as string
+  expect(message).toMatch(/^Hi,/)
+  expect(message).toContain('1. Which mail method')
+})
+
+test('empty text shows the hint only', () => {
+  render(
+    <Intl locale="he">
+      <AssistPanel text="" locale="he" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText('התחל לתאר את הבעיה כדי לקבל הצעות.')).toBeInTheDocument()
+})

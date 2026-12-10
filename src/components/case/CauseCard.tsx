@@ -8,6 +8,7 @@ import { Badge } from '@/ui/components/Badge'
 import { Card } from '@/ui/components/Card'
 import { cn } from '@/ui/lib/cn'
 import { SourceChip } from './SourceChip'
+import { CopyButton, formatSteps } from '@/components/common/CopyButton'
 import type { SourceRef, StepFeedback, StepFeedbackChange, StepOutcome } from './types'
 
 type Likelihood = DiagnosisCause['likelihood']
@@ -95,7 +96,10 @@ function StepItem({
         {n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="whitespace-pre-wrap text-base text-foreground">{step.text}</p>
+        <div className="flex items-start gap-1">
+          <p className="flex-1 whitespace-pre-wrap text-base text-foreground">{step.text}</p>
+          <CopyButton text={step.text} iconOnly />
+        </div>
         <div className="flex flex-wrap gap-2">
           {noSource ? (
             <Badge variant="ai" size="md" icon={<Sparkles aria-hidden />}>
@@ -153,7 +157,10 @@ export function CauseCard({
             </ol>
           </section>
           <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold text-foreground">{t('fix')}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-foreground">{t('fix')}</h3>
+              <CopyButton text={formatSteps(cause.fix.map((s) => s.text))} label={t('copyFix')} variant="secondary" />
+            </div>
             <ol className="flex flex-col gap-3">
               {cause.fix.map((s, i) => (
                 <StepItem

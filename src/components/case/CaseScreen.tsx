@@ -12,11 +12,13 @@ import { EmptyState } from '@/ui/components/EmptyState'
 import { buttonVariants } from '@/ui/components/Button'
 import { DiagnosisView } from './DiagnosisView'
 import { CloseCaseSheet } from './CloseCaseSheet'
+import { AssistPanel } from '@/components/assist/AssistPanel'
+import type { RetrievedItem } from '@/lib/knowledge/types'
 import type { StepFeedback, StepFeedbackChange } from './types'
 
 const POLL_MS = 5000
 
-export function CaseScreen({ detail }: { detail: CaseDetail }) {
+export function CaseScreen({ detail, related }: { detail: CaseDetail; related: RetrievedItem[] }) {
   const t = useTranslations('caseView')
   const router = useRouter()
   const [, start] = useTransition()
@@ -50,7 +52,11 @@ export function CaseScreen({ detail }: { detail: CaseDetail }) {
       {detail.diagnosis ? (
         <DiagnosisView diagnosis={detail.diagnosis.result} sources={detail.sources} feedback={feedback} onFeedback={onFeedback} locale={detail.locale} />
       ) : (
-        <EmptyState title={t('noDiagnosis')} description={t('noDiagnosisHint')} action={openLink} />
+        <>
+          <EmptyState title={t('noDiagnosis')} description={t('noDiagnosisHint')} action={openLink} />
+          {/* Until Claude's diagnosis arrives, the instant guidance keeps the technician moving. */}
+          <AssistPanel text={detail.body} locale={detail.locale} related={related} />
+        </>
       )}
       {detail.diagnosis && (
         <div className="flex flex-wrap items-center gap-3">

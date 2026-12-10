@@ -26,7 +26,8 @@
       "confirm": "איך לוודא",
       "fix": "תיקון",
       "agentReasoning": "הסקת הסוכן – ללא מקור",
-      "likelihoodLabel": "סבירות: {label}"
+      "likelihoodLabel": "סבירות: {label}",
+      "copyFix": "העתק את שלבי הפתרון"
     },
     "likelihood": {
       "very_likely": "סביר מאוד",
@@ -149,5 +150,19 @@
     "emptyHint": "צור את הפנייה הראשונה כדי להתחיל.",
     "filter": "סינון",
     "created": "נוצרה"
+  },
+  "common": {
+    "copy": "העתק",
+    "copied": "הועתק"
+  },
+  "assist": {
+    "heading": "הכוונה תוך כדי הקלדה",
+    "area": "נראה כמו: {areas}",
+    "askCustomer": "לשאול את הלקוח",
+    "copyAll": "העתק הכול כהודעה",
+    "firstChecks": "בדיקות ראשונות",
+    "related": "ידע קשור",
+    "noRelated": "עדיין אין ידע קשור במאגר.",
+    "hint": "התחל לתאר את הבעיה כדי לקבל הצעות."
   }
 }

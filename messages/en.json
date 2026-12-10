@@ -5,7 +5,8 @@
   },
   "nav": {
     "newTicket": "New ticket",
-    "cases": "Cases"
+    "cases": "Cases",
+    "account": "Account"
   },
   "locale": {
     "switchTo": "Switch language"
@@ -91,7 +92,11 @@
     "send": "Send me a sign-in link",
     "sent": "Check your inbox for the sign-in link.",
     "denied": "This email is not allowed to sign in.",
-    "error": "Could not send the link. Try again."
+    "error": "Could not send the link. Try again.",
+    "password": "Password",
+    "signIn": "Sign in",
+    "invalid": "Wrong email or password. No password yet? Use a sign-in link, then set one under Account.",
+    "orLink": "Or get a sign-in link by email"
   },
   "newTicket": {
     "heading": "New ticket",
@@ -164,5 +169,16 @@
     "related": "Related knowledge",
     "noRelated": "Nothing related in the knowledge base yet.",
     "hint": "Start describing the problem to get suggestions."
+  },
+  "account": {
+    "title": "Account",
+    "intro": "Set a password so you can sign in without waiting for an email link.",
+    "newPassword": "New password",
+    "confirm": "Repeat the password",
+    "rule": "At least {n} characters.",
+    "save": "Save password",
+    "saved": "Password saved. Next time, sign in with your email and password.",
+    "mismatch": "The two passwords do not match.",
+    "error": "Could not save the password. Try again."
   }
 }

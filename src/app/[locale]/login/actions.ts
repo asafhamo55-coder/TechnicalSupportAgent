@@ -1,6 +1,7 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { isAllowedEmail } from '@/lib/auth/allowed'
 
@@ -19,4 +20,17 @@ export async function requestMagicLink(_prev: LoginState, form: FormData): Promi
     options: { emailRedirectTo: `${origin}/auth/callback?next=/${locale}` },
   })
   return { status: error ? 'error' : 'sent' }
+}
+
+export type PasswordState = { status: 'idle' | 'invalid' | 'denied' }
+
+export async function signInWithPassword(_prev: PasswordState, form: FormData): Promise<PasswordState> {
+  const email = String(form.get('email') ?? '').trim()
+  const password = String(form.get('password') ?? '')
+  const locale = form.get('locale') === 'en' ? 'en' : 'he'
+  if (!isAllowedEmail(email)) return { status: 'denied' }
+  const supabase = await createServerClient()
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) return { status: 'invalid' }
+  redirect(`/${locale}`)
 }

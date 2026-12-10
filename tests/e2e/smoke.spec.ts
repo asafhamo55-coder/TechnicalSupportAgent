@@ -16,7 +16,7 @@ test('typing a ticket shows live guidance with copyable questions', async ({ pag
   await expect(page.getByRole('button', { name: 'Copy all as a message' })).toBeVisible()
 })
 
-for (const path of ['/en', '/he', '/en/cases', '/he/cases', '/en/login']) {
+for (const path of ['/en', '/he', '/en/cases', '/he/cases', '/en/login', '/he/account']) {
   test(`no horizontal scroll at 375px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(path)
@@ -30,4 +30,11 @@ test('cases list renders in both languages', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Cases', exact: true })).toBeVisible()
   await page.goto('/he/cases')
   await expect(page.getByRole('heading', { name: 'פניות', exact: true })).toBeVisible()
+})
+
+test('login offers email + password, with the email link as a fallback', async ({ page }) => {
+  await page.goto('/he/login')
+  await expect(page.getByLabel('סיסמה')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'כניסה' })).toBeVisible()
+  await expect(page.getByText('או קבל קישור כניסה במייל')).toBeVisible()
 })

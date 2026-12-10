@@ -47,6 +47,9 @@ export default async function LocaleLayout({
               <a href={`/${locale}/cases`} className="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-foreground-secondary hover:text-foreground">
                 {nav("cases")}
               </a>
+              <a href={`/${locale}/account`} className="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-foreground-secondary hover:text-foreground">
+                {nav("account")}
+              </a>
               <Suspense>
                 <LocaleToggle />
               </Suspense>

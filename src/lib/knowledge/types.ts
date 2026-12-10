@@ -46,5 +46,7 @@ export type RetrievedItem = {
   updatedAt: string | null
   priorityVersions: string[]
   snippet: string
+  /** The single sentence inside `snippet` that best answers the query (shown highlighted). */
+  highlight?: string
   caseId: string | null
 }

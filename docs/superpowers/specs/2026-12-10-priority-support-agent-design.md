@@ -257,3 +257,24 @@ The server also sends `instructions` at initialize time, so Claude knows the wor
 - Ingestion classification becomes rule-based (path, keyword and tag rules) instead of Haiku.
 - Telegram thread → Q&A summarization (Plan 3) will run either through Claude via the connector (a "process inbox" tool) or as a scheduled Claude Code job on Asaf's Mac. That is decided in Plan 3.
 - Model choice (§9) no longer applies to the app. Asaf picks the model in Claude.
+
+---
+
+## 14. Change (2026-12-10): live ticket analysis with Claude Haiku (decided by Asaf)
+
+Research (`docs/research/2026-12-10-support-methodology.md`) showed that rule-based guidance cannot reach the "top support engineer" bar. The live panel now runs a hybrid:
+
+1. **Rules (instant):** extracted facts, setup, related knowledge (what exists today).
+2. **One Claude Haiku 5.5 call per ticket (~3 s, ~$0.001)** with a strict JSON schema produces:
+   - an IS / IS-NOT fact grid (what, where, when, extent);
+   - the primary and secondary area, with a confidence level and the evidence for it;
+   - the failure shape (partial / total after change / single user / intermittent / performance / unknown);
+   - up to 4 hypotheses, each of which must explain the extent (why these fail AND why the others pass), plus one check and its expected result;
+   - a reproduce plan: a minimal failing case plus a known-good control, each step with its expected result;
+   - at most 3 questions, only for unknown facts, each naming the hypothesis it discriminates;
+   - steps for the customer and a reply draft.
+
+   Citations must be ids of the retrieved knowledge; unknown ids are stripped. AI output is labeled.
+3. **Deep dive** stays in claude.ai via the connector (Asaf's subscription).
+
+The app uses `ANTHROPIC_API_KEY` only for this Haiku call. Model: `claude-haiku-5-5`, `effort: low`. If the call fails or the key is missing, the rules-only panel remains.

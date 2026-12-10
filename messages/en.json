@@ -6,7 +6,11 @@
   "nav": {
     "newTicket": "New ticket",
     "cases": "Cases",
-    "account": "Account"
+    "account": "Account",
+    "signOut": "Sign out",
+    "primary": "Main navigation",
+    "home": "Home",
+    "skip": "Skip to main content"
   },
   "locale": {
     "switchTo": "Switch language"
@@ -103,7 +107,8 @@
     "password": "Password",
     "signIn": "Sign in",
     "invalid": "Wrong email or password. No password yet? Use a sign-in link, then set one under Account.",
-    "orLink": "Or get a sign-in link by email"
+    "orLink": "Or get a sign-in link by email",
+    "intro": "Sign in to continue to your troubleshooting workspace."
   },
   "newTicket": {
     "heading": "New ticket",
@@ -122,7 +127,10 @@
     "windows": "Windows",
     "submit": "Create case",
     "invalid": "Please check: {fields}",
-    "autoFilled": "Filled from the ticket — change if needed"
+    "autoFilled": "Filled from the ticket — change if needed",
+    "intro": "Paste the ticket. Guidance builds as you type: reproduce, pinpoint, then guide the customer.",
+    "ticketHeading": "The ticket",
+    "submitHint": "Creates the case and opens it in Claude for a full diagnosis."
   },
   "caseView": {
     "openInClaude": "Open in Claude",
@@ -137,7 +145,11 @@
       "unresolved": "Unresolved"
     },
     "problem": "Problem",
-    "notFound": "Case not found"
+    "notFound": "Case not found",
+    "back": "All cases",
+    "created": "Created {date}",
+    "diagnosis": "Diagnosis",
+    "waiting": "Checking for the diagnosis every few seconds…"
   },
   "close": {
     "title": "Close case",
@@ -167,7 +179,10 @@
     "empty": "No cases yet",
     "emptyHint": "Create your first ticket to get started.",
     "filter": "Filter",
-    "created": "Created"
+    "created": "Created",
+    "intro": "Every ticket you have worked on, newest first.",
+    "count": "{count, plural, one {# case} other {# cases}}",
+    "reset": "Clear filters"
   },
   "common": {
     "copy": "Copy",
@@ -232,5 +247,9 @@
     "saved": "Password saved. Next time, sign in with your email and password.",
     "mismatch": "The two passwords do not match.",
     "error": "Could not save the password. Try again."
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   }
 }

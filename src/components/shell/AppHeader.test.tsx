@@ -1,0 +1,76 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { Intl } from '@/test/intl'
+
+let pathname = '/en'
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathname,
+  useSearchParams: () => new URLSearchParams(),
+}))
+vi.mock('./sign-out', () => ({ signOutAction: vi.fn() }))
+
+const { AppHeader, activeNav } = await import('./AppHeader')
+
+beforeEach(() => {
+  pathname = '/en'
+})
+
+test('activeNav maps the URL to its nav entry', () => {
+  expect(activeNav('/he', 'he')).toBe('newTicket')
+  expect(activeNav('/he/', 'he')).toBe('newTicket')
+  expect(activeNav('/he/cases', 'he')).toBe('cases')
+  expect(activeNav('/he/cases/0b5e3f7a-1111-2222-3333-444455556666', 'he')).toBe('cases')
+  expect(activeNav('/en/account', 'en')).toBe('account')
+  expect(activeNav('/en/login', 'en')).toBeNull()
+})
+
+test('shows the three destinations, marks the current one, and offers sign out', () => {
+  pathname = '/en/cases/abc'
+  render(
+    <Intl locale="en">
+      <AppHeader locale="en" />
+    </Intl>,
+  )
+  const navs = screen.getAllByRole('navigation', { name: 'Main navigation' })
+  // Desktop top-bar nav + phone bottom tab bar (one is hidden by CSS at each width).
+  expect(navs).toHaveLength(2)
+  for (const nav of navs) {
+    const links = within(nav).getAllByRole('link')
+    expect(links.map((l) => l.textContent)).toEqual(['New ticket', 'Cases', 'Account'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/en', '/en/cases', '/en/account'])
+    expect(within(nav).getByRole('link', { name: 'Cases' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'New ticket' })).not.toHaveAttribute('aria-current')
+  }
+  const signOut = screen.getByRole('button', { name: 'Sign out' })
+  expect(signOut).toHaveAttribute('type', 'submit')
+  const form = signOut.closest('form')!
+  expect(form.querySelector('input[name="locale"]')).toHaveValue('en')
+  expect(screen.getByRole('link', { name: 'EN' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'עב' })).toBeInTheDocument()
+})
+
+test('Hebrew labels, and the brand links home', () => {
+  pathname = '/he'
+  render(
+    <Intl locale="he">
+      <AppHeader locale="he" />
+    </Intl>,
+  )
+  const [nav] = screen.getAllByRole('navigation', { name: 'ניווט ראשי' })
+  expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['פנייה חדשה', 'פניות', 'חשבון'])
+  expect(within(nav).getByRole('link', { name: 'פנייה חדשה' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'סוכן תמיכה Priority' })).toHaveAttribute('href', '/he')
+  expect(screen.getByRole('button', { name: 'התנתקות' })).toBeInTheDocument()
+})
+
+test('the sign-in page shows no app nav and no sign out', () => {
+  pathname = '/he/login'
+  render(
+    <Intl locale="he">
+      <AppHeader locale="he" />
+    </Intl>,
+  )
+  expect(screen.queryByRole('navigation', { name: 'ניווט ראשי' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'התנתקות' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'EN' })).toBeInTheDocument()
+})

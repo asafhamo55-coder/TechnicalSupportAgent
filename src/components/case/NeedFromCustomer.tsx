@@ -48,7 +48,7 @@ export function NeedFromCustomer({ items, locale }: { items: NeedItem[]; locale:
           </Button>
         }
       >
-        <CardTitle as="h2" id="need-from-customer" className="flex items-center gap-2">
+        <CardTitle as="h3" id="need-from-customer" className="flex items-center gap-2">
           <HelpCircle aria-hidden className="size-5 text-primary" />
           <span>{t('heading', { count: items.length })}</span>
         </CardTitle>

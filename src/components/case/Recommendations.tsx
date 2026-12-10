@@ -32,7 +32,7 @@ export function Recommendations({
   return (
     <Card role="region" aria-labelledby="recommendations">
       <CardHeader>
-        <CardTitle as="h2" id="recommendations" className="flex items-center gap-2">
+        <CardTitle as="h3" id="recommendations" className="flex items-center gap-2">
           <Lightbulb aria-hidden className="size-5 text-primary" />
           <span>{t('heading')}</span>
         </CardTitle>

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { Intl } from '@/test/intl'
 import type { CaseDetail } from '@/lib/cases/repo'
 
@@ -24,4 +24,57 @@ test('related knowledge is fetched once per case, not on every poll refresh', as
   rerender(<Intl locale="en"><CaseScreen detail={detail()} /></Intl>)
   await new Promise((r) => setTimeout(r, 20))
   expect(related).toHaveBeenCalledTimes(1)
+})
+
+const diagnosed = (status: CaseDetail['status']): CaseDetail => ({
+  ...detail(),
+  status,
+  diagnosis: {
+    id: 'd1',
+    created_at: '2026-12-10',
+    retrievedIds: [],
+    result: {
+      category: 'email',
+      summary: 'SMTP basic auth was retired.',
+      needFromCustomer: [],
+      causes: [{ title: 'Basic SMTP auth disabled', likelihood: 'likely', why: '', confirm: [], fix: [] }],
+      recommendations: [],
+      customerReplyDraft: '',
+      reproduce: [],
+      customerSteps: [],
+    },
+  },
+})
+
+const headerActions = (container: HTMLElement) => container.querySelector<HTMLElement>('[data-page-actions]')!
+
+test('the header carries the title, status meta and the primary actions (Open in Claude, Close case)', () => {
+  const { container } = render(
+    <Intl locale="en">
+      <CaseScreen detail={diagnosed('open')} header={{ title: 'Invoices stopped sending', meta: <span>Open</span> }} />
+    </Intl>,
+  )
+  expect(screen.getByRole('heading', { level: 1, name: 'Invoices stopped sending' })).toBeInTheDocument()
+  const actions = within(headerActions(container))
+  expect(actions.getByRole('link', { name: /Open in Claude/ })).toHaveAttribute('target', '_blank')
+  expect(actions.getByRole('button', { name: 'Close case' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'All cases' })).toHaveAttribute('href', '/en/cases')
+})
+
+test('a closed case offers no Close action; an undiagnosed one makes Open in Claude the header action', () => {
+  const { container, unmount } = render(
+    <Intl locale="en">
+      <CaseScreen detail={diagnosed('resolved')} />
+    </Intl>,
+  )
+  expect(within(headerActions(container)).queryByRole('button', { name: 'Close case' })).toBeNull()
+  unmount()
+  const second = render(
+    <Intl locale="en">
+      <CaseScreen detail={detail()} />
+    </Intl>,
+  )
+  expect(within(headerActions(second.container)).getByRole('link', { name: /Open in Claude/ })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 't' })).toBeInTheDocument()
+  expect(screen.getByText('No diagnosis yet')).toBeInTheDocument()
 })

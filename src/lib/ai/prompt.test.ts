@@ -1,0 +1,30 @@
+import { describe, expect, test } from 'vitest'
+import { buildDiagnosisInstructions } from './prompt'
+import { TAXONOMY } from './schemas'
+
+describe('buildDiagnosisInstructions', () => {
+  test('answers in UI locale and includes the playbook', () => {
+    const s = buildDiagnosisInstructions({ locale: 'en', playbook: 'PB' })
+    expect(s).toContain('Respond entirely in English')
+    expect(s).toContain('PB')
+  })
+
+  test('Hebrew UI gets a Hebrew instruction', () => {
+    const s = buildDiagnosisInstructions({ locale: 'he', playbook: 'PB' })
+    expect(s).toContain('Respond entirely in Hebrew')
+    expect(s).not.toContain('Respond entirely in English')
+  })
+
+  test('carries the hypothesis and citation rules and the category keys', () => {
+    const s = buildDiagnosisInstructions({ locale: 'en', playbook: '' })
+    expect(s).toContain("You cannot see the customer's system: phrase causes as hypotheses with a confirm step")
+    expect(s).toContain('sourceIds')
+    expect(s).toContain('agentReasoning: true')
+    for (const key of TAXONOMY) expect(s).toContain(key)
+  })
+
+  test('playbook text comes after the rules', () => {
+    const s = buildDiagnosisInstructions({ locale: 'en', playbook: 'EMAIL PLAYBOOK BODY' })
+    expect(s.indexOf('EMAIL PLAYBOOK BODY')).toBeGreaterThan(s.indexOf('sourceIds'))
+  })
+})

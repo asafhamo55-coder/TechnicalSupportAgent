@@ -10,6 +10,7 @@ import { createCaseAction, type CreateCaseState } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { AssistPanel } from '@/components/assist/AssistPanel'
+import { extractTicketFacts } from '@/lib/assist/facts'
 
 const SEARCH_DEBOUNCE_MS = 700
 
@@ -21,6 +22,13 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
   const [state, action, pending] = useActionState<CreateCaseState, FormData>(createCaseAction, {})
   const [text, setText] = useState('')
   const [related, setRelated] = useState<RetrievedItem[]>([])
+  // Optional details are read from the ticket text until the technician edits a field themselves.
+  const [manual, setManual] = useState<Partial<Record<'priorityVersion' | 'deployment' | 'interface', string>>>({})
+  const facts = extractTicketFacts(text)
+  const detected = { priorityVersion: facts.version ?? '', deployment: facts.deployment ?? 'unknown', interface: facts.interface ?? 'unknown' }
+  const value = (k: keyof typeof detected) => manual[k] ?? detected[k]
+  const edit = (k: keyof typeof detected) => (e: { target: { value: string } }) => setManual((m) => ({ ...m, [k]: e.target.value }))
+  const autoFilled = (Object.keys(detected) as (keyof typeof detected)[]).some((k) => manual[k] === undefined && detected[k] !== '' && detected[k] !== 'unknown')
 
   // Related knowledge refreshes shortly after typing pauses; guidance itself is instant.
   useEffect(() => {
@@ -40,25 +48,37 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="locale" value={locale} />
-        <label className={field}>
-          {t('body')}
+        <div className={field}>
+          <label htmlFor="ticket-body">{t('body')}</label>
           <Textarea
+            id="ticket-body"
             name="body"
             required
             minLength={10}
             rows={10}
             className="text-base"
+            aria-describedby="ticket-body-hint"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <span className="text-xs font-normal text-muted">{t('bodyHint')}</span>
-        </label>
-        <details className="rounded-md border border-border p-3">
+          <span id="ticket-body-hint" className="text-xs font-normal text-muted">
+            {t('bodyHint')}
+          </span>
+        </div>
+        <details className="rounded-md border border-border p-3" open={autoFilled || undefined}>
           <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t('more')}</summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className={field}>
               {t('version')}
-              <Input name="priorityVersion" placeholder={t('versionHint')} pattern="\d{2}\.\d" dir="ltr" inputMode="decimal" />
+              <Input
+                name="priorityVersion"
+                placeholder={t('versionHint')}
+                pattern="\d{2}\.\d"
+                dir="ltr"
+                inputMode="decimal"
+                value={value('priorityVersion')}
+                onChange={edit('priorityVersion')}
+              />
             </label>
             <label className={field}>
               {t('label')}
@@ -66,7 +86,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
             </label>
             <label className={field}>
               {t('deployment')}
-              <select name="deployment" defaultValue="unknown" className={select}>
+              <select name="deployment" value={value('deployment')} onChange={edit('deployment')} className={select}>
                 <option value="unknown">{t('unknown')}</option>
                 <option value="cloud">{t('cloud')}</option>
                 <option value="onprem">{t('onprem')}</option>
@@ -74,7 +94,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
             </label>
             <label className={field}>
               {t('interface')}
-              <select name="interface" defaultValue="unknown" className={select}>
+              <select name="interface" value={value('interface')} onChange={edit('interface')} className={select}>
                 <option value="unknown">{t('unknown')}</option>
                 <option value="web">{t('web')}</option>
                 <option value="windows">{t('windows')}</option>

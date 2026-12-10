@@ -53,3 +53,13 @@ test('every reproduce entry has both languages', () => {
       expect(item.he).toMatch(/[א-ת]/)
     }
 })
+
+test('questions the ticket already answers are not suggested again', async () => {
+  const { extractTicketFacts } = await import('./facts')
+  const facts = extractTicketFacts('Mail fails for all users, error "535 5.7.3". Priority 25.1 cloud, web interface.')
+  const g = getGuidance(['email'], 'en', facts)
+  expect(g.questions.some((q) => /Which Priority version/.test(q))).toBe(false)
+  expect(g.questions.some((q) => /web interface, the Windows interface/.test(q))).toBe(false)
+  expect(g.questions.some((q) => /all users or only some/.test(q))).toBe(false)
+  expect(g.questions.some((q) => /exact error message/.test(q))).toBe(false)
+})

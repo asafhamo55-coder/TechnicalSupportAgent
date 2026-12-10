@@ -4,6 +4,9 @@ import { useTranslations } from 'next-intl'
 import { Compass } from 'lucide-react'
 import { detectCategories } from '@/lib/assist/detect'
 import { getGuidance } from '@/lib/assist/guidance'
+import { extractTicketFacts, type TicketFacts } from '@/lib/assist/facts'
+import { buildReproduce } from '@/lib/assist/reproduce'
+import { Badge } from '@/ui/components/Badge'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { formatCustomerMessage } from '@/components/case/NeedFromCustomer'
 import { SourceChip } from '@/components/case/SourceChip'
@@ -35,6 +38,30 @@ function Step({ title, action, children }: { title: string; action?: React.React
   )
 }
 
+/** What was read from the ticket: shown so the technician can trust (or correct) the tailored steps. */
+function FactChips({ facts }: { facts: TicketFacts }) {
+  const t = useTranslations('assist')
+  const chips = [
+    facts.version && `v${facts.version}`,
+    facts.deployment && t(facts.deployment),
+    facts.interface && t(facts.interface),
+    facts.scope && t(facts.scope === 'all' ? 'scopeAll' : facts.scope === 'some' ? 'scopeSome' : 'scopeOne'),
+    facts.afterUpgrade && t('afterUpgrade'),
+    ...facts.codes,
+  ].filter((c): c is string => Boolean(c))
+  if (chips.length === 0) return null
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-sm">
+      <span className="text-muted">{t('fromTicket')}</span>
+      {chips.map((c) => (
+        <Badge key={c} variant="neutral" size="sm">
+          <span dir="ltr">{c}</span>
+        </Badge>
+      ))}
+    </div>
+  )
+}
+
 /**
  * Live guidance next to the ticket box, in the order the technician works:
  * 1 reproduce the issue, 2 pinpoint the problem, 3 guide the customer.
@@ -43,7 +70,9 @@ export function AssistPanel({ text, locale, related }: { text: string; locale: '
   const t = useTranslations()
   const categories = detectCategories(text)
   const started = text.trim().length >= 8
-  const { reproduce, questions, checks } = getGuidance(categories, locale)
+  const facts = extractTicketFacts(text)
+  const { questions, checks } = getGuidance(categories, locale, facts)
+  const reproduce = buildReproduce(categories, facts, locale)
   const message = formatCustomerMessage(questions.map((question) => ({ question, why: '' })), locale)
 
   return (
@@ -56,6 +85,7 @@ export function AssistPanel({ text, locale, related }: { text: string; locale: '
         <p className="text-sm text-muted">{t('assist.hint')}</p>
       ) : (
         <>
+          <FactChips facts={facts} />
           {categories.length > 0 && (
             <p className="text-sm font-medium">{t('assist.area', { areas: categories.map((c) => t(`taxonomy.${c}`)).join(', ') })}</p>
           )}

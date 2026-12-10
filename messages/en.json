@@ -120,7 +120,8 @@
     "web": "Web",
     "windows": "Windows",
     "submit": "Create case",
-    "invalid": "Please check: {fields}"
+    "invalid": "Please check: {fields}",
+    "autoFilled": "Filled from the ticket — change if needed"
   },
   "caseView": {
     "openInClaude": "Open in Claude",
@@ -178,7 +179,16 @@
     "step1": "1. Reproduce the issue",
     "step2": "2. Pinpoint the problem",
     "step3": "3. Guide the customer",
-    "copyReproduce": "Copy reproduce steps"
+    "copyReproduce": "Copy reproduce steps",
+    "fromTicket": "From the ticket:",
+    "cloud": "Cloud",
+    "onprem": "On-premises",
+    "web": "Web",
+    "windows": "Windows",
+    "scopeAll": "All users",
+    "scopeSome": "Some users",
+    "scopeOne": "One user",
+    "afterUpgrade": "After an upgrade"
   },
   "account": {
     "title": "Account",

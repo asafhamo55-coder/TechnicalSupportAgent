@@ -120,7 +120,8 @@
     "web": "Web",
     "windows": "Windows",
     "submit": "יצירת פנייה",
-    "invalid": "נא לבדוק: {fields}"
+    "invalid": "נא לבדוק: {fields}",
+    "autoFilled": "מולא מתוך הפנייה — אפשר לשנות"
   },
   "caseView": {
     "openInClaude": "פתח ב-Claude",
@@ -178,7 +179,16 @@
     "step1": "1. שחזור התקלה",
     "step2": "2. איתור הבעיה",
     "step3": "3. הנחיית הלקוח",
-    "copyReproduce": "העתק את שלבי השחזור"
+    "copyReproduce": "העתק את שלבי השחזור",
+    "fromTicket": "מתוך הפנייה:",
+    "cloud": "ענן",
+    "onprem": "התקנה מקומית",
+    "web": "Web",
+    "windows": "Windows",
+    "scopeAll": "כל המשתמשים",
+    "scopeSome": "חלק מהמשתמשים",
+    "scopeOne": "משתמש אחד",
+    "afterUpgrade": "אחרי שדרוג"
   },
   "account": {
     "title": "חשבון",

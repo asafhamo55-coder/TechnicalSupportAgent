@@ -1,4 +1,5 @@
 import type { TaxonomyKey } from '@/lib/ai/schemas'
+import type { TicketFacts } from './facts'
 
 /**
  * Instant guidance shown while a ticket is typed: what to ask the customer and the first safe checks.
@@ -27,7 +28,7 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
   email: {
     reproduce: [
       q('In Priority, open Mail Options and run "Send Test Message" with the same user; note the exact result.', 'בפריוריטי, פתח את אפשרויות הדואר והרץ "Send Test Message" עם אותו משתמש; רשום את התוצאה המדויקת.'),
-      q('Send the same document (e.g. the same invoice) by mail from the same user and note the time and exact error.', 'שלח את אותו מסמך (למשל אותה חשבונית) בדואר מאותו משתמש ורשום את השעה והשגיאה המדויקת.'),
+      q('Send {doc} by mail from the same user and note the time and the exact error.', 'שלח את {doc} בדואר מאותו משתמש ורשום את השעה ואת השגיאה המדויקת.'),
       q('If the mail comes from a scheduled task (TTS), run that task manually.', 'אם הדואר נשלח ממשימה מתוזמנת (TTS), הרץ את המשימה ידנית.'),
     ],
     questions: [
@@ -59,7 +60,7 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
   },
   printing: {
     reproduce: [
-      q('Print the same document for one record, with the same printout format.', 'הדפס את אותו מסמך עבור רשומה אחת, באותו פורמט הדפסה.'),
+      q('Print {doc} for one record, with the same printout format.', 'הדפס את {doc} עבור רשומה אחת, באותו פורמט הדפסה.'),
       q('Try both the HTML printout and the Word template, and compare.', 'נסה גם הדפסת HTML וגם תבנית Word, והשווה.'),
       q('Repeat with another user to see if it is user-specific.', 'חזור על הפעולה עם משתמש אחר כדי לבדוק אם זה תלוי משתמש.'),
     ],
@@ -243,14 +244,27 @@ const MAX_QUESTIONS = 6
 const MAX_CHECKS = 3
 const MAX_REPRODUCE = 4
 
+/** Which generic questions the ticket already answers (GENERIC order: version, interface, error, since when, who). */
+function alreadyAnswered(facts: TicketFacts | undefined): Set<number> {
+  const known = new Set<number>()
+  if (!facts) return known
+  if (facts.version && facts.deployment) known.add(0)
+  if (facts.interface) known.add(1)
+  if (facts.messages.length > 0 || facts.codes.length > 0) known.add(2)
+  if (facts.scope) known.add(4)
+  return known
+}
+
 export function getGuidance(
   categories: TaxonomyKey[],
   locale: 'he' | 'en',
+  facts?: TicketFacts,
 ): { reproduce: string[]; questions: string[]; checks: string[] } {
   const entries = categories.map((c) => GUIDANCE[c])
+  const answered = alreadyAnswered(facts)
   // Keep room for the two basic questions (version/deployment, interface) whatever the area.
   const specific = [...new Set(entries.flatMap((e) => e.questions).map((t) => t[locale]))].slice(0, MAX_QUESTIONS - 2)
-  const questions = [...specific, ...GENERIC.map((t) => t[locale])]
+  const questions = [...specific, ...GENERIC.filter((_, i) => !answered.has(i)).map((t) => t[locale])]
   const checks = entries.flatMap((e) => e.checks).map((t) => t[locale])
   const reproduce = [...entries.flatMap((e) => e.reproduce), ...GENERIC_REPRODUCE].map((t) => t[locale])
   return {

@@ -39,3 +39,15 @@ test('guidance is ordered: 1 reproduce, 2 pinpoint, 3 guide the customer', () =>
   expect(headings).toEqual(['1. Reproduce the issue', '2. Pinpoint the problem', '3. Guide the customer'])
   expect(screen.getByRole('button', { name: 'Copy reproduce steps' })).toBeInTheDocument()
 })
+
+test('shows what was read from the ticket and uses it in the reproduce steps', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel text={'All users: invoices are not sent by mail, "535 5.7.3 Authentication unsuccessful". 25.1 cloud.'} locale="en" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText(/From the ticket/)).toBeInTheDocument()
+  expect(screen.getByText('v25.1')).toBeInTheDocument()
+  expect(screen.getByText('Cloud')).toBeInTheDocument()
+  expect(screen.getAllByText(/the same invoice/).length).toBeGreaterThan(0)
+})

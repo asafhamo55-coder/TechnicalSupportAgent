@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useOptimistic, useTransition } from 'react'
+import { useEffect, useOptimistic, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ExternalLink } from 'lucide-react'
@@ -8,6 +8,7 @@ import type { CaseDetail } from '@/lib/cases/repo'
 import { claudeUrl } from '@/lib/cases/claude-link'
 import { prefillCloseDraft } from '@/lib/cases/prefill'
 import { stepFeedbackAction } from '@/lib/cases/actions'
+import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import { EmptyState } from '@/ui/components/EmptyState'
 import { buttonVariants } from '@/ui/components/Button'
 import { DiagnosisView } from './DiagnosisView'
@@ -18,7 +19,7 @@ import type { StepFeedback, StepFeedbackChange } from './types'
 
 const POLL_MS = 5000
 
-export function CaseScreen({ detail, related }: { detail: CaseDetail; related: RetrievedItem[] }) {
+export function CaseScreen({ detail }: { detail: CaseDetail }) {
   const t = useTranslations('caseView')
   const router = useRouter()
   const [, start] = useTransition()
@@ -26,6 +27,20 @@ export function CaseScreen({ detail, related }: { detail: CaseDetail; related: R
     const rest = current.filter((f) => !(f.causeIndex === c.causeIndex && f.stepIndex === c.stepIndex))
     return c.outcome ? [...rest, { causeIndex: c.causeIndex, stepIndex: c.stepIndex, outcome: c.outcome }] : rest
   })
+
+  // Related knowledge is fetched once per case: poll refreshes must not re-run the (rate-limited) search.
+  const [related, setRelated] = useState<RetrievedItem[]>([])
+  const { id, body } = detail
+  const undiagnosed = !detail.diagnosis
+  useEffect(() => {
+    if (!undiagnosed) return
+    let live = true
+    relatedKnowledgeAction(body).then((items) => live && setRelated(items))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per case, not per refresh
+  }, [id])
 
   // While Claude is working, pick up its saved diagnosis without a manual reload.
   useEffect(() => {

@@ -1,5 +1,87 @@
 {
-  "app": { "name": "סוכן תמיכה Priority", "tagline": "עוזר לפתרון תקלות בפריוריטי" },
-  "nav": { "newTicket": "פנייה חדשה", "cases": "פניות" },
-  "locale": { "switchTo": "החלפת שפה" }
+  "app": {
+    "name": "סוכן תמיכה Priority",
+    "tagline": "עוזר לפתרון תקלות בפריוריטי"
+  },
+  "nav": {
+    "newTicket": "פנייה חדשה",
+    "cases": "פניות"
+  },
+  "locale": {
+    "switchTo": "החלפת שפה"
+  },
+  "case": {
+    "causesHeading": "סיבות אפשריות",
+    "need": {
+      "heading": "צריך מהלקוח ({count})",
+      "copy": "העתק כהודעה",
+      "copied": "הועתק"
+    },
+    "customerMessage": {
+      "greeting": "שלום,",
+      "intro": "כדי שנוכל להמשיך לבדוק את הנושא, נודה אם תשלחו לנו את הפרטים הבאים:",
+      "closing": "תודה רבה!"
+    },
+    "cause": {
+      "confirm": "איך לוודא",
+      "fix": "תיקון",
+      "agentReasoning": "הסקת הסוכן – ללא מקור",
+      "likelihoodLabel": "סבירות: {label}"
+    },
+    "likelihood": {
+      "very_likely": "סביר מאוד",
+      "likely": "סביר",
+      "possible": "אפשרי",
+      "unlikely": "לא סביר"
+    },
+    "step": {
+      "control": "שלב {n}: {state}. הקש לשינוי.",
+      "none": "לא נוסה",
+      "tried": "נוסה",
+      "worked": "עבד",
+      "failed": "לא עבד"
+    },
+    "source": {
+      "verified": "פתרת את זה ב-{date}",
+      "official": "רשמי",
+      "vendor": "ספק",
+      "community": "קהילה – לא מאומת",
+      "opensInNewTab": "(נפתח בכרטיסייה חדשה)"
+    },
+    "recommendations": {
+      "heading": "המלצות",
+      "replyDraft": "טיוטת תשובה ללקוח",
+      "copy": "העתק תשובה",
+      "copied": "הועתק",
+      "kind": {
+        "reply_draft": "טיוטת תשובה",
+        "preventive": "בדיקה מונעת",
+        "pattern": "דפוס חוזר",
+        "other": "אחר"
+      }
+    }
+  },
+  "taxonomy": {
+    "email": "דואר אלקטרוני",
+    "printing": "הדפסה ועיצוב מסמכים",
+    "privileges": "משתמשים והרשאות",
+    "bpm": "BPM / סטטוסים / חוקים עסקיים",
+    "interfaces": "ממשקים וקליטות",
+    "installation": "התקנה / שרת אפליקציה",
+    "database": "מסד נתונים",
+    "licensing": "רישוי",
+    "performance": "ביצועים",
+    "upgrades": "שדרוגים / CU / BIN",
+    "login": "כניסה / הזדהות / SSO",
+    "api": "REST/OData API ו-webhooks",
+    "tts": "מתזמן TTS",
+    "backup": "גיבויים",
+    "tax_authority": "רשות המסים / מספרי הקצאה / חשבונית דיגיטלית",
+    "mobile": "Priority Mobile / מחולל אפליקציות",
+    "web_interface": "ממשק Web / דפדפן / תוסף",
+    "reports": "דוחות / Analytics / פורטלים",
+    "hardware_cloud": "חומרה ותפעול ענן",
+    "payments": "תשלומים / שב\"א / בנק / קבצי שכר",
+    "other": "אחר"
+  }
 }

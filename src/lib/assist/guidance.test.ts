@@ -1,0 +1,33 @@
+import { expect, test } from 'vitest'
+import { getGuidance, GUIDANCE } from './guidance'
+import { TAXONOMY } from '@/lib/ai/schemas'
+
+test('email: asks for the mail method first, gives up to 3 first checks', () => {
+  const g = getGuidance(['email'], 'en')
+  expect(g.questions[0]).toMatch(/Office 365|Outlook|SMTP/)
+  expect(g.checks.length).toBeGreaterThan(0)
+  expect(g.checks.length).toBeLessThanOrEqual(3)
+})
+
+test('always ends with the generic questions, max 6, no duplicates', () => {
+  const g = getGuidance(['email', 'tts'], 'en')
+  expect(g.questions.length).toBeLessThanOrEqual(6)
+  expect(new Set(g.questions).size).toBe(g.questions.length)
+  expect(g.questions.some((q) => /version/i.test(q))).toBe(true)
+})
+
+test('no category gives the generic questions only', () => {
+  const g = getGuidance([], 'he')
+  expect(g.questions.length).toBeGreaterThan(2)
+  expect(g.checks).toEqual([])
+  expect(g.questions[0]).toMatch(/[א-ת]/)
+})
+
+test('every entry has both languages and every taxonomy key is defined', () => {
+  for (const k of TAXONOMY) expect(GUIDANCE[k]).toBeDefined()
+  for (const entry of Object.values(GUIDANCE))
+    for (const item of [...entry.questions, ...entry.checks]) {
+      expect(item.en.length).toBeGreaterThan(5)
+      expect(item.he).toMatch(/[א-ת]/)
+    }
+})

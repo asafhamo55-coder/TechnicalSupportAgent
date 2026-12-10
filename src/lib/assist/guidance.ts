@@ -1,0 +1,179 @@
+import type { TaxonomyKey } from '@/lib/ai/schemas'
+
+/**
+ * Instant guidance shown while a ticket is typed: what to ask the customer and the first safe checks.
+ * Hand-written from the playbooks and Priority docs; Claude gives the tailored diagnosis afterwards.
+ * DRAFT — pending Asaf review, same as the playbooks.
+ */
+type Text = { en: string; he: string }
+type Entry = { questions: Text[]; checks: Text[] }
+
+const q = (en: string, he: string): Text => ({ en, he })
+
+export const GENERIC: Text[] = [
+  q('Which Priority version are you on, and is it Priority Cloud or on-premises?', 'באיזו גרסת Priority אתם עובדים, והאם זה Priority בענן או התקנה מקומית?'),
+  q('Does it happen in the web interface, the Windows interface, or both?', 'האם זה קורה בממשק ה-Web, בממשק Windows, או בשניהם?'),
+  q('What is the exact error message? A screenshot would help.', 'מהי הודעת השגיאה המדויקת? צילום מסך יעזור מאוד.'),
+  q('Since when does it happen, and did anything change just before (upgrade, password, server, settings)?', 'ממתי זה קורה, והאם משהו השתנה ממש לפני כן (שדרוג, סיסמה, שרת, הגדרות)?'),
+  q('Does it affect all users or only some? Which users?', 'האם זה משפיע על כל המשתמשים או רק על חלקם? על אילו משתמשים?'),
+]
+
+export const GUIDANCE: Record<TaxonomyKey, Entry> = {
+  email: {
+    questions: [
+      q('Which mail method is set up in Priority: Gmail/Office 365 (Priority Connect), Microsoft Outlook, or Other Servers (SMTP)? When was it last defined?', 'איזו שיטת דואר מוגדרת בפריוריטי: Gmail/Office 365 (דרך Priority Connect), Microsoft Outlook, או Other Servers (SMTP)? מתי הוגדרה לאחרונה?'),
+      q('Is the problem sending, receiving, or both? From a document (e.g. invoice) or from scheduled tasks (TTS)?', 'הבעיה בשליחה, בקבלה או בשתיהן? משליחת מסמך (למשל חשבונית) או ממשימות מתוזמנות (TTS)?'),
+      q('Does "Send Test Message" in Mail Options succeed? What does it return?', 'האם "Send Test Message" במסך אפשרויות הדואר מצליח? מה הוא מחזיר?'),
+    ],
+    checks: [
+      q('Confirm which of the three mail methods is active: defining one replaces the previous one.', 'לוודא איזו משלוש שיטות הדואר פעילה: הגדרה של שיטה אחת מחליפה את הקודמת.'),
+      q('If the error is 535 5.7.3 / 5.7.139 on Microsoft 365: basic SMTP authentication is being disabled (end of Dec 2026); move to OAuth via Priority Connect.', 'אם השגיאה היא 535 5.7.3 / 5.7.139 ב-Microsoft 365: אימות SMTP בסיסי מבוטל (סוף דצמבר 2026); לעבור ל-OAuth דרך Priority Connect.'),
+      q('Run "Send Test Message" after every change and note the exact result.', 'להריץ "Send Test Message" אחרי כל שינוי ולרשום את התוצאה המדויקת.'),
+    ],
+  },
+  tts: {
+    questions: [
+      q('Is the TTS (Tabula Task Scheduler) service running on the server? Did it stop by itself?', 'האם שירות ה-TTS (Tabula Task Scheduler) רץ בשרת? האם נעצר מעצמו?'),
+      q('Do all scheduled tasks fail, or only specific ones? Which ones?', 'האם כל המשימות המתוזמנות נכשלות או רק חלקן? אילו?'),
+      q('When did the tasks last run successfully, and did anything change since (upgrade, server, user password)?', 'מתי המשימות רצו בהצלחה בפעם האחרונה, והאם משהו השתנה מאז (שדרוג, שרת, סיסמת משתמש)?'),
+    ],
+    checks: [
+      q('Check the service status in Windows Services and restart it if needed (on-prem).', 'לבדוק את מצב השירות ב-Windows Services ולהפעיל מחדש במידת הצורך (התקנה מקומית).'),
+      q('Check which user the scheduled tasks run as and whether that user is still valid.', 'לבדוק תחת איזה משתמש רצות המשימות והאם המשתמש עדיין תקין.'),
+    ],
+  },
+  printing: {
+    questions: [
+      q('Which document and which printout format (HTML or Word template)?', 'איזה מסמך ובאיזה פורמט הדפסה (HTML או תבנית Word)?'),
+      q('Is the problem when printing, when saving as PDF, or when sending by mail?', 'הבעיה בהדפסה, בשמירה כ-PDF או בשליחה בדואר?'),
+      q('Does it happen for every record or only some?', 'האם זה קורה בכל רשומה או רק בחלק מהן?'),
+    ],
+    checks: [
+      q('Reproduce with one record and compare HTML vs Word template output.', 'לשחזר עם רשומה אחת ולהשוות בין פלט HTML לתבנית Word.'),
+      q('For Word templates, check the template file and images still exist and match the current fields.', 'בתבנית Word: לוודא שקובץ התבנית והתמונות קיימים ותואמים לשדות הנוכחיים.'),
+    ],
+  },
+  privileges: {
+    questions: [
+      q('Which user, which form or report, and what exactly is blocked?', 'איזה משתמש, איזה מסך או דוח, ומה בדיוק חסום?'),
+      q('Which privilege group is the user in? Did it change recently?', 'לאיזו קבוצת הרשאות המשתמש משויך? האם זה השתנה לאחרונה?'),
+    ],
+    checks: [
+      q('Compare the user with a user who can access it (same privilege group?).', 'להשוות את המשתמש למשתמש שיש לו גישה (אותה קבוצת הרשאות?).'),
+    ],
+  },
+  bpm: {
+    questions: [
+      q('Which document type and which status or rule is involved?', 'באיזה סוג מסמך ובאיזה סטטוס או חוק מדובר?'),
+      q('Is the rule time-based or triggered by a status change?', 'האם החוק מבוסס זמן או מופעל משינוי סטטוס?'),
+    ],
+    checks: [
+      q('Check the document status history to see what actually happened.', 'לבדוק את היסטוריית הסטטוסים של המסמך כדי לראות מה קרה בפועל.'),
+    ],
+  },
+  interfaces: {
+    questions: [
+      q('Which interface (form load) and which file? Can you send a sample file?', 'איזה ממשק (טעינה) ואיזה קובץ? אפשר לשלוח קובץ לדוגמה?'),
+      q('What error appears in the interface error report?', 'איזו שגיאה מופיעה בדוח שגיאות הטעינה?'),
+    ],
+    checks: [
+      q('Run the load for a single line to isolate the failing record.', 'להריץ טעינה של שורה אחת כדי לבודד את הרשומה הבעייתית.'),
+    ],
+  },
+  installation: {
+    questions: [
+      q('What exactly was being installed or changed (application server, client, certificate)?', 'מה בדיוק הותקן או שונה (שרת אפליקציה, לקוח, תעודת SSL)?'),
+      q('What does the installer or the Windows event log show?', 'מה מציג קובץ ההתקנה או יומן האירועים של Windows?'),
+    ],
+    checks: [],
+  },
+  database: {
+    questions: [
+      q('What is the exact SQL/Oracle error code?', 'מהו קוד השגיאה המדויק של SQL/Oracle?'),
+      q('Was there a recent restore, server move or SQL change?', 'האם היה לאחרונה שחזור, העברת שרת או שינוי ב-SQL?'),
+    ],
+    checks: [],
+  },
+  licensing: {
+    questions: [
+      q('What is the exact licence message, and how many users were connected at the time?', 'מהי הודעת הרישיון המדויקת, וכמה משתמשים היו מחוברים באותו זמן?'),
+      q('Is it a named-user, concurrent or API licence issue?', 'האם מדובר ברישיון למשתמש מוגדר, רישיון בו-זמני או רישיון API?'),
+    ],
+    checks: [],
+  },
+  performance: {
+    questions: [
+      q('Which form, report or procedure is slow, and how long does it take?', 'איזה מסך, דוח או פרוצדורה איטיים, וכמה זמן זה לוקח?'),
+      q('Since when, and is it slow for everyone or one user?', 'ממתי, והאם זה איטי לכולם או למשתמש אחד?'),
+    ],
+    checks: [],
+  },
+  upgrades: {
+    questions: [
+      q('From which version to which version, and was the latest CU applied after the upgrade?', 'מאיזו גרסה לאיזו גרסה, והאם הותקן ה-CU העדכני אחרי השדרוג?'),
+      q('What stopped working after the upgrade?', 'מה הפסיק לעבוד אחרי השדרוג?'),
+    ],
+    checks: [],
+  },
+  login: {
+    questions: [
+      q('What exactly appears when logging in? Web or Windows interface?', 'מה בדיוק מופיע בניסיון ההתחברות? בממשק Web או Windows?'),
+      q('Did the user enter a wrong password several times recently? (accounts can be locked after repeated failures)', 'האם המשתמש הקליד סיסמה שגויה מספר פעמים לאחרונה? (חשבון עלול להינעל אחרי ניסיונות כושלים)'),
+    ],
+    checks: [],
+  },
+  api: {
+    questions: [
+      q('Which endpoint, which HTTP status (401 / 403 / 429) and which authentication (basic, PAT, OAuth)?', 'איזה endpoint, איזה סטטוס HTTP (401 / 403 / 429) ואיזה אימות (basic, PAT, OAuth)?'),
+      q('Is the user defined as an API user with an API licence?', 'האם המשתמש מוגדר כמשתמש API עם רישיון API?'),
+    ],
+    checks: [],
+  },
+  backup: {
+    questions: [q('Which backup method, and what does the backup log show?', 'באיזו שיטת גיבוי, ומה מציג יומן הגיבוי?')],
+    checks: [],
+  },
+  tax_authority: {
+    questions: [
+      q('What is the exact error code from the Tax Authority (e.g. 404, 406)?', 'מהו קוד השגיאה המדויק מרשות המסים (למשל 404, 406)?'),
+      q('When was the connection to the Tax Authority last authorised (the token must be renewed periodically)?', 'מתי חובר/אושר לאחרונה החיבור לרשות המסים (יש לחדש את ההרשאה מדי פעם)?'),
+    ],
+    checks: [],
+  },
+  mobile: {
+    questions: [q('Which app or applet, which device (Android / iPhone) and which version?', 'איזו אפליקציה או יישומון, איזה מכשיר (Android / iPhone) ואיזו גרסה?')],
+    checks: [],
+  },
+  web_interface: {
+    questions: [q('Which browser and version? Does it happen in another browser too?', 'איזה דפדפן ובאיזו גרסה? האם זה קורה גם בדפדפן אחר?')],
+    checks: [],
+  },
+  reports: {
+    questions: [q('Which report, which parameters, and what result did you expect?', 'איזה דוח, עם אילו פרמטרים, ואיזו תוצאה ציפיתם לקבל?')],
+    checks: [],
+  },
+  hardware_cloud: {
+    questions: [q('Is this Priority Cloud or your own server? What changed in the environment?', 'האם זה Priority בענן או שרת שלכם? מה השתנה בסביבה?')],
+    checks: [],
+  },
+  payments: {
+    questions: [q('Which payment or bank interface, and what is the exact error or reference number?', 'איזה ממשק תשלום או בנק, ומהי השגיאה או מספר האסמכתא המדויקים?')],
+    checks: [],
+  },
+  other: { questions: [], checks: [] },
+}
+
+const MAX_QUESTIONS = 6
+const MAX_CHECKS = 3
+
+export function getGuidance(categories: TaxonomyKey[], locale: 'he' | 'en'): { questions: string[]; checks: string[] } {
+  const entries = categories.map((c) => GUIDANCE[c])
+  // Keep room for the two basic questions (version/deployment, interface) whatever the area.
+  const specific = [...new Set(entries.flatMap((e) => e.questions).map((t) => t[locale]))].slice(0, MAX_QUESTIONS - 2)
+  const questions = [...specific, ...GENERIC.map((t) => t[locale])]
+  const checks = entries.flatMap((e) => e.checks).map((t) => t[locale])
+  return {
+    questions: [...new Set(questions)].slice(0, MAX_QUESTIONS),
+    checks: [...new Set(checks)].slice(0, MAX_CHECKS),
+  }
+}

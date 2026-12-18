@@ -51,11 +51,45 @@ test('Priority synonyms bridge Hebrew and English, in both directions', () => {
 
 test('multi-word concepts are matched as phrases and take their words', () => {
   const q = buildSearchQuery('A user can open Purchase Orders but the order lines are empty')
-  const g = groupOf(q, 'purchase')
-  expect(texts(q, g)).toEqual(expect.arrayContaining(['purchase', 'orders', 'הזמנת רכש']))
-  // "order" (a separate word in the ticket) is its own concept; "orders" is not counted twice.
+  const g = groupOf(q, 'purchase orders')
+  expect(texts(q, g)).toEqual(expect.arrayContaining(['purchase orders', 'הזמנת רכש']))
+  // The phrase's words are not searched on their own: "orders" alone is in every sales article.
+  expect(texts(q)).not.toContain('purchase')
+  expect(q.terms.filter((t) => t.text === 'orders' && t.kind === 'word')).toHaveLength(0)
+  // "order" (a separate word in the ticket) is its own concept.
   expect(q.terms.find((t) => t.text === 'order' && t.kind === 'word')?.group).not.toBe(g)
-  expect(q.terms.filter((t) => t.text === 'orders' && t.kind === 'word')).toHaveLength(1)
+})
+
+test('the Web and Windows user interfaces are their own concepts, not load interfaces', () => {
+  const q = buildSearchQuery('נושא: בממשק ה-Web אי אפשר להקליט מחדש מקרו שעבד בממשק החלונאי')
+  const web = groupOf(q, 'ממשק web')
+  const win = groupOf(q, 'ממשק החלונאי')
+  expect(web).toBeDefined()
+  expect(win).toBeDefined()
+  expect(texts(q, web)).toEqual(expect.arrayContaining(['ממשק הוובי', 'web interface']))
+  expect(texts(q, win)).toEqual(expect.arrayContaining(['ממשק החלונות', 'windows client']))
+  // Neither the bare word nor the load-interface synonyms are searched.
+  for (const t of ['ממשק', 'בממשק', 'interface', 'interfaces', 'ממשקים', 'web']) expect(texts(q)).not.toContain(t)
+  expect(texts(q, groupOf(q, 'מקרו'))).toContain('macro')
+  for (const t of ['אי', 'מחדש']) expect(texts(q)).not.toContain(t)
+})
+
+test('generic words weigh less and are not evidence; specific ones are', () => {
+  const q = buildSearchQuery('נושא: הודעת שגיאה במסך חשבונית\nהמשתמש מקבל שגיאה בממשק כשהוא מפיק חשבונית')
+  const weight = (text: string) => q.terms.find((t) => t.text === text)?.weight ?? 0
+  expect(weight('במסך')).toBeLessThan(weight('חשבונית'))
+  const evidence = q.evidence.map((t) => t.text)
+  expect(evidence).toContain('חשבונית')
+  for (const t of ['במסך', 'שגיאה', 'בממשק', 'המשתמש']) expect(evidence).not.toContain(t)
+})
+
+test('a ticket of generic words only has no evidence', () => {
+  expect(buildSearchQuery('יש הודעת שגיאה במסך והמשתמש לא מצליח להמשיך לעבוד בפריוריטי. נא לבדוק בהקדם').evidence).toEqual([])
+})
+
+test('links, versions and status lines of a ticket form are not search words', () => {
+  const q = buildSearchQuery('נושא: מקרו לא נשמר\nגרסה: 26.1\nהדגמה: https://example.com/f/demo-video\nסטטוס: נשלחה הודעה לפונה')
+  for (const t of ['example.com', 'example', 'demo', 'נשלחה', 'לפונה', '26.1']) expect(texts(q)).not.toContain(t)
 })
 
 test('Hebrew abbreviations are joined before matching', () => {

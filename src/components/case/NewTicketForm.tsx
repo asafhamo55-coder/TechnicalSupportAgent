@@ -29,7 +29,11 @@ const field = 'flex min-w-0 flex-col gap-1.5 text-sm font-medium text-foreground
 const select =
   'min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-base text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
+/**
+ * `aiEnabled`: whether live AI analysis is configured (ANTHROPIC_API_KEY on the server). When it is
+ * off the panel shows quick hints only, never an "unavailable" notice.
+ */
+export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en'; aiEnabled?: boolean }) {
   const t = useTranslations('newTicket')
   const [state, action, pending] = useActionState<CreateCaseState, FormData>(createCaseAction, {})
   const router = useRouter()
@@ -124,6 +128,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
     const key = text.trim()
     current.current = key
     if (key.length < ANALYZE_MIN_CHARS) return setAnalysis({ status: 'idle' })
+    if (!aiEnabled) return setAnalysis({ status: 'off' })
     const known = results.current.get(key)
     if (known) return setAnalysis(known)
     if (inFlight.current.has(key)) return setAnalysis({ status: 'loading' })
@@ -133,7 +138,9 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
       let next: AnalysisState
       try {
         const res = await analyzeTicketAction(key, locale)
-        next = res.ok ? { status: 'ready', data: res.analysis, sources: res.sources } : { status: 'failed' }
+        next = res.ok
+          ? { status: 'ready', data: res.analysis, sources: res.sources }
+          : { status: res.reason === 'no_key' ? 'off' : 'failed' }
       } catch {
         next = { status: 'failed' }
       }
@@ -142,121 +149,128 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
       if (current.current === key) setAnalysis(next)
     }, ANALYZE_DEBOUNCE_MS)
     return () => clearTimeout(id)
-  }, [text, locale])
+  }, [text, locale, aiEnabled])
 
   return (
-    // Desktop: ticket box and guidance side by side, the guidance column sticky with its own scroll so
-    // it stays beside the text being typed. Phone: one column, guidance under the ticket box.
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
-      <form ref={formRef} action={action} onSubmit={createWithAttachments} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
-        <input type="hidden" name="locale" value={locale} />
-        <Card className="flex flex-col gap-4 p-4 sm:p-5">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="ticket-body" className="text-base font-semibold text-foreground">
-              {t('body')}
-            </label>
-            <Textarea
-              id="ticket-body"
-              name="body"
-              required
-              minLength={10}
-              rows={10}
-              dir="auto"
-              className="min-h-40 text-base leading-relaxed max-sm:h-44 sm:min-h-56"
-              aria-describedby="ticket-body-hint"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <span id="ticket-body-hint" className="text-sm text-muted">
-              {t('bodyHint')}
-            </span>
-          </div>
-          <PendingAttachments state={attachments} disabled={pending || opening || saving} />
-          <details className="group rounded-lg border border-border bg-subtle/50" open={autoFilled || undefined}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-              <span className="flex flex-col py-2 sm:flex-row sm:items-center sm:gap-2">
-                {t('more')}
-                {autoFilled && <span className="text-xs font-normal text-muted">{t('autoFilled')}</span>}
+    // Desktop: ticket box and guidance side by side, the guidance column sticky under the app header
+    // with its own scroll so it stays beside the text being typed. The two columns have their own grid:
+    // a sticky element is confined to its parent, so the composer (outside that grid, in normal flow
+    // below it) can never scroll under or over the sticky column. Phone: one column, nothing sticky.
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
+        <form ref={formRef} action={action} onSubmit={createWithAttachments} className="flex min-w-0 flex-col gap-4">
+          <input type="hidden" name="locale" value={locale} />
+          <Card className="flex flex-col gap-4 p-4 sm:p-5">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="ticket-body" className="text-base font-semibold text-foreground">
+                {t('body')}
+              </label>
+              <Textarea
+                id="ticket-body"
+                name="body"
+                required
+                minLength={10}
+                rows={10}
+                dir="auto"
+                className="min-h-40 text-base leading-relaxed max-sm:h-44 sm:min-h-56"
+                aria-describedby="ticket-body-hint"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <span id="ticket-body-hint" className="text-sm text-muted">
+                {t('bodyHint')}
               </span>
-              <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="grid gap-3 px-3 pb-3 pt-1 sm:grid-cols-2">
-              <label className={field}>
-                {t('version')}
-                <Input
-                  name="priorityVersion"
-                  placeholder={t('versionHint')}
-                  pattern="\d{2}\.\d"
-                  dir="ltr"
-                  inputMode="decimal"
-                  className="min-h-11"
-                  value={value('priorityVersion')}
-                  onChange={edit('priorityVersion')}
-                />
-              </label>
-              <label className={field}>
-                {t('label')}
-                <Input name="label" maxLength={80} className="min-h-11" />
-              </label>
-              <label className={field}>
-                {t('deployment')}
-                <select name="deployment" value={value('deployment')} onChange={edit('deployment')} className={select}>
-                  <option value="unknown">{t('unknown')}</option>
-                  <option value="cloud">{t('cloud')}</option>
-                  <option value="onprem">{t('onprem')}</option>
-                </select>
-              </label>
-              <label className={field}>
-                {t('interface')}
-                <select name="interface" value={value('interface')} onChange={edit('interface')} className={select}>
-                  <option value="unknown">{t('unknown')}</option>
-                  <option value="web">{t('web')}</option>
-                  <option value="windows">{t('windows')}</option>
-                </select>
-              </label>
             </div>
-          </details>
-          {(state.error || claudeError) && <Alert variant="error">{t('invalid', { fields: state.error ?? claudeError ?? '' })}</Alert>}
-          {(state.signedOut || signedOut) && <SignInExpired />}
-          {/* The hint belongs to "Analyze in Claude" only: it sits right under that button and is its
-              accessible description. "Create case" stays the primary action, last in reading order. */}
-          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-start sm:justify-end">
-            <div className="flex flex-col gap-1.5 sm:max-w-xs">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={pending || opening || saving}
-                loading={opening}
-                icon={<Sparkles />}
-                onClick={analyzeInClaude}
-                aria-describedby="analyze-in-claude-hint"
-              >
-                {t('analyzeInClaude')}
+            <PendingAttachments state={attachments} disabled={pending || opening || saving} />
+            <details className="group rounded-lg border border-border bg-subtle/50" open={autoFilled || undefined}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <span className="flex flex-col py-2 sm:flex-row sm:items-center sm:gap-2">
+                  {t('more')}
+                  {autoFilled && <span className="text-xs font-normal text-muted">{t('autoFilled')}</span>}
+                </span>
+                <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="grid gap-3 px-3 pb-3 pt-1 sm:grid-cols-2">
+                <label className={field}>
+                  {t('version')}
+                  <Input
+                    name="priorityVersion"
+                    placeholder={t('versionHint')}
+                    pattern="\d{2}\.\d"
+                    dir="ltr"
+                    inputMode="decimal"
+                    className="min-h-11"
+                    value={value('priorityVersion')}
+                    onChange={edit('priorityVersion')}
+                  />
+                </label>
+                <label className={field}>
+                  {t('label')}
+                  <Input name="label" maxLength={80} className="min-h-11" />
+                </label>
+                <label className={field}>
+                  {t('deployment')}
+                  <select name="deployment" value={value('deployment')} onChange={edit('deployment')} className={select}>
+                    <option value="unknown">{t('unknown')}</option>
+                    <option value="cloud">{t('cloud')}</option>
+                    <option value="onprem">{t('onprem')}</option>
+                  </select>
+                </label>
+                <label className={field}>
+                  {t('interface')}
+                  <select name="interface" value={value('interface')} onChange={edit('interface')} className={select}>
+                    <option value="unknown">{t('unknown')}</option>
+                    <option value="web">{t('web')}</option>
+                    <option value="windows">{t('windows')}</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+            {(state.error || claudeError) && <Alert variant="error">{t('invalid', { fields: state.error ?? claudeError ?? '' })}</Alert>}
+            {(state.signedOut || signedOut) && <SignInExpired />}
+            {/* The hint belongs to "Analyze in Claude" only: it sits right under that button and is its
+                accessible description. "Create case" stays the primary action, last in reading order. */}
+            <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-start sm:justify-end">
+              <div className="flex flex-col gap-1.5 sm:max-w-xs">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={pending || opening || saving}
+                  loading={opening}
+                  icon={<Sparkles />}
+                  onClick={analyzeInClaude}
+                  aria-describedby="analyze-in-claude-hint"
+                >
+                  {t('analyzeInClaude')}
+                </Button>
+                <span id="analyze-in-claude-hint" className="text-xs leading-5 text-muted sm:text-center">
+                  {t('submitHint')}
+                </span>
+              </div>
+              <Button type="submit" size="lg" disabled={pending || opening || saving} loading={pending || saving} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
+                {t('submit')}
               </Button>
-              <span id="analyze-in-claude-hint" className="text-xs leading-5 text-muted sm:text-center">
-                {t('submitHint')}
-              </span>
             </div>
-            <Button type="submit" size="lg" disabled={pending || opening || saving} loading={pending || saving} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
-              {t('submit')}
-            </Button>
-          </div>
-        </Card>
-      </form>
-      <AssistPanel
-        text={text}
-        locale={locale}
-        related={related}
-        analysis={analysis}
-        onAnalyzeInClaude={analyzeInClaude}
-        onHintFeedback={saveHintFeedbackAction}
-        analyzingInClaude={opening}
-        className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain"
-      />
-      {/* Full width under both columns: answer the customer straight away, before the case is saved. */}
+          </Card>
+        </form>
+        <AssistPanel
+          text={text}
+          locale={locale}
+          related={related}
+          analysis={analysis}
+          onAnalyzeInClaude={analyzeInClaude}
+          onHintFeedback={saveHintFeedbackAction}
+          analyzingInClaude={opening}
+          scrolls
+          className="lg:sticky lg:top-below-header lg:z-sticky lg:max-h-below-header lg:overflow-y-auto lg:overscroll-contain"
+        />
+      </div>
+      {/* Full width under both columns, in normal flow: answer the customer straight away, before the case is saved. */}
       {text.trim().length >= ANALYZE_MIN_CHARS ? (
-        <CustomerMessageComposer context={{ ticketText: text }} initialType="ack_questions" className="lg:col-span-2" />
+        <div data-testid="customer-composer">
+          <CustomerMessageComposer context={{ ticketText: text }} initialType="ack_questions" />
+        </div>
       ) : null}
     </div>
   )

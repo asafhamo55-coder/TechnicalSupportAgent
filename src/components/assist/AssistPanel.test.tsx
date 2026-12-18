@@ -309,6 +309,58 @@ test('failed: falls back to rules guidance with a subtle note', () => {
   expect(screen.queryByText('AI analysis')).not.toBeInTheDocument()
 })
 
+test('off (no API key): a calm quick-hints line, never the "unavailable" note', () => {
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} analysis={{ status: 'off' }} />
+    </Intl>,
+  )
+  expect(screen.getByText('Quick hints — for a full diagnosis, analyze in Claude')).toBeInTheDocument()
+  expect(screen.queryByText(/isn.t available/)).not.toBeInTheDocument()
+  expect(screen.getByText(/Looks like: Email/)).toBeInTheDocument()
+})
+
+test('off in Hebrew: רמזים מהירים, without the "לא זמין" note', () => {
+  render(
+    <Intl locale="he">
+      <AssistPanel text="המיילים לא יוצאים מהמערכת מאז הבוקר, שגיאה 535 5.7.3" locale="he" related={[]} analysis={{ status: 'off' }} />
+    </Intl>,
+  )
+  expect(screen.getByText(/רמזים מהירים/)).toBeInTheDocument()
+  expect(screen.queryByText(/לא זמין כרגע/)).not.toBeInTheDocument()
+})
+
+const MACRO_TICKET = [
+  'נושא: בממשק ה-Web אי אפשר להקליט מחדש מקרו שעבד בממשק החלונאי',
+  'גרסה: 26.1',
+  'ללקוח יש מקרו שעבד תקין בממשק החלונאי. אחרי המעבר לממשק ה-Web אי אפשר להקליט אותו מחדש.',
+  '',
+  'שלבי המקרו',
+  '',
+  'מתחילים במסך פק"עות.',
+  'חוזרים למסך פק"עות.',
+  'מדביקים את הנספחים במסך הבן "נספחים".',
+  '',
+  'תוצאה צפויה: אפשר לעצור את ההקלטה, המקרו נשמר ועובד בממשק ה-Web.',
+  'תוצאה בפועל: אי אפשר לעצור את ההקלטה, והמקרו לא נשמר.',
+].join('\n')
+
+test("ticket's own steps: the actual result is labelled actual (from the ticket), the expected result expected", () => {
+  render(
+    <Intl locale="he">
+      <AssistPanel text={MACRO_TICKET} locale="he" related={[]} />
+    </Intl>,
+  )
+  const actual = screen.getByText('בפועל (לפי הפנייה):', { exact: false })
+  expect(actual).toHaveTextContent('אי אפשר לעצור את ההקלטה, והמקרו לא נשמר.')
+  const expectedLines = screen.getAllByText('צפוי:', { exact: false }).map((e) => e.textContent ?? '')
+  expect(expectedLines.some((l) => l.includes('אפשר לעצור את ההקלטה, המקרו נשמר ועובד בממשק ה-Web.'))).toBe(true)
+  // The actual result is never shown under "expected".
+  expect(expectedLines.some((l) => l.includes('אי אפשר לעצור'))).toBe(false)
+  // The actual line sits in the same step as the ticket's last step.
+  expect(actual.closest('li')).toHaveTextContent('מדביקים את הנספחים במסך הבן "נספחים".')
+})
+
 test('Hebrew: the AI panel renders with Hebrew labels', () => {
   render(
     <Intl locale="he">

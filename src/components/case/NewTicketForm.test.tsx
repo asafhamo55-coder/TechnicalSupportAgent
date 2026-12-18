@@ -104,12 +104,31 @@ describe('live AI analysis', () => {
   })
 
   test('a failed analysis keeps the rules guidance and shows a subtle note', async () => {
-    analyze.mockResolvedValue({ ok: false, reason: 'no_key' })
+    analyze.mockResolvedValue({ ok: false, reason: 'error' })
     render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
     fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
     await act(async () => vi.advanceTimersByTime(1500))
     expect(screen.getByText(/Automatic analysis isn.t available right now/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: '1. Reproduce the issue' })).toBeInTheDocument()
+  })
+
+  test('no API key on the server: quick hints, not "unavailable"', async () => {
+    analyze.mockResolvedValue({ ok: false, reason: 'no_key' })
+    render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
+    fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(screen.getByText('Quick hints — for a full diagnosis, analyze in Claude')).toBeInTheDocument()
+    expect(screen.queryByText(/isn.t available/)).not.toBeInTheDocument()
+  })
+
+  test('AI switched off (aiEnabled=false): no analysis call, quick hints straight away', async () => {
+    analyze.mockClear()
+    render(<Intl locale="en"><NewTicketForm locale="en" aiEnabled={false} /></Intl>)
+    fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(analyze).not.toHaveBeenCalled()
+    expect(screen.getByText('Quick hints — for a full diagnosis, analyze in Claude')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
 

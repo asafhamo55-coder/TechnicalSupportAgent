@@ -38,6 +38,8 @@ export type TicketFacts = {
   ticketSteps: string[]
   /** The ticket's "actual result" line, when given. */
   actualResult: string | null
+  /** The ticket's "expected result" line, when given. */
+  expectedResult: string | null
   /** What was already sent or done ("סטטוס: נשלחה לפונה הודעה …"). */
   statusNote: string | null
   /** The ticket says it reproduces on a standard install: likely product behaviour, escalate to Priority. */
@@ -167,6 +169,7 @@ export function extractTicketFacts(ticket: string): TicketFacts {
     missingInfo,
     ticketSteps,
     actualResult: ticket.match(ACTUAL)?.[1]?.trim() ?? null,
+    expectedResult: ticket.match(EXPECTED)?.[1]?.trim() ?? null,
     statusNote: ticket.match(STATUS)?.[1]?.trim() ?? null,
     reproducedOnStandard: STANDARD.test(narrative),
   }
@@ -179,6 +182,7 @@ const MISSING_HEADING =
 const STEPS_HEADING =
   /^\s*(?:שלבי (?:ה)?(?:מקרו|שחזור|תקלה|פעולה).*|שחזור (?:ה)?תקלה|צעדים לשחזור.*|איך לשחזר.*|steps to reproduce|reproduction steps|repro steps|how to reproduce.*|macro steps)\s*:?\s*$/i
 const ACTUAL = /^\s*(?:תוצאה בפועל|actual result|actual behaviou?r)\s*:\s*(.+)$/im
+const EXPECTED = /^\s*(?:תוצאה צפויה|expected result|expected behaviou?r)\s*:\s*(.+)$/im
 const STATUS = /^\s*(?:סטטוס|status)\s*:\s*(.{8,})$/im
 const STANDARD =
   /שוחזר\S*\s+(?:גם\s+)?ב(?:התקנה|סביבה|חברה)\s+(?:סטנדרטית|נקייה|הדגמה)|(?:התקנה|סביבה) סטנדרטית|\breproduced on (?:a )?(?:standard|clean|vanilla|demo)\b|\b(?:standard|clean|vanilla) (?:install(?:ation)?|environment|demo company)\b/i

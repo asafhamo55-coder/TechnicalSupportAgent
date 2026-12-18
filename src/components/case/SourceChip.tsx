@@ -1,19 +1,21 @@
 'use client'
 
-import { BadgeCheck, BookOpen, ExternalLink, Package, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BookOpen, ExternalLink, Package, Sparkles, Users, type LucideIcon } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import type { TrustTier } from '@/lib/knowledge/types'
+import { trustLabel, type TrustLabel } from '@/lib/knowledge/trust-label'
 import { cn } from '@/ui/lib/cn'
 import type { SourceRef } from './types'
 
-const TIER_ICON: Record<TrustTier, LucideIcon> = {
+const TIER_ICON: Record<TrustLabel, LucideIcon> = {
   verified: BadgeCheck,
+  aiGuide: Sparkles,
   official: BookOpen,
   vendor: Package,
   community: Users,
 }
 
-const TIER_TONE: Record<TrustTier, string> = {
+const TIER_TONE: Record<TrustLabel, string> = {
+  aiGuide: 'border-accent/30 bg-accent-subtle text-accent-fg',
   verified: 'border-success/25 bg-success-subtle text-success',
   official: 'border-primary/20 bg-primary-subtle text-primary',
   vendor: 'border-border bg-subtle text-foreground-secondary',
@@ -34,13 +36,15 @@ export function SourceChip({ item, className }: { item: SourceRef; className?: s
   const tLib = useTranslations('library.chip')
   const format = useFormatter()
   const locale = useLocale()
-  const Icon = TIER_ICON[item.trustTier]
+  // The label follows the source too: AI-compiled guides are not "community – unverified".
+  const label = trustLabel(item)
+  const Icon = TIER_ICON[label]
 
   const date = item.updatedAt
     ? format.dateTime(new Date(item.updatedAt), { dateStyle: 'medium', timeZone: TIME_ZONE })
     : null
   const tierLabel =
-    item.trustTier === 'verified' ? t('verified', { date: date ?? '' }).trim() : t(item.trustTier)
+    label === 'verified' ? t('verified', { date: date ?? '' }).trim() : t(label)
   const meta = [item.trustTier !== 'verified' ? date : null, item.priorityVersions[0] ? `v${item.priorityVersions[0]}` : null]
     .filter(Boolean)
     .join(' · ')
@@ -82,7 +86,7 @@ export function SourceChip({ item, className }: { item: SourceRef; className?: s
 
   const classes = cn(
     'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 text-sm',
-    TIER_TONE[item.trustTier],
+    TIER_TONE[label],
     className,
   )
 

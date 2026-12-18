@@ -12,7 +12,9 @@ import { buildIndex, legacyKeyword, termsKeyword } from './keyword-sim'
  *  - before:          raw ticket -> 0002 keyword function; codes as exact hits; old fusion (previous search.ts)
  *  - query only:      buildSearchQuery -> 0002 keyword function, new fusion (before migration 0003 is applied)
  *  - after, no floor: buildSearchQuery -> 0003 match_chunks_terms, phrase hits, recency
- *  - after:           the same with the relevance floor (what search.ts runs)
+ *  - after:           the same with the relevance floor and the evidence query (specific concepts only), as
+ *                     search.ts runs it
+ * Real tickets (anonymised, tickets/) must show no item outside their expected list.
  * Metrics over answerable tickets: hit@1, hit@3, MRR, precision@3 (share of shown items that are expected),
  * empty (share with no result). Over unanswerable tickets: empty (should be all).
  * Run with `pnpm vitest run retrieval` to see the tables.
@@ -47,13 +49,14 @@ const asTerms = (texts: string[]): QueryTerm[] =>
   texts.map((t, i) => ({ text: words(t).join(' '), group: i, weight: 1, kind: 'phrase' }))
 
 const afterWith =
-  (floor: RelevanceFloor | undefined): Pipeline =>
+  (floor: RelevanceFloor | undefined, withEvidence = true): Pipeline =>
   (ticket) => {
     const q = buildSearchQuery(ticket)
     const keyword = termsKeyword(index, q.terms)
     const exact = termsKeyword(index, asTerms(q.codes))
     const phrase = termsKeyword(index, asTerms(q.phrases))
-    return fuseResults([], keyword, { k: K, exact, phrase, now: EVAL_NOW, floor }).map((h) => h.itemId)
+    const evidence = withEvidence ? termsKeyword(index, q.evidence, 200) : undefined
+    return fuseResults([], keyword, { k: K, exact, phrase, now: EVAL_NOW, floor, evidence }).map((h) => h.itemId)
   }
 const after = afterWith(RELEVANCE_FLOOR)
 
@@ -118,6 +121,21 @@ test('keyword-only retrieval: before vs after (offline fixture corpus)', () => {
   expect(a.emptyUnanswerable).toBe(1)
   // Scores ~20 tickets over the whole fixture corpus twice; slow when the full suite runs in parallel.
 }, 30_000)
+
+test('real tickets: no unrelated item in the top 3', () => {
+  const real = EVAL_TICKETS.filter((t) => t.real)
+  const rows = real.map((t) => ({ ticket: t.name, shown: after(t.text) }))
+  console.table(rows.map((r) => ({ ticket: r.ticket, shown: r.shown.join(', ') || '-' })))
+  real.forEach((t, i) => {
+    expect(rows[i].shown.length).toBeLessThanOrEqual(K)
+    expect(rows[i].shown.filter((id) => !t.expected.includes(id)), t.name).toEqual([])
+  })
+  // The design-privileges and Web macro tickets have their guides in the corpus: they must be found.
+  for (const prefix of ['20 ', '25 ']) {
+    const i = real.findIndex((t) => t.name.startsWith(prefix))
+    expect(rows[i].shown.length, real[i].name).toBeGreaterThan(0)
+  }
+})
 
 test('the Hebrew design-privileges ticket shows only the privileges guides', () => {
   const ticket = EVAL_TICKETS.find((t) => t.name.startsWith('20 '))!

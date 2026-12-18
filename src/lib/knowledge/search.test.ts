@@ -68,7 +68,10 @@ test('keyword search sends grouped, weighted terms to match_chunks_terms; codes 
   expect(results.map((r) => r.itemId)).toEqual(['i1'])
 
   const termCalls = state.calls.filter((c) => c.fn === 'match_chunks_terms')
-  expect(termCalls).toHaveLength(3)
+  // Main query, codes, quoted messages, and the evidence query (specific concepts only, searched deeper).
+  expect(termCalls).toHaveLength(4)
+  const evidence = termCalls.find((c) => c.args.n === 200)!
+  expect(evidence.args.terms).toEqual(expect.arrayContaining(['535 5.7.3', 'חשבוניות']))
   const main = termCalls.find((c) => (c.args.terms as string[]).includes('חשבוניות'))!
   expect(main.args.terms).toEqual(expect.arrayContaining(['535 5.7.3', 'invoice', 'mail']))
   expect((main.args.term_groups as number[]).length).toBe((main.args.terms as string[]).length)

@@ -17,8 +17,16 @@ export type EvalDoc = {
   updatedAt: string | null
 }
 
-/** expected: [] marks a ticket the corpus cannot answer: the best result list is short or empty. */
-export type EvalTicket = { name: string; text: string; expected: string[] }
+/**
+ * expected: [] marks a ticket the corpus cannot answer: the best result list is short or empty.
+ * real: an anonymised ticket from the live system; every item it shows must be one of `expected`.
+ */
+export type EvalTicket = { name: string; text: string; expected: string[]; real?: boolean }
+
+/** An anonymised real ticket, as pasted into the app (tickets/). */
+function ticketFile(file: string): string {
+  return readFileSync(join(__dirname, 'tickets', file), 'utf8')
+}
 
 /**
  * The AI-compiled user-level guides (source 'guides', copied from knowledge/guides on integration-wave1):
@@ -32,6 +40,15 @@ const GUIDE_FILES = [
   'procedures.he',
   'printing.he',
   'login-licence.he',
+  // Added with the real tickets below: the guides those tickets need, and the ones that used to come back
+  // for them only because they share generic words ("ממשק", "שגיאה", "Web").
+  'web-vs-windows.he',
+  'web-vs-windows.en',
+  'interfaces-import.he',
+  'interfaces-import.en',
+  'error-messages.he',
+  'error-messages.en',
+  'email.en',
 ]
 
 function guide(file: string): EvalDoc {
@@ -365,18 +382,44 @@ export const EVAL_TICKETS: EvalTicket[] = [
     name: '20 design privileges, real ticket form (he)',
     text: DESIGN_TICKET,
     expected: ['guide-privileges.he', 'guide-privileges.en'],
+    real: true,
+  },
+  {
+    // The browser extension and Analytics: the Analytics-access section of the reports guide, or the browser
+    // section of the Web guide. Not the mail guides (Microsoft, workstation, install) or the error-messages guide.
+    name: '23 Web Extension / Analytics, real ticket form (en)',
+    text: ticketFile('web-extension-analytics.en.txt'),
+    expected: ['guide-reports.en', 'guide-reports.he', 'guide-web-vs-windows.en', 'guide-web-vs-windows.he'],
+    real: true,
+  },
+  {
+    // Export to Excel crashes the Windows client: the reports guide (export to Excel) or the Windows-client
+    // guide. Not the load-interfaces guide ("ממשק/אופיס" is the fault code's name).
+    name: '24 Excel export crash, real ticket form (he)',
+    text: ticketFile('excel-export-crash.he.txt'),
+    expected: ['guide-reports.he', 'guide-reports.en', 'guide-web-vs-windows.he', 'guide-web-vs-windows.en'],
+    real: true,
+  },
+  {
+    // A macro recorded in the Windows client cannot be re-recorded in the Web interface: only the Web vs
+    // Windows guide. Not "interfaces and data load" (matched on "ממשק") or "error messages".
+    name: '25 Web macro recording, real ticket form (he)',
+    text: ticketFile('web-macro-recording.he.txt'),
+    expected: ['guide-web-vs-windows.he', 'guide-web-vs-windows.en'],
+    real: true,
   },
   { name: '21 vague (en), no answer', text: 'Priority is not working well since the update. Please fix ASAP.', expected: [] },
   { name: '22 vague (he), no answer', text: 'המערכת לא עובדת טוב מאז אתמול, תטפלו בבקשה', expected: [] },
   {
     name: '1 email basic-auth (he)',
     text: 'היי, מאז הבוקר כל החשבוניות שאנחנו שולחים ללקוחות מפריוריטי לא יוצאות. מקבלים הודעה: "535 5.7.3 Authentication unsuccessful". לא שינינו כלום אצלנו. גרסה 25.1 בענן. זה קורה לכל המשתמשים. דחוף, סוף חודש!',
-    expected: ['smtp-basic-auth', 'verified-smtp-oauth'],
+    expected: ['smtp-basic-auth', 'verified-smtp-oauth', 'guide-email.en'],
   },
   {
     name: '2 email outlook (en)',
+    // guide-email.en (added later) has a section on the Outlook mail method.
     text: "Since yesterday some users can send documents by mail and some can't. The ones who can't see nothing at all, no error. We set up Outlook on the new laptops last week because a consultant said it's better. Priority 24.1 on-prem, Windows client.",
-    expected: ['mail-outlook-method'],
+    expected: ['mail-outlook-method', 'guide-email.en'],
   },
   {
     name: '3 TTS after upgrade (he)',
@@ -462,7 +505,7 @@ export const EVAL_TICKETS: EvalTicket[] = [
   {
     name: '18 Outlook, Hebrew ticket -> English article',
     text: 'אחרי שהגדרנו Outlook במחשבים החדשים חלק מהמשתמשים לא מצליחים לשלוח מסמכים במייל, ואין שום הודעת שגיאה',
-    expected: ['mail-outlook-method'],
+    expected: ['mail-outlook-method', 'guide-email.en', 'mail-overview-he'],
   },
   {
     name: '19 licences (he)',

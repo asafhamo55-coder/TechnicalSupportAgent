@@ -46,7 +46,7 @@ function ResultCard({
             </a>
           </h3>
           <div className="flex flex-wrap items-center gap-1.5">
-            <TrustBadge tier={r.trustTier} />
+            <TrustBadge tier={r.trustTier} sourceKey={r.sourceKey} />
             <SourceBadge sourceKey={r.sourceKey} name={sourceName} />
           </div>
           <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-muted">

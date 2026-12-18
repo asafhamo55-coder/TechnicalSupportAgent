@@ -7,6 +7,8 @@ import { words } from './terms'
 import type { DocType, Hit, RetrievedItem, TrustTier } from './types'
 
 const CANDIDATES = 40
+// The evidence search only scores candidates of the main search, but ranks differently: look deeper.
+const EVIDENCE_CANDIDATES = 200
 const SNIPPET_CHARS = 500
 
 /** Items for the related-knowledge panel: few, and only ones that clear the relevance floor. */
@@ -45,13 +47,15 @@ export async function searchKnowledge(
   const db = createAdminClient()
 
   const q = buildSearchQuery(query)
-  const [vector, keyword, exact, phrase] = await Promise.all([
+  const [vector, keyword, exact, phrase, evidence] = await Promise.all([
     vectorHits(db, query),
     // A ticket of only filler words has nothing to match on: no keyword search (and so, no results).
     keywordHits(db, q),
     // Each code as a phrase, so "535 5.7.3" matches as written.
     keywordHits(db, asPhrases(q.codes)),
     keywordHits(db, asPhrases(q.phrases)),
+    // The specific concepts alone: a result needs some of them, not only generic words.
+    evidenceHits(db, q.evidence),
   ])
   // Fewer results rather than unrelated ones: weak keyword matches and far vector-only neighbours are dropped.
   const fused = fuseResults(vector, keyword, {
@@ -60,6 +64,7 @@ export async function searchKnowledge(
     exact,
     phrase,
     floor: RELEVANCE_FLOOR,
+    evidence,
   })
   if (fused.length === 0) return []
 
@@ -122,6 +127,22 @@ function asPhrases(texts: string[]): KeywordQuery {
 }
 
 let termsRpcMissingSince = 0
+
+/** match_chunks_terms on the evidence terms; [] when there are none (then nothing passes the evidence floor). */
+async function evidenceHits(db: Db, terms: QueryTerm[]): Promise<Hit[] | undefined> {
+  // Without match_chunks_terms there are no scores, and the legacy floor applies.
+  if (Date.now() - termsRpcMissingSince <= RETRY_TERMS_RPC_MS) return undefined
+  if (terms.length === 0) return []
+  const { data, error } = await db.rpc('match_chunks_terms', {
+    terms: terms.map((t) => t.text),
+    term_groups: terms.map((t) => t.group),
+    term_weights: terms.map((t) => t.weight),
+    n: EVIDENCE_CANDIDATES,
+  })
+  if (!error) return toHits(data as MatchRow[])
+  if (!isMissingFunction(error)) throw error
+  return undefined
+}
 
 async function keywordHits(db: Db, q: KeywordQuery): Promise<Hit[]> {
   if (!q.websearch.trim()) return []

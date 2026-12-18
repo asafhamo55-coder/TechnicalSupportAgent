@@ -75,6 +75,23 @@ test('an item with screenshots shows a small thumbnail with a reserved size', ()
   expect(screen.getByText('2 screenshots')).toBeInTheDocument()
 })
 
+test('an AI-compiled guide is labelled as such, not "community – unverified"', () => {
+  render(<Intl locale="he"><SourceChip item={item({ trustTier: 'community', sourceKey: 'guides' })} /></Intl>)
+  expect(screen.getByText('מדריך שנכתב ע״י AI – לאמת')).toBeInTheDocument()
+  expect(screen.queryByText('קהילה – לא מאומת')).not.toBeInTheDocument()
+})
+
+test('Telegram and Stack Overflow keep the community label; English guide label', () => {
+  render(
+    <Intl locale="en">
+      <SourceChip item={item({ itemId: 'a', trustTier: 'community', sourceKey: 'community-telegram' })} />
+      <SourceChip item={item({ itemId: 'b', trustTier: 'community', sourceKey: 'guides' })} />
+    </Intl>,
+  )
+  expect(screen.getByText('Community – unverified')).toBeInTheDocument()
+  expect(screen.getByText('AI-compiled guide – verify')).toBeInTheDocument()
+})
+
 test('no screenshots, no thumbnail', () => {
   const { container } = render(<Intl locale="en"><SourceChip item={item()} /></Intl>)
   expect(container.querySelector('img')).toBeNull()

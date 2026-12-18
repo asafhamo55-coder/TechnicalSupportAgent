@@ -102,3 +102,21 @@ test('a quoted-message match leads plain fused hits but follows exact code match
   })
   expect(r.map((h) => h.itemId)).toEqual(['code', 'msg', 'top'])
 })
+
+const scored = (itemId: string, rank: number, score: number): Hit => ({ ...hit(itemId, 'community', rank), score })
+
+test('with evidence, a keyword hit that matched only generic words is dropped', () => {
+  const floor = { keywordMin: 1, keywordRatio: 0.7, evidenceMin: 1.15, evidenceRatio: 0.65, legacyMaxRank: 3, vectorOnlyMaxRank: 0 }
+  // "interfaces and data load" matched "ממשק", "נתונים", "שגיאה": a high keyword score but no specific concept.
+  const keyword = [scored('web-guide', 1, 2.7), scored('load-guide', 2, 2.5), scored('weak', 3, 2.2)]
+  const evidence = [scored('web-guide', 1, 2.5), scored('weak', 2, 1.2)]
+  expect(fuseResults([], keyword, { floor, evidence }).map((h) => h.itemId)).toEqual(['web-guide'])
+  // Without evidence the generic match would be shown.
+  expect(fuseResults([], keyword, { floor }).map((h) => h.itemId)).toEqual(['web-guide', 'load-guide', 'weak'])
+})
+
+test('with evidence, legacy keyword hits without scores keep the legacy floor', () => {
+  const floor = { keywordMin: 1, keywordRatio: 0.7, evidenceMin: 1.15, evidenceRatio: 0.65, legacyMaxRank: 3, vectorOnlyMaxRank: 0 }
+  const keyword = [hit('a', 'community', 1), hit('b', 'community', 2)]
+  expect(fuseResults([], keyword, { floor, evidence: [] }).map((h) => h.itemId)).toEqual(['a', 'b'])
+})

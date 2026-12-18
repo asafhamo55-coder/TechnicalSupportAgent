@@ -1,0 +1,29 @@
+Ticket details
+
+Customer: Example Customer S.R.L. (the call is currently under Other Customer SRL and should be moved)
+Service call: SC100000001
+Opened: 17/12/26 04:14
+Reported by: Support Partner (support@example.ro), Partner Consultant, Priority Consultant
+
+Issue description
+The customer cannot access the Analytics feature in Priority.
+
+What the partner has already checked
+
+On the partner's own workstation, Analytics works. They tested with the tabula user and with the customer's own user.
+The Priority Plug-in installs successfully on the customer side.
+The Priority Web Extension fails to install in both Microsoft Edge and Google Chrome.
+
+Error / behavior
+When the customer tries to install the Priority Web Extension, the browser shows a warning. The warning says the extension no longer meets Microsoft Edge standards and may be removed soon.
+
+Expected result: The Web Extension installs and the customer can access Analytics.
+Actual result: The extension cannot be installed and Analytics is not accessible.
+
+Request
+
+Find out why the Priority Web Extension cannot be installed on Edge and Chrome, and advise how to fix it.
+Administrative: transfer service call SC100000001 from Other Customer SRL to Example Customer S.R.L.
+Administrative: enable the account support@example.ro to open service calls for Example Customer S.R.L.
+
+Attachments: AST1.png, AST2.png, AST3.png

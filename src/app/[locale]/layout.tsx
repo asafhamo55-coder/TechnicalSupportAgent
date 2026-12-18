@@ -7,6 +7,8 @@ import { routing } from '@/i18n/routing'
 import { dirFor } from '@/i18n/dir'
 import { AppHeader } from '@/components/shell/AppHeader'
 import { ReleaseFooter } from '@/components/shell/ReleaseFooter'
+import { CommandCenter } from '@/components/shell/CommandCenter'
+import { MotionProvider } from '@/components/shell/MotionProvider'
 import { THEME_INIT_SCRIPT } from '@/ui/lib/theme-script'
 import '../globals.css'
 
@@ -50,11 +52,14 @@ export default async function LocaleLayout({
         style={{ fontFamily: 'var(--font-inter), var(--font-heebo), system-ui, sans-serif' }}
       >
         <NextIntlClientProvider>
-          <AppHeader locale={locale} />
-          <main id="main" tabIndex={-1} className="px-4 pb-4 pt-6 focus:outline-none sm:px-6 md:pb-8 md:pt-8 lg:px-8">
-            {children}
-          </main>
-          <ReleaseFooter locale={locale as 'he' | 'en'} />
+          <MotionProvider>
+            <AppHeader locale={locale} />
+            <main id="main" tabIndex={-1} className="px-4 pb-4 pt-6 focus:outline-none sm:px-6 md:pb-8 md:pt-8 lg:px-8">
+              {children}
+            </main>
+            <ReleaseFooter locale={locale as 'he' | 'en'} />
+            <CommandCenter locale={locale} />
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

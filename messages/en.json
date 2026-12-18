@@ -53,7 +53,8 @@
       "official": "Official",
       "vendor": "Vendor",
       "community": "Community – unverified",
-      "opensInNewTab": "(opens in a new tab)"
+      "opensInNewTab": "(opens in a new tab)",
+      "aiGuide": "AI-compiled guide – verify"
     },
     "recommendations": {
       "heading": "Recommendations",
@@ -255,7 +256,9 @@
     "statusDone": "Already done",
     "escalateTitle": "Next: escalate to Priority",
     "escalateHint": "It reproduces on a standard install, so this is most likely Priority’s own behaviour. Send Priority the version, the exact steps, expected vs actual, and the recording.",
-    "nothingToAsk": "Nothing to ask the customer right now."
+    "nothingToAsk": "Nothing to ask the customer right now.",
+    "actualFromTicket": "Actual (from the ticket):",
+    "quickHints": "Quick hints — for a full diagnosis, analyze in Claude"
   },
   "account": {
     "title": "Account",
@@ -680,7 +683,8 @@
       "verified": "Verified fix",
       "official": "Official",
       "vendor": "Partner",
-      "community": "Community – unverified"
+      "community": "Community – unverified",
+      "aiGuide": "AI-compiled guide – verify"
     },
     "article": {
       "back": "Back to the library",
@@ -704,6 +708,68 @@
     },
     "chip": {
       "hasScreenshots": "{count, plural, one {# screenshot} other {# screenshots}}"
+    }
+  },
+  "palette": {
+    "open": "Search and commands",
+    "title": "Search and commands",
+    "placeholder": "Search cases and knowledge, or type a command…",
+    "groups": {
+      "recent": "Recent",
+      "actions": "Actions",
+      "goTo": "Go to",
+      "cases": "Cases",
+      "knowledge": "Knowledge",
+      "preferences": "Preferences"
+    },
+    "cmd": {
+      "newTicket": "New ticket",
+      "home": "Home",
+      "cases": "Cases",
+      "knowledge": "Knowledge",
+      "account": "Account",
+      "switchLocale": "Switch to Hebrew (עברית)",
+      "toDark": "Switch to dark theme",
+      "toLight": "Switch to light theme",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "keywords": {
+      "newTicket": "create add new case ticket פנייה חדשה",
+      "home": "start dashboard דף הבית",
+      "cases": "list tickets history פניות",
+      "knowledge": "sources docs articles ידע",
+      "account": "password profile settings חשבון",
+      "switchLocale": "language hebrew english שפה עברית",
+      "theme": "dark light mode colors theme תצוגה",
+      "shortcuts": "keys keyboard help קיצורים"
+    },
+    "searching": "Searching…",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "noResults": "Nothing matches “{query}”.",
+    "typeMore": "Type 2 or more letters to search cases and knowledge.",
+    "searchFailed": "Couldn't search right now. Check your connection and try again.",
+    "knowledgeFailed": "Knowledge search is unavailable right now; showing cases only.",
+    "signedOut": "Your sign-in expired. Sign in again to search cases.",
+    "untitled": "Untitled case",
+    "external": "opens in a new tab",
+    "footer": {
+      "move": "move",
+      "open": "open",
+      "close": "close"
+    },
+    "pendingG": "Go to: H Home · C Cases · K Knowledge",
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "intro": "Shortcuts work anywhere, except while you are typing in a field. Letter keys also work with a Hebrew keyboard layout.",
+      "palette": "Search and commands",
+      "newTicket": "New ticket",
+      "focusSearch": "Search (the list on this page, or everything)",
+      "goHome": "Go to Home",
+      "goCases": "Go to Cases",
+      "goKnowledge": "Go to Knowledge",
+      "help": "Show this list",
+      "then": "then",
+      "close": "Close"
     }
   }
 }

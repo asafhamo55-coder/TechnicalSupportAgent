@@ -51,6 +51,11 @@ export function fuseResults(
     now?: Date
     /** Drop weak candidates (fewer results rather than unrelated ones). Off when omitted. */
     floor?: RelevanceFloor
+    /**
+     * Keyword hits on the query's specific concepts only (SearchQuery.evidence). With a floor, a keyword hit
+     * must also clear the evidence floor here: matching only generic words is not evidence.
+     */
+    evidence?: Hit[]
   },
 ): FusedHit[] {
   const k = opts.k ?? 12
@@ -69,7 +74,7 @@ export function fuseResults(
     rrf.set(hit.chunkId, entry)
   }
   for (const hit of vector) add(hit, 1 / (rrfK + hit.rank), !floor || hit.rank <= floor.vectorOnlyMaxRank)
-  for (const hit of passing(keyword, floor)) add(hit, 1 / (rrfK + hit.rank), true)
+  for (const hit of passing(keyword, floor, opts.evidence)) add(hit, 1 / (rrfK + hit.rank), true)
   for (const hit of opts.exact ?? []) add(hit, EXACT_BONUS + 1 / (rrfK + hit.rank), true)
   // A quoted phrase is often a setting or screen name that many articles mention: with a floor, it lifts
   // a chunk that is relevant on its own but is not evidence by itself (an exact error code is).
@@ -97,6 +102,9 @@ export function fuseResults(
  * Relevance floor: showing an unrelated article is worse than showing none.
  *  - Keyword hits with a score (match_chunks_terms: sum over matched concepts of weight x idf, in units of the
  *    largest possible idf) must reach `keywordMin` and `keywordRatio` of the best hit's score.
+ *  - With evidence (the same search on the specific concepts only), a keyword hit must also reach
+ *    `evidenceMin` and `evidenceRatio` of the best evidence score: generic words (screen, interface, data,
+ *    error, user, Priority, Web) can reorder results but never make one relevant on their own.
  *  - Keyword hits without a score (legacy match_chunks_keyword, before migration 0003) count only in the
  *    top `legacyMaxRank`.
  *  - A chunk found only by the vector search counts only in its top `vectorOnlyMaxRank`: nearest
@@ -106,22 +114,43 @@ export function fuseResults(
 export type RelevanceFloor = {
   keywordMin: number
   keywordRatio: number
+  evidenceMin: number
+  evidenceRatio: number
   legacyMaxRank: number
   vectorOnlyMaxRank: number
 }
 
-// Calibrated on the offline evaluation (src/lib/knowledge/eval, keyword-only, 3 results): keywordMin is flat
-// between 0.75 and 1.5 (below 0.75 vague tickets get results; at 2 answerable ones lose theirs);
-// keywordRatio 0.7 is where the Hebrew design-privileges ticket stops showing the printing and login guides.
-// vectorOnlyMaxRank 0 (every result needs keyword evidence): the vector list cannot be calibrated offline,
-// and its first neighbour is shown even for a ticket nothing answers. Raise it once that can be measured.
-export const RELEVANCE_FLOOR: RelevanceFloor = { keywordMin: 1, keywordRatio: 0.7, legacyMaxRank: 3, vectorOnlyMaxRank: 0 }
+// keywordMin/keywordRatio: calibrated on the offline evaluation (src/lib/knowledge/eval, keyword-only, 3 results):
+// keywordMin is flat between 0.75 and 1.5; keywordRatio 0.7 is where the Hebrew design-privileges ticket stops
+// showing the printing and login guides. Lower ratios (0.5-0.6) let more unrelated items through on the live
+// knowledge base too.
+// evidenceMin/evidenceRatio: calibrated on the live knowledge base (~570 items, ~2,100 chunks: guides, release
+// notes, developer portal, partner sites), 4 real tickets and 12 written ones (he and en), with the vector search:
+// one specific concept found only in a title scores ~1.0 (three "Priority Analytics" release notes for a ticket
+// about the Web Extension), so 1.15; at 1.3 answerable tickets start to come back empty. evidenceRatio 0.65
+// drops the load-interfaces guide for the Excel-export crash ticket (evidence 1.03 against 1.76); 0.75 costs
+// relevant second guides. Offline, evidenceMin 1.15 keeps hit@3 at 91%.
+// vectorOnlyMaxRank 0 (every result needs keyword evidence): the vector list carries no distance, and its first
+// neighbour is shown even for a ticket nothing answers.
+export const RELEVANCE_FLOOR: RelevanceFloor = {
+  keywordMin: 1,
+  keywordRatio: 0.7,
+  evidenceMin: 1.15,
+  evidenceRatio: 0.65,
+  legacyMaxRank: 3,
+  vectorOnlyMaxRank: 0,
+}
 
-function passing(hits: Hit[], floor: RelevanceFloor | undefined): Hit[] {
+function passing(hits: Hit[], floor: RelevanceFloor | undefined, evidence: Hit[] | undefined): Hit[] {
   if (!floor) return hits
   const best = Math.max(0, ...hits.map((h) => h.score ?? 0))
   const min = Math.max(floor.keywordMin, best * floor.keywordRatio)
-  return hits.filter((h) => (h.score === undefined ? h.rank <= floor.legacyMaxRank : h.score >= min))
+  const strong = hits.filter((h) => (h.score === undefined ? h.rank <= floor.legacyMaxRank : h.score >= min))
+  if (!evidence || hits.every((h) => h.score === undefined)) return strong
+  const byChunk = new Map(evidence.map((h) => [h.chunkId, h.score ?? 0]))
+  const bestEvidence = Math.max(0, ...byChunk.values())
+  const evidenceMin = Math.max(floor.evidenceMin, bestEvidence * floor.evidenceRatio)
+  return strong.filter((h) => (byChunk.get(h.chunkId) ?? 0) >= evidenceMin)
 }
 
 /** 1 for recent or undated items, down to 0.9 for items last updated 6+ years ago. */

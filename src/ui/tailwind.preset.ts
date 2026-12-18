@@ -33,7 +33,13 @@ function tone(name: string) {
 function designSystemPlugin(hub: HubKey) {
   return plugin(({ addBase, addVariant, addUtilities }) => {
     addBase({
-      ':root': { ...cssVariables(hub, 'light'), colorScheme: 'light' },
+      ':root': {
+        ...cssVariables(hub, 'light'),
+        colorScheme: 'light',
+        // The one source of truth for the sticky app header's height (its bar plus the 1px border).
+        // Sticky columns sit below it, anchors and focus scroll clear of it.
+        '--header-h': `calc(${layout.topbarHeight} + 1px)`,
+      },
       ':root.dark': { ...cssVariables(hub, 'dark'), colorScheme: 'dark' },
       // Paper is white: a dark-theme reader printing a board packet or a
       // statement gets the light palette, not light-grey text the printer
@@ -44,6 +50,7 @@ function designSystemPlugin(hub: HubKey) {
       },
       html: {
         fontSize: '16px',
+        scrollPaddingTop: 'calc(var(--header-h) + 0.5rem)',
         WebkitTextSizeAdjust: '100%',
       },
       body: {
@@ -201,7 +208,13 @@ export function createTailwindConfig(hub: HubKey = 'hoa'): Config {
         },
         width: { sidebar: layout.sidebarWidth, 'sidebar-collapsed': layout.sidebarCollapsedWidth },
         height: { topbar: layout.topbarHeight },
-        zIndex: { overlay: '50', modal: '60', popover: '70', toast: '80' },
+        // Sticky layers: `top-below-header` puts a sticky column a gap under the app header;
+        // `max-h-below-header` keeps it inside the viewport so it scrolls internally.
+        inset: { header: 'var(--header-h)', 'below-header': 'calc(var(--header-h) + 1rem)' },
+        maxHeight: { 'below-header': 'calc(100dvh - var(--header-h) - 2rem)' },
+        // One stacking scale. Content 0 < raised (sticky header inside a scrolling panel) < sticky
+        // (a sticky page column) < header (app header, phone tab bar) < overlay < modal < popover < toast.
+        zIndex: { raised: '10', sticky: '20', header: '40', overlay: '50', modal: '60', popover: '70', toast: '80' },
         animation: {
           'fade-in': `fadeIn ${motion.duration.base} ${motion.easing.standard}`,
           'fade-out': `fadeOut ${motion.duration.fast} ${motion.easing.exit}`,

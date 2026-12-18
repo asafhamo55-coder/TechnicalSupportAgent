@@ -121,3 +121,43 @@ test('nothing detected still gives concrete steps', () => {
   expect(r.steps.length).toBeGreaterThanOrEqual(1)
   expect(r.setup).toMatch(/test company/)
 })
+
+// --- the ticket's own steps: its actual result is labelled actual, never "expected" ---
+const MACRO_HE = [
+  'בממשק ה-Web אי אפשר להקליט מחדש מקרו שעבד בממשק החלונאי. גרסה: 26.1',
+  '',
+  'שלבי המקרו',
+  '',
+  'מתחילים במסך פק"עות.',
+  'נכנסים לתוך מק"ט במסך מוצרים.',
+  'מדביקים את הנספחים במסך הבן "נספחים".',
+  '',
+  'תוצאה צפויה: אפשר לעצור את ההקלטה, המקרו נשמר.',
+  'תוצאה בפועל: אי אפשר לעצור את ההקלטה, והמקרו לא נשמר.',
+].join('\n')
+
+test("ticket steps: the last one carries the ticket's actual result as actual and its expected result as expected", () => {
+  const r = plan(MACRO_HE, 'he')
+  expect(r.steps.slice(0, 3)).toEqual(['מתחילים במסך פק"עות.', 'נכנסים לתוך מק"ט במסך מוצרים.', 'מדביקים את הנספחים במסך הבן "נספחים".'])
+  expect(r.actual).toHaveLength(r.steps.length)
+  expect(r.actual[2]).toBe('אי אפשר לעצור את ההקלטה, והמקרו לא נשמר.')
+  expect(r.expected[2]).toBe('אפשר לעצור את ההקלטה, המקרו נשמר.')
+  // The actual result is never shown as an expected result.
+  expect(r.expected).not.toContain('אי אפשר לעצור את ההקלטה, והמקרו לא נשמר.')
+  expect(r.actual[0]).toBeNull()
+  expect(r.actual[1]).toBeNull()
+})
+
+test('ticket steps with only an actual result: no expected line on the last step', () => {
+  const r = plan(MACRO_HE.replace(/^תוצאה צפויה:.*$/m, ''), 'he')
+  expect(r.actual[2]).toMatch(/אי אפשר לעצור/)
+  expect(r.expected[2]).toBeNull()
+})
+
+test('plans built without ticket steps have no actual results', () => {
+  for (const t of [JOURNAL, EMAIL_HE, EMAIL_SOME]) {
+    const r = plan(t)
+    expect(r.actual).toHaveLength(r.steps.length)
+    expect(r.actual.every((a) => a === null)).toBe(true)
+  }
+})

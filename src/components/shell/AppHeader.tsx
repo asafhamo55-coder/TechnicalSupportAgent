@@ -3,9 +3,10 @@
 import { Suspense } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { BookOpen, FilePlus2, House, LifeBuoy, LogOut, ListChecks, UserRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, FilePlus2, House, LifeBuoy, LogOut, ListChecks, Search, UserRound, type LucideIcon } from 'lucide-react'
 import { LocaleToggle } from '@/components/LocaleToggle'
 import { cn } from '@/ui/lib/cn'
+import { openPalette, useModKeyLabel } from './palette-events'
 import { ThemeToggle } from './ThemeToggle'
 import { signOutAction } from './sign-out'
 
@@ -43,6 +44,36 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
+/** Opens the command palette (also Ctrl/⌘ K). Icon-only on small screens, a search field look on wide ones. */
+function SearchButton({ label }: { label: string }) {
+  const mod = useModKeyLabel()
+  // The accessible name is the visible text (WCAG 2.5.3); the key hint is CSS-generated content,
+  // so it is shown but neither read twice nor counted as part of the name.
+  return (
+    <button
+      type="button"
+      onClick={openPalette}
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+      title={`${label} (${mod} K)`}
+      className={cn(
+        'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-sm text-foreground-secondary transition-colors',
+        'hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'xl:me-1 xl:h-9 xl:min-w-52 xl:justify-start xl:border xl:border-input xl:bg-surface xl:px-2.5 xl:shadow-xs',
+      )}
+    >
+      <Search aria-hidden className="size-[18px] shrink-0 xl:size-4" />
+      <span className="flex-1 truncate text-start max-xl:sr-only">{label}</span>
+      <span
+        aria-hidden
+        dir="ltr"
+        data-keys={`${mod} K`}
+        className="hidden rounded-md border border-border-strong bg-subtle px-1.5 text-xs font-medium text-foreground-secondary after:content-[attr(data-keys)] xl:inline"
+      />
+    </button>
+  )
+}
+
 /**
  * App chrome: a sticky top bar (brand, desktop nav, language, theme, sign out) and, on phones, a
  * bottom tab bar with the same five destinations. A lighter, RTL-correct take on src/ui AppShell:
@@ -65,7 +96,9 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
       >
         {t('nav.skip')}
       </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 print:hidden">
+      {/* Opaque, on the one z-index scale (z-header): content scrolling under the bar is hidden, never
+          seen through it. Its height is --header-h, which sticky columns use as their top offset. */}
+      <header data-app-header className="sticky top-0 z-header border-b border-border bg-background print:hidden">
         <div className="mx-auto flex h-topbar max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
           <a
             href={`/${locale}`}
@@ -99,6 +132,7 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
           )}
 
           <div className="ms-auto flex shrink-0 items-center gap-1">
+            {signedInArea && <SearchButton label={t('palette.open')} />}
             <Suspense>
               <LocaleToggle />
             </Suspense>
@@ -123,7 +157,8 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
       {signedInArea && (
         <nav
           aria-label={t('nav.primary')}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
+          data-tab-bar
+          className="fixed inset-x-0 bottom-0 z-header border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
         >
           <ul className="mx-auto flex max-w-md">
             {items.map(({ key, href, label, icon: Icon, current }) => (

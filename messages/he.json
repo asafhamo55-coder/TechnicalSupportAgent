@@ -53,7 +53,8 @@
       "official": "רשמי",
       "vendor": "ספק",
       "community": "קהילה – לא מאומת",
-      "opensInNewTab": "(נפתח בכרטיסייה חדשה)"
+      "opensInNewTab": "(נפתח בכרטיסייה חדשה)",
+      "aiGuide": "מדריך שנכתב ע״י AI – לאמת"
     },
     "recommendations": {
       "heading": "המלצות",
@@ -255,7 +256,9 @@
     "statusDone": "כבר בוצע",
     "escalateTitle": "הצעד הבא: פנייה ל-Priority",
     "escalateHint": "זה משתחזר בהתקנה סטנדרטית, ולכן סביר שזו התנהגות של Priority עצמה. שלח ל-Priority את הגרסה, השלבים המדויקים, התוצאה הצפויה מול בפועל, וההקלטה.",
-    "nothingToAsk": "אין כרגע מה לשאול את הלקוח."
+    "nothingToAsk": "אין כרגע מה לשאול את הלקוח.",
+    "actualFromTicket": "בפועל (לפי הפנייה):",
+    "quickHints": "רמזים מהירים — לאבחון מלא ומקיף: נתחו ב-Claude"
   },
   "account": {
     "title": "חשבון",
@@ -680,7 +683,8 @@
       "verified": "פתרון מאומת",
       "official": "רשמי",
       "vendor": "שותף",
-      "community": "קהילה – לא מאומת"
+      "community": "קהילה – לא מאומת",
+      "aiGuide": "מדריך שנכתב ע״י AI – לאמת"
     },
     "article": {
       "back": "חזרה לספרייה",
@@ -704,6 +708,68 @@
     },
     "chip": {
       "hasScreenshots": "{count, plural, one {צילום מסך אחד} other {# צילומי מסך}}"
+    }
+  },
+  "palette": {
+    "open": "חיפוש ופקודות",
+    "title": "חיפוש ופקודות",
+    "placeholder": "חיפוש פניות וידע, או הקלדת פקודה…",
+    "groups": {
+      "recent": "אחרונים",
+      "actions": "פעולות",
+      "goTo": "מעבר אל",
+      "cases": "פניות",
+      "knowledge": "ידע",
+      "preferences": "העדפות"
+    },
+    "cmd": {
+      "newTicket": "פנייה חדשה",
+      "home": "דף הבית",
+      "cases": "פניות",
+      "knowledge": "ידע",
+      "account": "חשבון",
+      "switchLocale": "Switch to English (אנגלית)",
+      "toDark": "מעבר לתצוגה כהה",
+      "toLight": "מעבר לתצוגה בהירה",
+      "shortcuts": "קיצורי מקלדת"
+    },
+    "keywords": {
+      "newTicket": "יצירה חדש תקלה כרטיס new ticket",
+      "home": "ראשי בית התחלה home",
+      "cases": "רשימה היסטוריה תקלות cases",
+      "knowledge": "מקורות מסמכים מאמרים knowledge",
+      "account": "סיסמה פרופיל הגדרות account",
+      "switchLocale": "שפה אנגלית עברית language english",
+      "theme": "כהה בהיר מצב לילה צבעים theme dark light",
+      "shortcuts": "מקשים מקלדת עזרה shortcuts"
+    },
+    "searching": "מחפש…",
+    "results": "{count, plural, =0 {אין תוצאות} one {תוצאה אחת} other {# תוצאות}}",
+    "noResults": "לא נמצא דבר עבור \"{query}\".",
+    "typeMore": "יש להקליד 2 אותיות או יותר כדי לחפש פניות וידע.",
+    "searchFailed": "החיפוש לא הצליח כרגע. בדוק את החיבור ונסה שוב.",
+    "knowledgeFailed": "חיפוש הידע לא זמין כרגע; מוצגות פניות בלבד.",
+    "signedOut": "פג תוקף הכניסה שלך. יש להיכנס מחדש כדי לחפש פניות.",
+    "untitled": "פנייה ללא כותרת",
+    "external": "נפתח בכרטיסייה חדשה",
+    "footer": {
+      "move": "מעבר",
+      "open": "פתיחה",
+      "close": "סגירה"
+    },
+    "pendingG": "מעבר אל: H דף הבית · C פניות · K ידע",
+    "shortcuts": {
+      "title": "קיצורי מקלדת",
+      "intro": "הקיצורים עובדים בכל מקום, חוץ מבזמן הקלדה בשדה. מקשי האותיות עובדים גם כשהמקלדת בעברית.",
+      "palette": "חיפוש ופקודות",
+      "newTicket": "פנייה חדשה",
+      "focusSearch": "חיפוש (ברשימה שבדף, או בכל המערכת)",
+      "goHome": "מעבר לדף הבית",
+      "goCases": "מעבר לפניות",
+      "goKnowledge": "מעבר לידע",
+      "help": "הצגת הרשימה הזו",
+      "then": "ואז",
+      "close": "סגירה"
     }
   }
 }

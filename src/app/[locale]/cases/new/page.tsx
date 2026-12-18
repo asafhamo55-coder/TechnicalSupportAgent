@@ -8,7 +8,7 @@ export default async function NewTicketPage({ params }: { params: Promise<{ loca
   const t = await getTranslations('newTicket')
   return (
     <Page width="wide" title={t('heading')} description={t('intro')}>
-      <NewTicketForm locale={locale} />
+      <NewTicketForm locale={locale} aiEnabled={Boolean(process.env.ANTHROPIC_API_KEY)} />
     </Page>
   )
 }

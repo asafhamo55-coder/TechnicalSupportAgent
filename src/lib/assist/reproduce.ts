@@ -35,12 +35,19 @@ const COVERED_BY_PARTIAL = /single failing line|לשורה הבודדת/
 
 /**
  * `steps` stays a plain string list for the panel; `expected[i]` is what step i shows when the hypothesis
- * holds (null for generic area steps). Same length as `steps`.
+ * holds (null for generic area steps); `actual[i]` is what the ticket itself reports step i does today
+ * (only on the last of the ticket's own steps, when it gives an actual result). All the same length.
  */
-export type ReproducePlan = { setup: string; steps: string[]; expected: (string | null)[] }
+export type ReproducePlan = { setup: string; steps: string[]; expected: (string | null)[]; actual: (string | null)[] }
 
-type Step = { text: string; expected: string | null }
+type Step = { text: string; expected: string | null; actual?: string | null }
 const step = (text: string, expected: string | null = null): Step => ({ text, expected })
+const toPlan = (setup: string, plan: Step[]): ReproducePlan => ({
+  setup,
+  steps: plan.map((s) => s.text),
+  expected: plan.map((s) => s.expected),
+  actual: plan.map((s) => s.actual ?? null),
+})
 
 /**
  * Reproduce plan for this ticket. The environment goes in `setup`; the first steps follow the failure
@@ -57,14 +64,15 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
   const setup = he ? `הכנה: ${env}${version}${iface}, כ${who}.` : `Setup: ${env}${version}${iface}, as ${who}.`
 
   // The ticket already lists its reproduce steps: use them as written, then add only what they lack
-  // (the comparison the failure shape calls for). The actual result is what the last step should show.
+  // (the comparison the failure shape calls for). The last step carries the ticket's own expected and
+  // actual results, each under its own label: the actual result is what goes wrong, never "expected".
   if (facts.ticketSteps.length > 0) {
-    const own = facts.ticketSteps.map((t, i) => step(t, i === facts.ticketSteps.length - 1 ? facts.actualResult : null))
+    const last = facts.ticketSteps.length - 1
+    const own = facts.ticketSteps.map((t, i): Step => (i === last ? { text: t, expected: facts.expectedResult, actual: facts.actualResult } : step(t)))
     // A shape whose first step only repeats the failing action adds nothing to the ticket's own steps.
     const skip = facts.shape === 'client_crash' || facts.shape === 'performance' ? 1 : 0
     const extra = shapeSteps(facts, locale, doc, who).slice(skip, skip + MAX_EXTRA_STEPS)
-    const plan = [...own, ...extra]
-    return { setup, steps: plan.map((s) => s.text), expected: plan.map((s) => s.expected) }
+    return toPlan(setup, [...own, ...extra])
   }
 
   const steps = shapeSteps(facts, locale, doc, who)
@@ -112,8 +120,7 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
   }
   const seen = new Set<string>()
   const lead = steps.filter((s) => !seen.has(s.text) && seen.add(s.text)).slice(0, Math.max(1, MAX_STEPS - checks.length))
-  const plan = [...lead, ...checks].slice(0, MAX_STEPS)
-  return { setup, steps: plan.map((s) => s.text), expected: plan.map((s) => s.expected) }
+  return toPlan(setup, [...lead, ...checks].slice(0, MAX_STEPS))
 }
 
 /** The steps that the failure shape calls for (research table), each with its expected result. */

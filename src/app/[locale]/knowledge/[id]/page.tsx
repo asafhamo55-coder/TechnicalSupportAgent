@@ -101,7 +101,7 @@ export default async function KnowledgeItemPage({ params }: { params: Promise<{ 
             <BidiText text={item.title} />
           </h1>
           <div className="flex flex-wrap items-center gap-1.5">
-            <TrustBadge tier={item.trust_tier} />
+            <TrustBadge tier={item.trust_tier} sourceKey={item.source_key} />
             <SourceBadge sourceKey={item.source_key} name={(source.data?.name as string | undefined) ?? undefined} />
           </div>
           <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-muted">
@@ -173,7 +173,7 @@ export default async function KnowledgeItemPage({ params }: { params: Promise<{ 
             </section>
           ) : null}
         </div>
-        {hasContents ? <aside className="hidden lg:sticky lg:top-20 lg:block lg:self-start">{contents('side')}</aside> : null}
+        {hasContents ? <aside className="hidden lg:sticky lg:top-below-header lg:block lg:max-h-below-header lg:self-start lg:overflow-y-auto">{contents('side')}</aside> : null}
       </div>
     </Page>
   )

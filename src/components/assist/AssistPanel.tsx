@@ -21,30 +21,41 @@ import { CopyButton, formatSteps } from '@/components/common/CopyButton'
 import { StepMarker, StepTitleText, splitStepTitle } from '@/components/common/StepTitle'
 import { BidiText } from '@/components/common/BidiText'
 
+/** `off`: live AI analysis is not configured (no API key), on purpose; `failed`: it is, but this run failed. */
 export type AnalysisState = {
-  status: 'idle' | 'loading' | 'ready' | 'failed'
+  status: 'idle' | 'loading' | 'ready' | 'failed' | 'off'
   data?: LiveAnalysis
   sources?: RetrievedItem[]
 }
 
-function CopyList({ items, expected }: { items: string[]; expected?: (string | null)[] }) {
+/**
+ * A numbered list with a copy button per row. `expected[i]` / `actual[i]`: the step's expected result and
+ * (for the ticket's own last step) the actual result the ticket reports, each under its own label.
+ */
+function CopyList({ items, expected, actual }: { items: string[]; expected?: (string | null)[]; actual?: (string | null)[] }) {
   const t = useTranslations('assist')
   return (
     <ol className="flex flex-col">
-      {items.map((item, i) => (
-        <li key={item} className="group/row -mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
-          <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
-          <span className="min-w-0 flex-1 py-2 text-foreground">
-            <BidiText text={item} />
-            {expected?.[i] ? (
-              <span className="mt-0.5 block text-muted">
-                {t('expected')} <BidiText text={expected[i] ?? ''} />
-              </span>
-            ) : null}
-          </span>
-          <CopyButton text={expected?.[i] ? `${item}\n${t('expected')} ${expected[i]}` : item} iconOnly />
-        </li>
-      ))}
+      {items.map((item, i) => {
+        const lines = [
+          expected?.[i] ? ([t('expected'), expected[i]] as const) : null,
+          actual?.[i] ? ([t('actualFromTicket'), actual[i]] as const) : null,
+        ].filter((l): l is readonly [string, string] => l !== null)
+        return (
+          <li key={item} className="group/row -mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
+            <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
+            <span className="min-w-0 flex-1 py-2 text-foreground">
+              <BidiText text={item} />
+              {lines.map(([label, value]) => (
+                <span key={label} className="mt-0.5 block text-muted">
+                  {label} <BidiText text={value} />
+                </span>
+              ))}
+            </span>
+            <CopyButton text={[item, ...lines.map(([label, value]) => `${label} ${value}`)].join('\n')} iconOnly />
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -399,6 +410,7 @@ export function AssistPanel({
   related,
   analysis,
   className,
+  scrolls = false,
   onAnalyzeInClaude,
   analyzingInClaude = false,
   onHintFeedback,
@@ -409,6 +421,12 @@ export function AssistPanel({
   analysis?: AnalysisState
   /** Placement from the page (e.g. sticky with its own scroll beside the ticket box). */
   className?: string
+  /**
+   * The page gives the panel its own scroll on wide screens (`className` sets lg:overflow-y-auto): the
+   * panel's title then stays at the top of that scroll. Elsewhere the title scrolls with the page, so it
+   * never slides under the app header.
+   */
+  scrolls?: boolean
   /** Saves the case and opens it in Claude; shown as the main action when the rules are not sure. */
   onAnalyzeInClaude?: () => void
   analyzingInClaude?: boolean
@@ -441,7 +459,12 @@ export function AssistPanel({
       aria-label={t('assist.heading')}
       className={cn('flex min-w-0 flex-col rounded-xl border border-border bg-surface shadow-xs', className)}
     >
-      <div className="sticky top-0 z-10 flex min-h-14 items-center gap-2.5 rounded-t-xl border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-5">
+      <div
+        className={cn(
+          'flex min-h-14 items-center gap-2.5 rounded-t-xl border-b border-border bg-surface px-4 sm:px-5',
+          scrolls && 'lg:sticky lg:top-0 lg:z-raised',
+        )}
+      >
         <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-teal-brand/10 text-teal-brand">
           <Compass className="size-[18px]" />
         </span>
@@ -456,6 +479,12 @@ export function AssistPanel({
           <>
             {analysis?.status === 'loading' && <AnalyzingNotice />}
             {analysis?.status === 'failed' && <p className="text-xs text-muted">{t('assist.aiFailed')}</p>}
+            {analysis?.status === 'off' && (
+              <p className="flex items-center gap-1.5 text-xs text-muted">
+                <Lightbulb aria-hidden className="size-3.5 shrink-0 text-teal-brand" />
+                <span>{t('assist.quickHints')}</span>
+              </p>
+            )}
             {categories.length === 0 ? (
               <NotSure facts={facts} questions={questions} message={message} onAnalyze={onAnalyzeInClaude} analyzing={analyzingInClaude} />
             ) : (
@@ -476,7 +505,7 @@ export function AssistPanel({
                     <p className="text-sm text-muted">
                       <BidiText text={plan.setup} />
                     </p>
-                    <CopyList items={plan.steps} expected={plan.expected} />
+                    <CopyList items={plan.steps} expected={plan.expected} actual={plan.actual} />
                   </Step>
                   <Step title={t('assist.step2')}>
                     {checks.length > 0 && (

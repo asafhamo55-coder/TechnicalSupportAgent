@@ -133,9 +133,9 @@ export function AttachmentPicker({
   return (
     <section aria-labelledby={headingId} className={cn('flex flex-col gap-3', className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <h3 id={headingId} className="text-sm font-semibold text-foreground">
+        <h2 id={headingId} className="text-sm font-semibold text-foreground">
           {t('title')}
-        </h3>
+        </h2>
         {/* Follows the locale ("2 of 8" / "2 מתוך 8"); forcing ltr reversed the Hebrew order. */}
         <span className="num text-xs text-muted">{t('count', { count: items.length, max: MAX_ATTACHMENTS_PER_CASE })}</span>
       </div>

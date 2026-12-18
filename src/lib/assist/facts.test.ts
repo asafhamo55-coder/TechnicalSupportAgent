@@ -32,7 +32,7 @@ test('web interface and a single user', () => {
 test('nothing to extract gives empty facts', () => {
   expect(extractTicketFacts('Priority is not working well. Please fix ASAP.')).toEqual({
     version: null, deployment: null, interface: null, scope: null, afterUpgrade: false, documents: [], messages: [], names: [], codes: [], partial: null, errorHint: null,
-    shape: 'unknown', since: null, alreadyChecked: [], covered: [], adminTasks: [], missingInfo: [], ticketSteps: [], actualResult: null, statusNote: null, reproducedOnStandard: false,
+    shape: 'unknown', since: null, alreadyChecked: [], covered: [], adminTasks: [], missingInfo: [], ticketSteps: [], actualResult: null, expectedResult: null, statusNote: null, reproducedOnStandard: false,
   })
 })
 

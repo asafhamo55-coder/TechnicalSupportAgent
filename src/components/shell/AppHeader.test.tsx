@@ -78,3 +78,29 @@ test('the sign-in page shows no app nav and no sign out', () => {
   expect(screen.queryByRole('button', { name: 'התנתקות' })).toBeNull()
   expect(screen.getByRole('link', { name: 'EN' })).toBeInTheDocument()
 })
+
+test('the search button opens the command palette; hidden on the sign-in page', async () => {
+  const { OPEN_PALETTE_EVENT } = await import('./palette-events')
+  const opened = vi.fn()
+  window.addEventListener(OPEN_PALETTE_EVENT, opened)
+  pathname = '/he/cases'
+  const { unmount } = render(
+    <Intl locale="he">
+      <AppHeader locale="he" />
+    </Intl>,
+  )
+  const button = screen.getByRole('button', { name: 'חיפוש ופקודות' })
+  expect(button).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+  button.click()
+  expect(opened).toHaveBeenCalledTimes(1)
+  window.removeEventListener(OPEN_PALETTE_EVENT, opened)
+  unmount()
+
+  pathname = '/he/login'
+  render(
+    <Intl locale="he">
+      <AppHeader locale="he" />
+    </Intl>,
+  )
+  expect(screen.queryByRole('button', { name: 'חיפוש ופקודות' })).toBeNull()
+})

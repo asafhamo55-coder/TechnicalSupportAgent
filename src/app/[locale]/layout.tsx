@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { dirFor } from '@/i18n/dir'
 import { AppHeader } from '@/components/shell/AppHeader'
+import { ReleaseFooter } from '@/components/shell/ReleaseFooter'
 import { THEME_INIT_SCRIPT } from '@/ui/lib/theme-script'
 import '../globals.css'
 
@@ -34,7 +35,13 @@ export default async function LocaleLayout({
   setRequestLocale(locale)
   return (
     // suppressHydrationWarning: THEME_INIT_SCRIPT adds the `dark` class before React hydrates.
-    <html lang={locale} dir={dirFor(locale)} className={`${inter.variable} ${heebo.variable}`} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={dirFor(locale)}
+      // Scrolling a control into view (focus, find, anchors) stops above the phone tab bar.
+      className={`${inter.variable} ${heebo.variable} scroll-pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:scroll-pb-0`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
@@ -44,9 +51,10 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider>
           <AppHeader locale={locale} />
-          <main id="main" tabIndex={-1} className="px-4 pb-28 pt-6 focus:outline-none sm:px-6 md:pb-16 md:pt-8 lg:px-8">
+          <main id="main" tabIndex={-1} className="px-4 pb-4 pt-6 focus:outline-none sm:px-6 md:pb-8 md:pt-8 lg:px-8">
             {children}
           </main>
+          <ReleaseFooter locale={locale as 'he' | 'en'} />
         </NextIntlClientProvider>
       </body>
     </html>

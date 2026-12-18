@@ -14,8 +14,12 @@ import { createCaseAction, createCaseForClaudeAction, type CreateCaseState } fro
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { analyzeTicketAction } from '@/lib/assist/analyze-action'
+import { saveHintFeedbackAction } from '@/lib/assist/feedback-action'
 import { AssistPanel, type AnalysisState } from '@/components/assist/AssistPanel'
 import { extractTicketFacts } from '@/lib/assist/facts'
+import { PendingAttachments, usePendingAttachments } from '@/components/attachments/PendingAttachments'
+import { CustomerMessageComposer } from '@/components/replies/CustomerMessageComposer'
+import { SignInExpired } from '@/components/common/SignInExpired'
 
 const SEARCH_DEBOUNCE_MS = 700
 const ANALYZE_DEBOUNCE_MS = 1500
@@ -32,6 +36,11 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [opening, setOpening] = useState(false)
   const [claudeError, setClaudeError] = useState<string | null>(null)
+  const [signedOut, setSignedOut] = useState(false)
+  // Screenshots picked before the case exists stay in the browser and are uploaded right after the
+  // case is created (by either button), before Claude or the case page opens.
+  const attachments = usePendingAttachments()
+  const [saving, setSaving] = useState(false)
 
   // Save the case, then point a tab opened during the click (so it isn't popup-blocked) at Claude.
   async function analyzeInClaude() {
@@ -40,14 +49,45 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
     const tab = window.open('about:blank', '_blank')
     setOpening(true)
     setClaudeError(null)
+    setSignedOut(false)
     const res = await createCaseForClaudeAction(new FormData(form))
-    setOpening(false)
+    if ('signedOut' in res) {
+      setOpening(false)
+      tab?.close()
+      setSignedOut(true)
+      return
+    }
     if ('error' in res) {
+      setOpening(false)
       tab?.close()
       setClaudeError(res.error)
       return
     }
-    if (tab) tab.location.href = claudeUrl(res.caseId, res.locale)
+    const uploaded = await attachments.uploadAll(res.caseId)
+    setOpening(false)
+    if (tab) tab.location.href = claudeUrl(res.caseId, res.locale, uploaded)
+    router.push(`/${res.locale}/cases/${res.caseId}`)
+  }
+
+  // "Create case" with screenshots: same as the plain form action, plus the uploads before redirecting.
+  async function createWithAttachments(e: React.FormEvent<HTMLFormElement>) {
+    if (attachments.items.length === 0) return // plain server action + redirect
+    e.preventDefault()
+    setSaving(true)
+    setClaudeError(null)
+    setSignedOut(false)
+    const res = await createCaseForClaudeAction(new FormData(e.currentTarget))
+    if ('signedOut' in res) {
+      setSaving(false)
+      setSignedOut(true)
+      return
+    }
+    if ('error' in res) {
+      setSaving(false)
+      setClaudeError(res.error)
+      return
+    }
+    await attachments.uploadAll(res.caseId)
     router.push(`/${res.locale}/cases/${res.caseId}`)
   }
   const [text, setText] = useState('')
@@ -108,7 +148,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
     // Desktop: ticket box and guidance side by side, the guidance column sticky with its own scroll so
     // it stays beside the text being typed. Phone: one column, guidance under the ticket box.
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
-      <form ref={formRef} action={action} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+      <form ref={formRef} action={action} onSubmit={createWithAttachments} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
         <input type="hidden" name="locale" value={locale} />
         <Card className="flex flex-col gap-4 p-4 sm:p-5">
           <div className="flex flex-col gap-2">
@@ -122,7 +162,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
               minLength={10}
               rows={10}
               dir="auto"
-              className="min-h-56 text-base leading-relaxed"
+              className="min-h-40 text-base leading-relaxed max-sm:h-44 sm:min-h-56"
               aria-describedby="ticket-body-hint"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -131,6 +171,7 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
               {t('bodyHint')}
             </span>
           </div>
+          <PendingAttachments state={attachments} disabled={pending || opening || saving} />
           <details className="group rounded-lg border border-border bg-subtle/50" open={autoFilled || undefined}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <span className="flex flex-col py-2 sm:flex-row sm:items-center sm:gap-2">
@@ -176,16 +217,30 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
             </div>
           </details>
           {(state.error || claudeError) && <Alert variant="error">{t('invalid', { fields: state.error ?? claudeError ?? '' })}</Alert>}
-          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-sm text-muted">{t('submitHint')}</span>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button type="button" variant="outline" size="lg" disabled={pending || opening} loading={opening} icon={<Sparkles />} onClick={analyzeInClaude}>
+          {(state.signedOut || signedOut) && <SignInExpired />}
+          {/* The hint belongs to "Analyze in Claude" only: it sits right under that button and is its
+              accessible description. "Create case" stays the primary action, last in reading order. */}
+          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-start sm:justify-end">
+            <div className="flex flex-col gap-1.5 sm:max-w-xs">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={pending || opening || saving}
+                loading={opening}
+                icon={<Sparkles />}
+                onClick={analyzeInClaude}
+                aria-describedby="analyze-in-claude-hint"
+              >
                 {t('analyzeInClaude')}
               </Button>
-              <Button type="submit" size="lg" disabled={pending || opening} loading={pending} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
-                {t('submit')}
-              </Button>
+              <span id="analyze-in-claude-hint" className="text-xs leading-5 text-muted sm:text-center">
+                {t('submitHint')}
+              </span>
             </div>
+            <Button type="submit" size="lg" disabled={pending || opening || saving} loading={pending || saving} icon={<SendHorizontal className="rtl:-scale-x-100" />}>
+              {t('submit')}
+            </Button>
           </div>
         </Card>
       </form>
@@ -194,8 +249,15 @@ export function NewTicketForm({ locale }: { locale: 'he' | 'en' }) {
         locale={locale}
         related={related}
         analysis={analysis}
+        onAnalyzeInClaude={analyzeInClaude}
+        onHintFeedback={saveHintFeedbackAction}
+        analyzingInClaude={opening}
         className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain"
       />
+      {/* Full width under both columns: answer the customer straight away, before the case is saved. */}
+      {text.trim().length >= ANALYZE_MIN_CHARS ? (
+        <CustomerMessageComposer context={{ ticketText: text }} initialType="ack_questions" className="lg:col-span-2" />
+      ) : null}
     </div>
   )
 }

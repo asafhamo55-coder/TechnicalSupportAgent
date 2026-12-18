@@ -10,10 +10,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/Card'
 
 export function Recommendations({
   recommendations,
-  replyDraft,
+  replyDraft = '',
 }: {
   recommendations: Diagnosis['recommendations']
-  replyDraft: string
+  /** Legacy: the case page now writes replies in the customer message composer. */
+  replyDraft?: string
 }) {
   const t = useTranslations('case.recommendations')
   const [copied, setCopied] = useState(false)

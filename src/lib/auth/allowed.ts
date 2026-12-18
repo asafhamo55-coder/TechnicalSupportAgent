@@ -1,3 +1,5 @@
+import { NotSignedInError } from './session'
+
 /**
  * Single-user gate: only the email in ALLOWED_EMAIL may sign in.
  * Comparison is case-insensitive and ignores surrounding whitespace.
@@ -18,7 +20,7 @@ export function requireAllowedUser(
   user: { id: string; email?: string | null } | null,
   allowed: string | undefined = process.env.ALLOWED_EMAIL,
 ): string {
-  if (!user) throw new Error('Not signed in')
+  if (!user) throw new NotSignedInError()
   if (!isAllowedEmail(user.email, allowed)) throw new Error('Not allowed')
   return user.id
 }

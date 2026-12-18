@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/ui/components/Button'
 import { Input } from '@/ui/components/Input'
 import { Alert } from '@/ui/components/Alert'
-import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password'
+import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-rules'
+import { SignInExpired } from '@/components/common/SignInExpired'
 import { setPassword, type SetPasswordState } from './actions'
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium text-foreground'
@@ -31,6 +32,7 @@ export function SetPasswordForm() {
       {state.status === 'short' && <Alert variant="error">{t('rule', { n: MIN_PASSWORD_LENGTH })}</Alert>}
       {state.status === 'mismatch' && <Alert variant="error">{t('mismatch')}</Alert>}
       {state.status === 'error' && <Alert variant="error">{t('error')}</Alert>}
+      {state.status === 'signedOut' && <SignInExpired />}
     </form>
   )
 }

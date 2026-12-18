@@ -1,0 +1,14 @@
+LBI2300306 Ver. 1 Apr. 24, 23
+1
+Priority Release Notes v23.0
+Contents
+User Interface
+Sales
+
+
+LBI2300306 Ver. 1 Apr. 24, 23
+2
+User Interface
+• Personalization Center - recommendations for personalizing your system.
+Sales
+• Price quotations can now be copied to a sales order with one click.

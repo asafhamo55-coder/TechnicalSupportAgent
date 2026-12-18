@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { MIN_PASSWORD_LENGTH } from './password-rules'
 
-export const MIN_PASSWORD_LENGTH = 10
+export { MIN_PASSWORD_LENGTH }
 
 export const NewPassword = z
   .object({ password: z.string().min(MIN_PASSWORD_LENGTH).max(200), confirm: z.string() })

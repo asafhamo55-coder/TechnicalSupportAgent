@@ -3,26 +3,33 @@
 import { Suspense } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { FilePlus2, LifeBuoy, LogOut, ListChecks, UserRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, FilePlus2, House, LifeBuoy, LogOut, ListChecks, UserRound, type LucideIcon } from 'lucide-react'
 import { LocaleToggle } from '@/components/LocaleToggle'
 import { cn } from '@/ui/lib/cn'
 import { ThemeToggle } from './ThemeToggle'
 import { signOutAction } from './sign-out'
 
-type NavKey = 'newTicket' | 'cases' | 'account'
+type NavKey = 'home' | 'newTicket' | 'cases' | 'knowledge' | 'account'
 
-const NAV: { key: NavKey; path: string; icon: LucideIcon }[] = [
-  { key: 'newTicket', path: '', icon: FilePlus2 },
-  { key: 'cases', path: '/cases', icon: ListChecks },
-  { key: 'account', path: '/account', icon: UserRound },
+/** `label` is the message key; Knowledge keeps its label in its own namespace. */
+const NAV: { key: NavKey; path: string; icon: LucideIcon; label: string }[] = [
+  { key: 'home', path: '', icon: House, label: 'nav.home' },
+  { key: 'newTicket', path: '/cases/new', icon: FilePlus2, label: 'nav.newTicket' },
+  { key: 'cases', path: '/cases', icon: ListChecks, label: 'nav.cases' },
+  { key: 'knowledge', path: '/knowledge', icon: BookOpen, label: 'knowledge.nav' },
+  { key: 'account', path: '/account', icon: UserRound, label: 'nav.account' },
 ]
 
-/** Which nav entry owns the current URL ("/he/cases/123" → cases). */
+const under = (rest: string, path: string) => rest === path || rest.startsWith(`${path}/`)
+
+/** Which nav entry owns the current URL ("/he/cases/123" → cases, "/he/cases/new" → newTicket). */
 export function activeNav(pathname: string, locale: string): NavKey | null {
-  const rest = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), '') || '/'
-  if (rest === '/') return 'newTicket'
-  if (rest === '/cases' || rest.startsWith('/cases/')) return 'cases'
-  if (rest === '/account' || rest.startsWith('/account/')) return 'account'
+  const rest = (pathname.replace(new RegExp(`^/${locale}(?=/|$)`), '') || '/').replace(/(.)\/$/, '$1')
+  if (rest === '/') return 'home'
+  if (rest === '/cases/new') return 'newTicket'
+  if (under(rest, '/cases')) return 'cases'
+  if (under(rest, '/knowledge')) return 'knowledge'
+  if (under(rest, '/account')) return 'account'
   return null
 }
 
@@ -38,8 +45,8 @@ export function BrandMark({ className }: { className?: string }) {
 
 /**
  * App chrome: a sticky top bar (brand, desktop nav, language, theme, sign out) and, on phones, a
- * bottom tab bar with the same three destinations. A lighter, RTL-correct take on src/ui AppShell:
- * three destinations do not earn a sidebar, and the shared AppShell positions its drawer with
+ * bottom tab bar with the same five destinations. A lighter, RTL-correct take on src/ui AppShell:
+ * five destinations do not earn a sidebar, and the shared AppShell positions its drawer with
  * physical left/right, which would open from the wrong side in Hebrew.
  * On the sign-in page only the brand, language and theme are shown.
  */
@@ -48,7 +55,7 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
   const pathname = usePathname() ?? `/${locale}`
   const signedInArea = !/\/login\/?$/.test(pathname)
   const active = activeNav(pathname, locale)
-  const items = NAV.map((n) => ({ ...n, href: `/${locale}${n.path}`, label: t(`nav.${n.key}`), current: active === n.key }))
+  const items = NAV.map((n) => ({ ...n, href: `/${locale}${n.path}`, label: t(n.label), current: active === n.key }))
 
   return (
     <>
@@ -65,11 +72,11 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
             className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg pe-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <BrandMark />
-            <span className="truncate max-sm:sr-only">{t('app.name')}</span>
+            <span className="truncate max-lg:sr-only">{t('app.name')}</span>
           </a>
 
           {signedInArea && (
-            <nav aria-label={t('nav.primary')} className="ms-4 hidden md:block">
+            <nav aria-label={t('nav.primary')} className="ms-2 hidden md:block lg:ms-4">
               <ul className="flex items-center gap-1">
                 {items.map(({ key, href, label, icon: Icon, current }) => (
                   <li key={key}>
@@ -77,7 +84,7 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
                       href={href}
                       aria-current={current ? 'page' : undefined}
                       className={cn(
-                        'inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-fast',
+                        'inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium lg:px-3 transition-colors duration-fast',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         current ? 'bg-primary-subtle text-primary' : 'text-foreground-secondary hover:bg-subtle hover:text-foreground',
                       )}
@@ -102,10 +109,10 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
                 <button
                   type="submit"
                   title={t('nav.signOut')}
-                  className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground-secondary transition-colors hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-3"
+                  className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground-secondary transition-colors hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-3"
                 >
                   <LogOut aria-hidden className="size-[18px] rtl:-scale-x-100" />
-                  <span className="max-md:sr-only">{t('nav.signOut')}</span>
+                  <span className="max-lg:sr-only">{t('nav.signOut')}</span>
                 </button>
               </form>
             )}
@@ -125,12 +132,12 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
                   href={href}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
-                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors',
+                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs font-medium leading-tight transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                     current ? 'text-primary' : 'text-muted hover:text-foreground',
                   )}
                 >
-                  {current && <span aria-hidden className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-primary" />}
+                  {current && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-b-full bg-primary" />}
                   <Icon aria-hidden className="size-5" />
                   {label}
                 </a>

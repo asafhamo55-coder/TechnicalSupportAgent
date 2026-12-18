@@ -24,9 +24,14 @@ const TIER_TONE: Record<TrustTier, string> = {
 // `updatedAt` never shifts a day.
 const TIME_ZONE = 'Asia/Jerusalem'
 
-/** A citation chip: trust tier, title, date/version. Links to the source. */
+/**
+ * A citation chip: trust tier, title, date/version, and a small screenshot when the item has one.
+ * Links to the item in the knowledge library (which links on to the original); a verified fix links
+ * to the case it came from.
+ */
 export function SourceChip({ item, className }: { item: SourceRef; className?: string }) {
   const t = useTranslations('case.source')
+  const tLib = useTranslations('library.chip')
   const format = useFormatter()
   const locale = useLocale()
   const Icon = TIER_ICON[item.trustTier]
@@ -40,18 +45,32 @@ export function SourceChip({ item, className }: { item: SourceRef; className?: s
     .filter(Boolean)
     .join(' · ')
 
-  // A verified fix lives on its own case page; everything else links out.
+  // A verified fix lives on its own case page; everything else opens in the knowledge library.
   const caseHref = item.trustTier === 'verified' && item.caseId ? `/${locale}/cases/${item.caseId}` : null
-  const href = caseHref ?? item.sourceUrl
-  const external = !caseHref && !!item.sourceUrl
+  const href = caseHref ?? (item.itemId ? `/${locale}/knowledge/${item.itemId}` : item.sourceUrl)
+  const external = !caseHref && !item.itemId && !!item.sourceUrl
+  const thumb = item.images?.find((i) => i.url)
 
   const body = (
     <>
+      {thumb ? (
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimisable
+        <img
+          src={thumb.url!}
+          alt=""
+          width={36}
+          height={24}
+          loading="lazy"
+          decoding="async"
+          className="-ms-1.5 h-6 w-9 shrink-0 rounded-[4px] border border-current/20 bg-surface object-cover object-top"
+        />
+      ) : null}
       <Icon aria-hidden className="size-4 shrink-0" />
       <span className="shrink-0 font-medium">{tierLabel}</span>
       <span aria-hidden className="shrink-0 opacity-60">·</span>
       <span className="min-w-0 truncate">{item.title}</span>
       {meta ? <span className="shrink-0 opacity-75">{meta}</span> : null}
+      {thumb && item.images ? <span className="sr-only">{tLib('hasScreenshots', { count: item.images.length })}</span> : null}
       {external ? (
         <>
           <ExternalLink aria-hidden className="size-3.5 shrink-0" />

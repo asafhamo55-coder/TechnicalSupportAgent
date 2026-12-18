@@ -11,7 +11,9 @@ const Slot = z.object({
   unknown: z.array(z.string()), // missing facts that matter
 })
 
-export const FAILURE_SHAPES = ['partial', 'total_after_change', 'single_user', 'intermittent', 'performance', 'unknown'] as const
+// Appended Dec 2026: install_failure (a new install that never worked is not a regression), client_crash
+// (the Priority client itself crashes), client_parity (works in the Windows client, not in Web).
+export const FAILURE_SHAPES = ['partial', 'total_after_change', 'single_user', 'intermittent', 'performance', 'unknown', 'install_failure', 'client_crash', 'client_parity'] as const
 
 export const LiveAnalysis = z.object({
   grid: z.object({ what: Slot, where: Slot, when: Slot, extent: Slot }),

@@ -15,6 +15,26 @@ const MAX_RETRIES = 6
 const BASE_WAIT_MS = 20_000
 const MAX_WAIT_MS = 60_000
 
+/** Voyage free tier (no billing on the account). */
+export const FREE_TIER = { tokensPerMinute: 10_000, requestsPerMinute: 3 } as const
+/** Largest single request, in estimated tokens (same headroom as MAX_BATCH_CHARS). */
+export const MAX_REQUEST_TOKENS = 8_000
+
+/**
+ * Conservative token estimate without a tokenizer: ~4 chars per token for ASCII text,
+ * ~2 for everything else (Hebrew tokenizes denser). Over-estimating only means smaller batches.
+ */
+export function estimateTokens(text: string): number {
+  let ascii = 0
+  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 128) ascii++
+  return Math.ceil(ascii / 4 + (text.length - ascii) / 2)
+}
+
+/** True for the error `embed()` throws when Voyage answered 429 (rate limit). */
+export function isRateLimitError(err: unknown): boolean {
+  return err instanceof Error && /Voyage embeddings failed: 429\b/.test(err.message)
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type VoyageResponse = { data: { index: number; embedding: number[] }[] }

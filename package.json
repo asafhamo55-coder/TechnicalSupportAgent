@@ -1,6 +1,6 @@
 {
   "name": "priority-support-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,7 +12,11 @@
     "test:int": "vitest run --config vitest.int.config.ts",
     "e2e": "playwright test",
     "seed:knowledge": "dotenv -e .env.local -- tsx scripts/seed-knowledge.ts",
-    "signin-link": "dotenv -e .env.local -- tsx scripts/signin-link.ts"
+    "seed:guides": "dotenv -e .env.local -- tsx scripts/seed-guides.ts",
+    "seed:community": "dotenv -e .env.local -- tsx scripts/seed-community.ts",
+    "embed:pending": "dotenv -e .env.local -- tsx scripts/embed-pending.ts",
+    "signin-link": "dotenv -e .env.local -- tsx scripts/signin-link.ts",
+    "export:feedback": "dotenv -e .env.local -- tsx scripts/export-hint-feedback.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -42,6 +46,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^2.6.2",
+    "unpdf": "2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,0 +1,15 @@
+{
+  "_note": "Synthetic messages written for tests (not copied from the real group). Shape = TelegramMessage.",
+  "messages": [
+    { "id": 1001, "date": 1765000000, "senderId": "u1", "replyToId": null, "text": "שלום לכולם, מישהו נתקל בשגיאה 535 5.7.3 בשליחת מייל מפריוריטי גרסה 23.1? מאז אתמול שום מייל לא יוצא" },
+    { "id": 1002, "date": 1765000120, "senderId": "u1", "replyToId": null, "text": "השרת הוא Office 365, אפשר לחזור אליי ל-052-1234567" },
+    { "id": 1003, "date": 1765000600, "senderId": "u2", "replyToId": 1001, "text": "מיקרוסופט ביטלו את Basic Auth. צריך לעבור ל-OAuth2 במסך הגדרות שרת דואר (Mail Servers) ולהגדיר אפליקציה ב-Azure. @moshe_k עשה את זה אצלנו" },
+    { "id": 1004, "date": 1765000700, "senderId": "u3", "replyToId": 1003, "text": "+1" },
+    { "id": 1005, "date": 1765003000, "senderId": "u1", "replyToId": 1003, "text": "תודה, עבד!" },
+    { "id": 1006, "date": 1765010000, "senderId": "u4", "replyToId": null, "text": "איך מדפיסים חשבונית בפורמט אחר מהמסך?" },
+    { "id": 1007, "date": 1765020000, "senderId": "u5", "replyToId": null, "text": "Does anyone know why the TTS service stops every night after the backup job?" },
+    { "id": 1008, "date": 1765020300, "senderId": "u6", "replyToId": null, "text": "Check the scheduler log: the backup restarts SQL Server and TTS loses its connection. Add a delayed restart of the TTS service after the backup, mail me at someone@example.com if you need the script." },
+    { "id": 1009, "date": 1765030000, "senderId": "u7", "replyToId": 999, "text": "this replies to an old message we never saw and should be ignored" },
+    { "id": 1010, "date": 1765030100, "senderId": "u8", "replyToId": null, "text": "" }
+  ]
+}

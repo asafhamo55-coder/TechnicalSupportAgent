@@ -1,7 +1,11 @@
 import type { RetrievedItem } from "@/lib/knowledge/types"
+import type { KnowledgeImageView } from "@/lib/knowledge/image-view"
 
-/** A cited knowledge item as the case view needs it. */
-export type SourceRef = RetrievedItem
+/**
+ * A cited knowledge item as the case view needs it. `images`: the item's first screenshots with
+ * short-lived signed URLs, attached by the case page (loadThumbnails) for the signed-in user.
+ */
+export type SourceRef = RetrievedItem & { images?: KnowledgeImageView[] }
 
 export type StepOutcome = 'tried' | 'worked' | 'failed'
 

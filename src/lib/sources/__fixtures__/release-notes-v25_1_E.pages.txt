@@ -1,0 +1,26 @@
+LBI2500521 Jun. 23, 26| www.priority-software.com |
+Priority Release Notes v25.1
+Version 25.1 includes many new releases, among them:
+• New Email Composer Experience: a new editor in the Compose Mail form
+In this document you can easily identify:
+• Releases developed due to requests of customers
+Table of Contents
+Priority Analytics
+User Experience
+
+
+LBI2500521 Jun. 23, 26| www.priority-software.com |
+Financials
+Priority Analytics
+Advanced Analytics Module (Priority cloud customers only)
+• Privileges control for Priority Analytics – Priority Analytics now only
+displays forms and fields to which users have at least Read access.
+– Data permissions are supported as well.
+User Experience
+• Enhanced search with AI-powered recommendations
+
+
+LBI2500521 Jun. 23, 26| www.priority-software.com |
+When you open Advanced Search, your most used search conditions are pre-filled.
+Financials
+• Bank reconciliation – Prepare for Reconciliation now skips cancelled receipts.

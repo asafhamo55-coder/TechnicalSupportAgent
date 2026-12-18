@@ -43,16 +43,39 @@ test('community chip is labelled unverified', () => {
   expect(screen.getByText('Community – unverified')).toBeInTheDocument()
 })
 
-test('external sources open in a new tab', () => {
-  render(<Intl locale="en"><SourceChip item={item()} /></Intl>)
+test('a knowledge item opens its article in the library, in the same tab', () => {
+  render(<Intl locale="he"><SourceChip item={item()} /></Intl>)
+  const link = screen.getByRole('link')
+  expect(link).toHaveAttribute('href', '/he/knowledge/k1')
+  expect(link).not.toHaveAttribute('target')
+})
+
+test('without an item id, an external source opens in a new tab', () => {
+  render(<Intl locale="en"><SourceChip item={item({ itemId: '' })} /></Intl>)
   const link = screen.getByRole('link')
   expect(link).toHaveAttribute('href', 'https://example.com/kb/1')
   expect(link).toHaveAttribute('target', '_blank')
   expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
 })
 
-test('a source without a URL renders as plain text, not a link', () => {
-  render(<Intl locale="en"><SourceChip item={item({ sourceUrl: null })} /></Intl>)
+test('a source with neither an id nor a URL renders as plain text, not a link', () => {
+  render(<Intl locale="en"><SourceChip item={item({ itemId: '', sourceUrl: null })} /></Intl>)
   expect(screen.queryByRole('link')).toBeNull()
   expect(screen.getByText('SMTP basic auth deprecation')).toBeInTheDocument()
+})
+
+test('an item with screenshots shows a small thumbnail with a reserved size', () => {
+  const images = [0, 1].map((ord) => ({ itemId: 'k1', ord, url: `https://s.test/${ord}.png`, caption: null, width: 800, height: 500 }))
+  const { container } = render(<Intl locale="en"><SourceChip item={item({ images })} /></Intl>)
+  const img = container.querySelector('img')!
+  expect(img).toHaveAttribute('src', 'https://s.test/0.png')
+  expect(img).toHaveAttribute('width', '36')
+  expect(img).toHaveAttribute('height', '24')
+  expect(img).toHaveAttribute('loading', 'lazy')
+  expect(screen.getByText('2 screenshots')).toBeInTheDocument()
+})
+
+test('no screenshots, no thumbnail', () => {
+  const { container } = render(<Intl locale="en"><SourceChip item={item()} /></Intl>)
+  expect(container.querySelector('img')).toBeNull()
 })

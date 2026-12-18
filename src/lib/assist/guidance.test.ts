@@ -64,6 +64,31 @@ test('questions the ticket already answers are not suggested again', async () =>
   expect(g.questions.some((q) => /exact error message/.test(q))).toBe(false)
 })
 
+test('every area explains itself in plain language and gives 3 first checks and 2+ questions, in both languages', () => {
+  for (const [key, entry] of Object.entries(GUIDANCE)) {
+    expect(entry.meaning.en.length, key).toBeGreaterThan(20)
+    expect(entry.meaning.he, key).toMatch(/[א-ת]/)
+    if (key === 'other') continue
+    expect(entry.checks.length, key).toBeGreaterThanOrEqual(3)
+    expect(entry.questions.length, key).toBeGreaterThanOrEqual(2)
+    for (const item of [...entry.checks, ...entry.questions]) {
+      expect(item.en.length, key).toBeGreaterThan(5)
+      expect(item.he, key).toMatch(/[א-ת]/)
+    }
+  }
+})
+
+test('meaning is the primary area’s line, and null without an area', () => {
+  expect(getGuidance(['tts', 'email'], 'en').meaning).toBe(GUIDANCE.tts.meaning.en)
+  expect(getGuidance(['printing'], 'he').meaning).toBe(GUIDANCE.printing.meaning.he)
+  expect(getGuidance([], 'en').meaning).toBeNull()
+})
+
+test('the primary area’s checks come first', () => {
+  const g = getGuidance(['privileges', 'reports'], 'en')
+  expect(g.checks).toEqual(GUIDANCE.privileges.checks.map((c) => c.en))
+})
+
 test('an error already described in the ticket is not asked about again', async () => {
   const { extractTicketFacts } = await import('./facts')
   const text = 'Journal entry import fails on 40 of 900 lines. Error mentions transaction date. 25.1 cloud.'

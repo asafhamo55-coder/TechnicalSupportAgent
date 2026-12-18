@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Intl } from '@/test/intl'
 import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
 import type { RetrievedItem } from '@/lib/knowledge/types'
+import { EVAL_TICKETS } from '@/lib/assist/eval-tickets'
 import { AssistPanel } from './AssistPanel'
 
 test('email ticket shows the mail-method question and copies all questions as a message', async () => {
@@ -22,13 +23,88 @@ test('email ticket shows the mail-method question and copies all questions as a 
   expect(message).toContain('1. Which mail method')
 })
 
+test('explains the detected area in plain language, and says when it is not sure yet', () => {
+  const { unmount } = render(
+    <Intl locale="he">
+      <AssistPanel text="כשמדפיסים תעודת משלוח, המסמך יוצא חתוך בצד ימין והלוגו לא מופיע." locale="he" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText('מה זה בדרך כלל אומר:')).toBeInTheDocument()
+  // Latin runs are bidi-isolated, so the sentence spans several elements: match the whole line.
+  const meaning = screen.getByText((_, el) => el?.tagName === 'SPAN' && /^כל מסמך מודפס דרך פורמט הדפסה: עיצוב HTML או תבנית Word/.test(el.textContent ?? ''))
+  expect(meaning.querySelector('bdi[dir="ltr"]')?.textContent).toBe('HTML')
+  expect(screen.queryByText(/עדיין לא ברור/)).not.toBeInTheDocument()
+  unmount()
+})
+
+test('not sure: no guessed area or area steps, asks for what is missing and offers Claude as the main action', () => {
+  const onAnalyze = vi.fn()
+  render(
+    <Intl locale="en">
+      <AssistPanel text="Users say the reports look strange today" locale="en" related={[]} onAnalyzeInClaude={onAnalyze} />
+    </Intl>,
+  )
+  expect(screen.getByText('I’m not sure yet what this is.')).toBeInTheDocument()
+  expect(screen.queryByText(/Looks like:/)).not.toBeInTheDocument()
+  expect(screen.queryByText('What this usually means:')).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+  expect(screen.getByText('Ask the customer for')).toBeInTheDocument()
+  expect(screen.getByText(/Which Priority version/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze in Claude' }))
+  expect(onAnalyze).toHaveBeenCalled()
+})
+
+test('a ticket with a header block: contact lines do not turn it into an email ticket, and names are not messages', () => {
+  const ticket =
+    'נושא: משתמש עם הרשאת "עיצוב מסמכים" ו"עיצוב מערכת" לא מצליח לעצב מסך (כרטיס לקוח)\nלקוח: לקוח לדוגמה בע"מ\nקוד תקלה: 075, מנהל מערכת – עיצוב מתקדם\nשם: User Example\nדוא"ל: user@example.co.il\n\nתיאור התקלה\nהלקוח סימן למשתמש את הרשאות העיצוב במסך "הרשאות מערכת למשתמש". המשתמש לא מצליח לעצב מסכים, למשל את כרטיס הלקוח.'
+  render(
+    <Intl locale="he">
+      <AssistPanel text={ticket} locale="he" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText(/נראה כמו: עיצוב מסכים והתאמה אישית/)).toBeInTheDocument()
+  expect(screen.queryByText(/דואר אלקטרוני/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/ודא שמתקבלת בדיוק ההודעה/)).not.toBeInTheDocument()
+  expect(screen.getAllByText(/התחבר כמשתמש שנתקל בבעיה/).length).toBeGreaterThan(0)
+})
+
+test('shows what was already checked and the administrative to-dos apart from the diagnosis', () => {
+  const ticket = EVAL_TICKETS.find((x) => x.id === 'real-extension-en')!.text
+  render(
+    <Intl locale="en">
+      <AssistPanel text={ticket} locale="en" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText(/Looks like: Priority Web Extension/)).toBeInTheDocument()
+  expect(screen.getByText('Already checked by the customer or partner')).toBeInTheDocument()
+  expect(screen.getByText('The Priority Plug-in installs successfully on the customer side.')).toBeInTheDocument()
+  expect(screen.getByText('Administrative to-dos')).toBeInTheDocument()
+  expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+  expect(screen.queryByText(/another browser/i)).not.toBeInTheDocument()
+  expect(screen.queryByText(/last worked/i)).not.toBeInTheDocument()
+})
+
+test('reproduced on a standard install: escalate to Priority, show what was already sent, nothing to ask', () => {
+  const ticket = EVAL_TICKETS.find((x) => x.id === 'real-macro-parity-he')!.text
+  render(
+    <Intl locale="he">
+      <AssistPanel text={ticket} locale="he" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText('הצעד הבא: פנייה ל-Priority')).toBeInTheDocument()
+  expect(screen.getByText('כבר בוצע')).toBeInTheDocument()
+  expect(screen.getByText('אין כרגע מה לשאול את הלקוח.')).toBeInTheDocument()
+  expect(screen.getAllByText('מתחילים במסך פק"עות.').length).toBeGreaterThan(0)
+  expect(screen.queryByText(/טעינה/)).not.toBeInTheDocument()
+})
+
 test('empty text shows the hint only', () => {
   render(
     <Intl locale="he">
       <AssistPanel text="" locale="he" related={[]} />
     </Intl>,
   )
-  expect(screen.getByText('התחל לתאר את הבעיה כדי לקבל הצעות.')).toBeInTheDocument()
+  expect(screen.getByText('מתחילים לתאר את הבעיה כדי לקבל הצעות.')).toBeInTheDocument()
 })
 
 test('guidance is ordered: 1 reproduce, 2 pinpoint, 3 guide the customer', () => {
@@ -227,7 +303,7 @@ test('failed: falls back to rules guidance with a subtle note', () => {
       <AssistPanel text="Invoices stopped sending by mail, error 535 5.7.3" locale="en" related={[]} analysis={{ status: 'failed' }} />
     </Intl>,
   )
-  expect(screen.getByText(/AI analysis isn’t available right now/)).toBeInTheDocument()
+  expect(screen.getByText(/Automatic analysis isn.t available right now/)).toBeInTheDocument()
   expect(screen.getByText(/Looks like: Email/)).toBeInTheDocument()
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
   expect(screen.queryByText('AI analysis')).not.toBeInTheDocument()

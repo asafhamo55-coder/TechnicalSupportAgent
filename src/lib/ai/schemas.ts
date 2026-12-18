@@ -21,6 +21,13 @@ export const TAXONOMY = [
   'reports',
   'hardware_cloud',
   'payments',
+  // Added Dec 2026 (appended, so saved cases keep their keys).
+  'form_design',
+  'procedures',
+  'inventory',
+  'invoicing',
+  'browser_extension',
+  'office_export',
   'other',
 ] as const
 
@@ -46,6 +53,63 @@ const Cause = z.object({
   fix: z.array(Step).min(1),
 })
 
+/** A public web page (e.g. Priority's official documentation) Claude read and relied on. */
+const HttpUrl = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), { message: 'must be an http(s) URL' })
+
+export const WebSource = z.object({ title: z.string().min(1), url: HttpUrl })
+
+/** One click-by-click step for a non-technical reader. */
+const WalkthroughStep = z.object({
+  /** What to do, in plain words: the exact Priority screen, menu, field and value. */
+  action: z.string().min(1),
+  /** Where it is in Priority: the menu path or screen name, verbatim (e.g. "System Management > … > Mail Options"). */
+  where: z.string().optional(),
+  /** What you should see after this step. */
+  expect: z.string().optional(),
+  /** Knowledge-base itemIds this step relies on (enforced like other steps). */
+  sourceIds: z.array(z.string()).default([]),
+  /** Public web pages this step relies on; each also belongs in `webSources`. */
+  sourceUrls: z.array(HttpUrl).default([]),
+})
+
+const Term = z.object({ term: z.string().min(1), meaning: z.string().min(1) })
+
+export const CONFIDENCE = ['high', 'medium', 'low'] as const
+
+/**
+ * The plain-language layer: what is going on and how to fix it, written for a non-technical reader.
+ * Shown first on the case page; the technical diagnosis collapses below it.
+ */
+export const Explanation = z.object({
+  /** 2–4 sentences, no jargon: what is going on. */
+  plainWords: z.string().min(1),
+  /** The underlying cause, in simple terms. */
+  whyItHappens: z.string().min(1),
+  /** Numbered click-by-click fix, each step naming the exact Priority screen / menu / field. */
+  fixWalkthrough: z.array(WalkthroughStep).min(1).max(15),
+  /** How to know the fix worked. */
+  howToKnowItWorked: z.string().min(1),
+  /** Short glossary for every Priority / technical term used above. */
+  terms: z.array(Term).max(15).default([]),
+  confidence: z.enum(CONFIDENCE),
+  /** One sentence on why this confidence. */
+  confidenceWhy: z.string().optional(),
+  /** If the fix did not work: what to check next, in order. */
+  ifItDidntWork: z.array(z.string().min(1)).min(1).max(5),
+  /** Ready-to-send message to the customer, in the ticket's language. */
+  customerReply: z.object({ language: z.string().min(2), text: z.string().min(1) }),
+  /**
+   * The same reply in the other of Hebrew / English, so the technician can send either. Optional:
+   * diagnoses saved before it existed (and tickets in a third language) have none.
+   */
+  customerReplyAlt: z.object({ language: z.string().min(2), text: z.string().min(1) }).optional(),
+  /** Public pages (found by web search when the knowledge base was thin) that the explanation relies on. */
+  webSources: z.array(WebSource).max(10).default([]),
+})
+
 export const Diagnosis = z.object({
   category: z.string(), // one of TAXONOMY keys; normalized to 'other' after parsing if not
   summary: z.string(),
@@ -60,8 +124,19 @@ export const Diagnosis = z.object({
   customerReplyDraft: z.string(),
   /** Step-by-step instructions written for the end customer. */
   customerSteps: z.array(z.string()).default([]),
+  /**
+   * Plain-language layer. Optional so diagnoses saved before it existed still render; new submissions
+   * must include it (checked in parseDiagnosisSubmission). A malformed stored value is dropped rather
+   * than hiding the whole diagnosis.
+   */
+  explain: Explanation.optional().catch(undefined),
 })
 
 export type Diagnosis = z.infer<typeof Diagnosis>
+export type Explanation = z.infer<typeof Explanation>
+export type WalkthroughStep = z.infer<typeof WalkthroughStep>
+export type ExplainTerm = z.infer<typeof Term>
+export type WebSource = z.infer<typeof WebSource>
+export type Confidence = (typeof CONFIDENCE)[number]
 export type DiagnosisStep = z.infer<typeof Step>
 export type DiagnosisCause = z.infer<typeof Cause>

@@ -21,7 +21,7 @@ export interface EmptyStateProps {
    */
   variant?: 'dashed' | 'plain' | 'compact'
   /** Heading level for the title. */
-  titleAs?: 'h2' | 'h3' | 'p'
+  titleAs?: 'h1' | 'h2' | 'h3' | 'p'
   className?: string
 }
 

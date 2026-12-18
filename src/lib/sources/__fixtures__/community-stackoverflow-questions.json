@@ -1,0 +1,57 @@
+{
+  "items": [
+    {
+      "tags": [
+        "priority-web-sdk"
+      ],
+      "is_answered": true,
+      "view_count": 291,
+      "answer_count": 1,
+      "score": 1,
+      "last_activity_date": 1729419656,
+      "creation_date": 1706868861,
+      "question_id": 77926195,
+      "content_license": "CC BY-SA 4.0",
+      "link": "https://stackoverflow.com/questions/77926195/priority-websdk-cant-connect-to-server",
+      "title": "Priority WebSDK Can&#39;t connect to server",
+      "body": "<p>I am using the default code from the Priority Web SDK package on npm but encounter an error stating &quot;Can't connect to server.&quot; when attempting to connect to the Priority service. I'm unsure if the service URL I'm using is correct. I'm in the public cloud and have tried both h<code>ttps://p.priority-connect.online/wcf/service.svc</code> and <code>https://s.priority-connect.online/wcf/service.svc</code> with the same issue. Here is my code:</p>\n<pre><code>const priority = require('priority-web-sdk');\n\nvar configuration = {\n    username: 'XXXX',\n    password: 'XXX',\n    url: 'https://p.priority-connect.online/wcf/service.svc',\n    tabulaini: 'tabula.ini',\n    language: 3,\n    company: 'demo'\n};\n\npriority.login(configuration)\n  .then(() =&gt; priority.formStart('CUSTOMERS', null, null, 'demo', 1))\n  .then(form =&gt; form.getRows(1))\n  .then(rows =&gt; console.log(rows))\n  .catch(err =&gt; {\n      console.error('Error encountered:', err);\n      // Log more error details if available\n      if (err.response) {\n          console.error('Response:', err.response.data);\n      } else if (err.request) {\n          console.error('Request:', err.request);\n      } else {\n          console.error('Error Message:', err.message);\n      }\n  });\n\nif (typeof window === 'undefined') {\n    global.window = {}\n}\n</code></pre>\n<p>Is <a href=\"https://p.priority-connect.online/wcf/service.svc\" rel=\"nofollow noreferrer\">https://p.priority-connect.online/wcf/service.svc</a> the correct address for connecting to the Priority service in the public cloud? Any help or insights would be greatly appreciated!</p>\n"
+    },
+    {
+      "tags": [
+        "priority-web-sdk"
+      ],
+      "is_answered": true,
+      "view_count": 231,
+      "accepted_answer_id": 72191395,
+      "answer_count": 1,
+      "score": 0,
+      "last_activity_date": 1652748050,
+      "creation_date": 1652206671,
+      "question_id": 72191261,
+      "content_license": "CC BY-SA 4.0",
+      "link": "https://stackoverflow.com/questions/72191261/accessing-priority-form-via-rest-api-returns-404-form-not-ready",
+      "title": "accessing Priority form via REST API returns 404 form not ready",
+      "body": "<p>I did all configuration need as I read on priority SDK portal and other StackOverflow resources to use rest api:</p>\n<ol>\n<li>Installed License.</li>\n<li>created api user name.</li>\n<li>in forms for api/limited license I pulled the releveant forms and checked the API coulmn.</li>\n</ol>\n<p>Yet I get:</p>\n<p><div class=\"snippet\" data-lang=\"js\" data-hide=\"false\" data-console=\"true\" data-babel=\"false\">\r\n<div class=\"snippet-code\">\r\n<pre class=\"snippet-code-html lang-html prettyprint-override\"><code>{\n\"error\": {\n\"code\": \"400\",\n\"message\": \"מסך DOCUMENTS_p אינו מוכן.\",\n\"target\": \"\",\n\"details\": {},\n\"innererror\": {}\n}\n}</code></pre>\r\n</div>\r\n</div>\r\n</p>\n<p>What else needs to be done in priority for this to work.\nI read in some answer to restrt IIS but that didn't work either.</p>\n<p>Sami</p>\n"
+    },
+    {
+      "tags": [
+        "priority-web-sdk"
+      ],
+      "is_answered": true,
+      "view_count": 344,
+      "accepted_answer_id": 61440491,
+      "answer_count": 3,
+      "score": 1,
+      "last_activity_date": 1600714188,
+      "creation_date": 1587845104,
+      "question_id": 61431864,
+      "content_license": "CC BY-SA 4.0",
+      "link": "https://stackoverflow.com/questions/61431864/does-priority-support-webhooks",
+      "title": "Does Priority support webhooks?",
+      "body": "<p>I am writing a service that integrates Priority with another application. I would like to know if Priority has webhooks or a similar mechanism that would allow my service to be notified when there are changes to entities in Priority. \nE.g. when a new customer is created in Priority, my service would like to be notified.</p>\n\n<p>Otherwise what would be your recommended approach?</p>\n\n<p>Thank you.</p>\n"
+    }
+  ],
+  "has_more": false,
+  "quota_max": 300,
+  "quota_remaining": 287
+}

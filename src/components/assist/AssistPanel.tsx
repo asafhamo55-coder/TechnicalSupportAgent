@@ -2,20 +2,24 @@
 
 import { useId } from 'react'
 import { useTranslations } from 'next-intl'
-import { Compass, Sparkles } from 'lucide-react'
-import { detectCategories } from '@/lib/assist/detect'
+import { CheckCheck, CircleHelp, Compass, Lightbulb, Sparkles } from 'lucide-react'
+import { assess } from '@/lib/assist/detect'
 import { getGuidance } from '@/lib/assist/guidance'
 import { extractTicketFacts, type TicketFacts } from '@/lib/assist/facts'
 import { buildReproduce } from '@/lib/assist/reproduce'
 import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
 import { Badge } from '@/ui/components/Badge'
+import { Button } from '@/ui/components/Button'
 import { Skeleton } from '@/ui/components/Skeleton'
 import { cn } from '@/ui/lib/cn'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { formatCustomerMessage } from '@/components/case/NeedFromCustomer'
 import { SourceChip } from '@/components/case/SourceChip'
+import type { HintFeedbackInput, HintFeedbackResult, PanelSnapshot } from '@/lib/assist/feedback'
+import { HintFeedback } from './HintFeedback'
 import { CopyButton, formatSteps } from '@/components/common/CopyButton'
 import { StepMarker, StepTitleText, splitStepTitle } from '@/components/common/StepTitle'
+import { BidiText } from '@/components/common/BidiText'
 
 export type AnalysisState = {
   status: 'idle' | 'loading' | 'ready' | 'failed'
@@ -31,10 +35,10 @@ function CopyList({ items, expected }: { items: string[]; expected?: (string | n
         <li key={item} className="group/row -mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
           <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
           <span className="min-w-0 flex-1 py-2 text-foreground">
-            {item}
+            <BidiText text={item} />
             {expected?.[i] ? (
               <span className="mt-0.5 block text-muted">
-                {t('expected')} {expected[i]}
+                {t('expected')} <BidiText text={expected[i] ?? ''} />
               </span>
             ) : null}
           </span>
@@ -100,7 +104,10 @@ function SubHeading({ children, action }: { children: React.ReactNode; action?: 
 function LabeledLine({ label, children, muted = true }: { label: string; children: string; muted?: boolean }) {
   return (
     <p className={muted ? 'text-sm text-muted' : 'text-sm text-foreground'}>
-      <span className="font-medium">{label}</span> <span>{children}</span>
+      <span className="font-medium">{label}</span>{' '}
+      <span>
+        <BidiText text={children} />
+      </span>
     </p>
   )
 }
@@ -179,7 +186,9 @@ function FactsGrid({ grid }: { grid: LiveAnalysis['grid'] }) {
                     <Badge variant={variant} size="sm" className="mt-0.5 shrink-0">
                       {t(kindLabel)}
                     </Badge>
-                    <span className="min-w-0 break-words">{fact}</span>
+                    <span className="min-w-0 break-words">
+                      <BidiText text={fact} />
+                    </span>
                   </div>
                 )),
               )}
@@ -223,29 +232,27 @@ function AreaLine({ area }: { area: LiveAnalysis['area'] }) {
   )
 }
 
+/** Related knowledge; nothing at all (not even the heading) when the search found nothing. */
 function RelatedKnowledge({ items }: { items: RetrievedItem[] }) {
   const t = useTranslations('assist')
+  if (items.length === 0) return null
   return (
     <>
       <SubHeading>{t('related')}</SubHeading>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted">{t('noRelated')}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((r) => (
-            <li key={r.itemId} className="flex flex-col gap-2 rounded-lg border border-border border-s-[3px] border-s-teal-brand bg-subtle/60 px-3 py-2.5">
-              <span className="text-sm font-semibold text-foreground">{r.title}</span>
-              {r.snippet && (
-                <div className="flex items-start gap-1">
-                  <Snippet snippet={r.snippet} highlight={r.highlight} />
-                  <CopyButton text={r.snippet} iconOnly />
-                </div>
-              )}
-              <SourceChip item={r} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-2">
+        {items.map((r) => (
+          <li key={r.itemId} className="flex flex-col gap-2 rounded-lg border border-border border-s-[3px] border-s-teal-brand bg-subtle/60 px-3 py-2.5">
+            <span className="text-sm font-semibold text-foreground">{r.title}</span>
+            {r.snippet && (
+              <div className="flex items-start gap-1">
+                <Snippet snippet={r.snippet} highlight={r.highlight} />
+                <CopyButton text={r.snippet} iconOnly />
+              </div>
+            )}
+            <SourceChip item={r} />
+          </li>
+        ))}
+      </ul>
     </>
   )
 }
@@ -277,13 +284,19 @@ function AiGuidance({ data, knowledge, locale }: { data: LiveAnalysis; knowledge
       </div>
       <div className="flex flex-col">
         <Step title={t('step1')} action={<CopyButton text={reproduceCopy} label={t('copyReproduce')} variant="secondary" />}>
-          {setup && <p className="text-sm text-muted">{setup}</p>}
+          {setup && (
+            <p className="text-sm text-muted">
+              <BidiText text={setup} />
+            </p>
+          )}
           <ol className="flex flex-col">
             {steps.map((s, i) => (
               <li key={`${i}-${s.text}`} className="-mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
                 <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
-                  <span>{s.text}</span>
+                  <span>
+                    <BidiText text={s.text} />
+                  </span>
                   <LabeledLine label={t('expected')}>{s.expected}</LabeledLine>
                 </div>
                 <CopyButton text={stepText(s)} iconOnly />
@@ -304,7 +317,9 @@ function AiGuidance({ data, knowledge, locale }: { data: LiveAnalysis; knowledge
                         <span aria-hidden className="num mt-0.5 grid size-5 shrink-0 place-items-center rounded-md bg-primary-subtle text-xs text-primary">
                           {i + 1}
                         </span>
-                        {h.title}
+                        <span className="min-w-0">
+                          <BidiText text={h.title} />
+                        </span>
                       </span>
                       <LabeledLine label={t('explains')}>{h.explainsExtent}</LabeledLine>
                       <LabeledLine label={t('check')} muted={false}>
@@ -339,7 +354,9 @@ function AiGuidance({ data, knowledge, locale }: { data: LiveAnalysis; knowledge
                   <li key={`${i}-${q.question}`} className="-mx-2 flex items-start gap-2 rounded-lg px-2 text-sm leading-6 hover:bg-subtle/70">
                     <span className="num mt-2 w-5 shrink-0 text-end text-muted">{i + 1}.</span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
-                      <span>{q.question}</span>
+                      <span>
+                        <BidiText text={q.question} />
+                      </span>
                       <LabeledLine label={t('why')}>{q.discriminates}</LabeledLine>
                     </div>
                     <CopyButton text={q.question} iconOnly />
@@ -373,6 +390,8 @@ function AiGuidance({ data, knowledge, locale }: { data: LiveAnalysis; knowledge
  * 1 reproduce the issue, 2 pinpoint the problem, 3 guide the customer.
  * Rules give an instant skeleton; a ready AI analysis (spec §14) replaces it,
  * and anything else (loading, failed, absent) keeps the rules guidance.
+ * Wrong advice costs Asaf's trust, so area-specific steps appear only when the rules are confident, and
+ * only for the primary area; otherwise the panel says it is not sure, lists what to ask, and points to Claude.
  */
 export function AssistPanel({
   text,
@@ -380,6 +399,9 @@ export function AssistPanel({
   related,
   analysis,
   className,
+  onAnalyzeInClaude,
+  analyzingInClaude = false,
+  onHintFeedback,
 }: {
   text: string
   locale: 'he' | 'en'
@@ -387,15 +409,32 @@ export function AssistPanel({
   analysis?: AnalysisState
   /** Placement from the page (e.g. sticky with its own scroll beside the ticket box). */
   className?: string
+  /** Saves the case and opens it in Claude; shown as the main action when the rules are not sure. */
+  onAnalyzeInClaude?: () => void
+  analyzingInClaude?: boolean
+  /** Saves a "This hint is wrong" report; the button is shown only when this is given. */
+  onHintFeedback?: (input: HintFeedbackInput) => Promise<HintFeedbackResult>
 }) {
   const t = useTranslations()
-  const categories = detectCategories(text)
+  const area = assess(text)
+  // Never mix a second area's steps into the first's.
+  const categories = area.confident && area.primary ? [area.primary] : []
   const started = text.trim().length >= 8
   const facts = extractTicketFacts(text)
-  const { questions, checks } = getGuidance(categories, locale, facts)
+  const { meaning, questions, checks } = getGuidance(categories, locale, facts)
   const plan = buildReproduce(categories, facts, locale)
   const message = formatCustomerMessage(questions.map((question) => ({ question, why: '' })), locale)
   const ai = analysis?.status === 'ready' ? analysis.data : undefined
+  const snapshot: PanelSnapshot = {
+    area: area.primary,
+    secondary: area.secondary,
+    confidence: area.confidence,
+    confident: area.confident,
+    reproduce: categories.length > 0 ? plan.steps : [],
+    checks,
+    questions,
+    related: related.map((r) => r.title),
+  }
 
   return (
     <aside
@@ -417,42 +456,188 @@ export function AssistPanel({
           <>
             {analysis?.status === 'loading' && <AnalyzingNotice />}
             {analysis?.status === 'failed' && <p className="text-xs text-muted">{t('assist.aiFailed')}</p>}
-            {(categories.length > 0 || hasFacts(facts)) && (
-              <div className="flex flex-col gap-2.5 rounded-xl bg-subtle/60 p-3">
-                <FactChips facts={facts} />
-                {categories.length > 0 && (
+            {categories.length === 0 ? (
+              <NotSure facts={facts} questions={questions} message={message} onAnalyze={onAnalyzeInClaude} analyzing={analyzingInClaude} />
+            ) : (
+              <>
+                <div className="flex flex-col gap-2.5 rounded-xl bg-subtle/60 p-3">
+                  <FactChips facts={facts} />
                   <p className="text-sm font-semibold text-foreground">
                     {t('assist.area', { areas: categories.map((c) => t(`taxonomy.${c}`)).join(', ') })}
                   </p>
-                )}
-              </div>
+                  {meaning && <Meaning text={meaning} />}
+                </div>
+                <TicketContext facts={facts} />
+                <div className="flex flex-col">
+                  <Step
+                    title={t('assist.step1')}
+                    action={<CopyButton text={`${plan.setup}\n${formatSteps(plan.steps)}`} label={t('assist.copyReproduce')} variant="secondary" />}
+                  >
+                    <p className="text-sm text-muted">
+                      <BidiText text={plan.setup} />
+                    </p>
+                    <CopyList items={plan.steps} expected={plan.expected} />
+                  </Step>
+                  <Step title={t('assist.step2')}>
+                    {checks.length > 0 && (
+                      <>
+                        <SubHeading>{t('assist.firstChecks')}</SubHeading>
+                        <CopyList items={checks} />
+                      </>
+                    )}
+                    <RelatedKnowledge items={related} />
+                  </Step>
+                  <Step
+                    title={t('assist.step3')}
+                    last
+                    action={questions.length > 0 ? <CopyButton text={message} label={t('assist.copyAll')} variant="secondary" /> : undefined}
+                  >
+                    <SubHeading>{t('assist.askCustomer')}</SubHeading>
+                    {questions.length > 0 ? <CopyList items={questions} /> : <p className="text-sm text-muted">{t('assist.nothingToAsk')}</p>}
+                  </Step>
+                </div>
+              </>
             )}
-            <div className="flex flex-col">
-              <Step
-                title={t('assist.step1')}
-                action={<CopyButton text={`${plan.setup}\n${formatSteps(plan.steps)}`} label={t('assist.copyReproduce')} variant="secondary" />}
-              >
-                <p className="text-sm text-muted">{plan.setup}</p>
-                <CopyList items={plan.steps} expected={plan.expected} />
-              </Step>
-              <Step title={t('assist.step2')}>
-                {checks.length > 0 && (
-                  <>
-                    <SubHeading>{t('assist.firstChecks')}</SubHeading>
-                    <CopyList items={checks} />
-                  </>
-                )}
-                <RelatedKnowledge items={related} />
-              </Step>
-              <Step title={t('assist.step3')} last action={<CopyButton text={message} label={t('assist.copyAll')} variant="secondary" />}>
-                <SubHeading>{t('assist.askCustomer')}</SubHeading>
-                <CopyList items={questions} />
-              </Step>
-            </div>
+            {onHintFeedback && <HintFeedback text={text} panel={snapshot} onSave={onHintFeedback} />}
           </>
         )}
       </div>
     </aside>
+  )
+}
+
+/** "What this usually means": one plain-language line for the detected area, so the steps below make sense. */
+function Meaning({ text }: { text: string }) {
+  const t = useTranslations('assist')
+  return (
+    <div className="flex items-start gap-2 text-sm leading-6">
+      <Lightbulb aria-hidden className="mt-1 size-4 shrink-0 text-teal-brand" />
+      <p className="min-w-0 text-foreground">
+        <span className="font-medium">{t('usuallyMeans')}</span>{' '}
+        <span>
+          <BidiText text={text} />
+        </span>
+      </p>
+    </div>
+  )
+}
+
+/**
+ * What the ticket already reports as checked (so it is not asked again), and administrative requests
+ * kept apart from the diagnosis as a small checklist.
+ */
+function TicketContext({ facts }: { facts: TicketFacts }) {
+  const t = useTranslations('assist')
+  const id = useId()
+  if (facts.alreadyChecked.length === 0 && facts.adminTasks.length === 0 && !facts.statusNote && !facts.reproducedOnStandard) return null
+  return (
+    <div className="flex flex-col gap-4">
+      {facts.reproducedOnStandard && (
+        <section className="flex flex-col gap-1.5 rounded-xl border border-warning/40 bg-warning-subtle/50 p-3">
+          <SubHeading>{t('escalateTitle')}</SubHeading>
+          <p className="text-sm leading-6 text-foreground">{t('escalateHint')}</p>
+        </section>
+      )}
+      {facts.statusNote && (
+        <section className="flex flex-col gap-1.5">
+          <SubHeading>{t('statusDone')}</SubHeading>
+          <p className="flex items-start gap-2 text-sm leading-6 text-foreground">
+            <CheckCheck aria-hidden className="mt-1 size-4 shrink-0 text-success" />
+            <span dir="auto" className="min-w-0 break-words">
+              {facts.statusNote}
+            </span>
+          </p>
+        </section>
+      )}
+      {facts.alreadyChecked.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <SubHeading>{t('alreadyChecked')}</SubHeading>
+          <ul className="flex flex-col gap-1.5">
+            {facts.alreadyChecked.map((c) => (
+              <li key={c} className="flex items-start gap-2 text-sm leading-6 text-foreground">
+                <CheckCheck aria-hidden className="mt-1 size-4 shrink-0 text-success" />
+                <span dir="auto" className="min-w-0 break-words">
+                  {c}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {facts.adminTasks.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-xl border border-dashed border-border-strong p-3">
+          <SubHeading>{t('adminTasks')}</SubHeading>
+          <p className="text-xs text-muted">{t('adminHint')}</p>
+          <ul className="flex flex-col gap-1">
+            {facts.adminTasks.map((task, i) => (
+              <li key={task}>
+                <label htmlFor={`${id}-${i}`} className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-sm leading-6 text-foreground">
+                  <input id={`${id}-${i}`} type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" />
+                  <span dir="auto" className="min-w-0 break-words">
+                    {task}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The rules are not sure what the ticket is about: no guessed area and no area steps. Shows what was read
+ * from the ticket, the information still missing, and Claude as the way to a real diagnosis.
+ */
+function NotSure({
+  facts,
+  questions,
+  message,
+  onAnalyze,
+  analyzing,
+}: {
+  facts: TicketFacts
+  questions: string[]
+  message: string
+  onAnalyze?: () => void
+  analyzing: boolean
+}) {
+  const t = useTranslations('assist')
+  return (
+    <div className="flex flex-col gap-4">
+      {hasFacts(facts) && (
+        <div className="rounded-xl bg-subtle/60 p-3">
+          <FactChips facts={facts} />
+        </div>
+      )}
+      <TicketContext facts={facts} />
+      <div className="flex items-start gap-2 text-sm leading-6">
+        <CircleHelp aria-hidden className="mt-1 size-4 shrink-0 text-muted" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="font-medium text-foreground">{t('unsureTitle')}</p>
+          <p className="text-muted">
+            <BidiText text={t('unsureArea')} />
+          </p>
+        </div>
+      </div>
+      {onAnalyze && (
+        <div className="flex flex-col gap-2 rounded-xl border border-accent/30 bg-accent-subtle/40 p-3">
+          <p className="text-sm text-foreground">
+            <BidiText text={t('analyzeHint')} />
+          </p>
+          <Button type="button" size="lg" className="w-full sm:w-auto sm:self-start" icon={<Sparkles />} loading={analyzing} disabled={analyzing} onClick={onAnalyze}>
+            {t('analyzeInClaude')}
+          </Button>
+        </div>
+      )}
+      {questions.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <SubHeading action={<CopyButton text={message} label={t('copyAll')} variant="secondary" />}>{t('missingInfo')}</SubHeading>
+          <CopyList items={questions} />
+        </section>
+      )}
+    </div>
   )
 }
 
@@ -465,7 +650,9 @@ function EmptyHint() {
   const t = useTranslations('assist')
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{t('hint')}</p>
+      <p className="text-sm text-muted">
+        <BidiText text={t('hint')} />
+      </p>
       <ol aria-hidden className="flex flex-col gap-2">
         {(['step1', 'step2', 'step3'] as const).map((k) => {
           const [n, label] = splitStepTitle(t(k))

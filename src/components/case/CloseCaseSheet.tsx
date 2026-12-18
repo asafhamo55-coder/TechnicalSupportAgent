@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { TAXONOMY } from '@/lib/ai/schemas'
+import { CLIENT_TAXONOMY as TAXONOMY } from '@/lib/cases/taxonomy'
 import type { CloseDraft } from '@/lib/cases/schemas'
 import { closeCaseAction } from '@/lib/cases/actions'
 import { Button } from '@/ui/components/Button'
@@ -11,22 +11,55 @@ import { Input } from '@/ui/components/Input'
 import { Textarea } from '@/ui/components/Textarea'
 import { Alert } from '@/ui/components/Alert'
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/components/Dialog'
+import { SignInExpired } from '@/components/common/SignInExpired'
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium'
 
-/** Close-case form, pre-filled from the diagnosis (no AI). Target: done in under 30 seconds. */
-export function CloseCaseSheet({ caseId, initial }: { caseId: string; initial: CloseDraft }) {
+/**
+ * Close-case form, pre-filled from the diagnosis (no AI). Target: done in under 30 seconds.
+ * Uncontrolled by default; pass `open` + `onOpenChange` to open it from elsewhere (the "Save this fix" prompt).
+ * Every time it opens, the form is refilled from the latest `initial`, so steps ticked since the
+ * page loaded are reflected.
+ */
+export function CloseCaseSheet({
+  caseId,
+  initial,
+  open: openProp,
+  onOpenChange,
+}: {
+  caseId: string
+  initial: CloseDraft
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
   const t = useTranslations()
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (o: boolean) => {
+    if (openProp === undefined) setOpenState(o)
+    onOpenChange?.(o)
+  }
   const [draft, setDraft] = useState<CloseDraft>(initial)
   const [error, setError] = useState<string | null>(null)
+  const [signedOut, setSignedOut] = useState(false)
+  // Refill on every opening (adjusting state during render, not in an effect: no stale first paint).
+  const [shownOpen, setShownOpen] = useState(false)
+  if (open !== shownOpen) {
+    setShownOpen(open)
+    if (open) {
+      setDraft(initial)
+      setError(null)
+      setSignedOut(false)
+    }
+  }
   const [pending, start] = useTransition()
   const set = <K extends keyof CloseDraft>(k: K, v: CloseDraft[K]) => setDraft((d) => ({ ...d, [k]: v }))
 
   const submit = () =>
     start(async () => {
       const res = await closeCaseAction(caseId, draft)
+      if (res.signedOut) return setSignedOut(true)
       if (res.error) return setError(res.error)
       setOpen(false)
       router.refresh()
@@ -107,6 +140,7 @@ export function CloseCaseSheet({ caseId, initial }: { caseId: string; initial: C
           </label>
         </div>
         {error && <Alert variant="error">{t('close.error', { fields: error })}</Alert>}
+        {signedOut && <SignInExpired />}
       </DialogContent>
     </Dialog>
   )

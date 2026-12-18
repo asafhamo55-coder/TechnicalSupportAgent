@@ -50,3 +50,18 @@ test('the KCS fields are submitted with the draft', async () => {
   await waitFor(() => expect(closeCaseAction).toHaveBeenCalled())
   expect(closeCaseAction.mock.calls[0][1]).toMatchObject({ causeTest: 'Run the 2-line file', issue: initial.issue, environment: initial.environment })
 })
+
+test('opening refills the form from the latest pre-fill (steps ticked after the page loaded)', () => {
+  const { rerender } = render(
+    <Intl locale="en">
+      <CloseCaseSheet caseId="c1" initial={initial} />
+    </Intl>,
+  )
+  rerender(
+    <Intl locale="en">
+      <CloseCaseSheet caseId="c1" initial={{ ...initial, fixThatWorked: 'Restart TTS' }} />
+    </Intl>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Close case' }))
+  expect(screen.getByLabelText('Fix that worked')).toHaveValue('Restart TTS')
+})

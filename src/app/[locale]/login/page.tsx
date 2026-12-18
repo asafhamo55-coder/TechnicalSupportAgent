@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Card } from '@/ui/components/Card'
 import { BrandMark } from '@/components/shell/AppHeader'
+import { safeNextPath } from '@/lib/auth/next-path'
 import { LoginForm } from './LoginForm'
 
 export default async function LoginPage({
@@ -8,10 +9,10 @@ export default async function LoginPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
   const { locale } = await params
-  const { error } = await searchParams
+  const { error, next } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations()
   return (
@@ -24,7 +25,7 @@ export default async function LoginPage({
             <p className="text-sm text-muted">{t('login.intro')}</p>
           </div>
         </div>
-        <LoginForm locale={locale} denied={error === 'denied'} />
+        <LoginForm locale={locale} denied={error === 'denied'} next={safeNextPath(next, `/${locale}`)} />
       </Card>
     </div>
   )

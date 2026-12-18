@@ -29,6 +29,8 @@ export type CaseDetail = CaseRow & {
   diagnosis: { id: string; created_at: string; result: Diagnosis; retrievedIds: string[] } | null
   feedback: StepFeedback[]
   sources: RetrievedItem[]
+  /** Screenshots attached to the case (images live in the private `case-attachments` bucket). */
+  attachmentCount?: number
 }
 
 const firstLine = (body: string) => body.trim().split('\n')[0].slice(0, 120)
@@ -80,14 +82,19 @@ export async function getCaseDetail({ db }: Ctx, caseId: string): Promise<CaseDe
     feedback = (fb ?? []).map((r) => ({ causeIndex: r.cause_index, stepIndex: r.step_index, outcome: r.outcome }))
     sources = await knowledgeRefs({ db, ownerId: '' }, diagnosis.retrievedIds)
   }
-  return { ...(c as CaseRow), diagnosis, feedback, sources }
+  const { count: attachmentCount, error: aErr } = await db
+    .from('case_attachments')
+    .select('id', { count: 'exact', head: true })
+    .eq('case_id', caseId)
+  if (aErr) throw aErr
+  return { ...(c as CaseRow), diagnosis, feedback, sources, attachmentCount: attachmentCount ?? 0 }
 }
 
 export async function knowledgeRefs({ db }: Ctx, ids: string[]): Promise<RetrievedItem[]> {
   if (ids.length === 0) return []
   const { data, error } = await db
     .from('knowledge_items')
-    .select('id, title, source_url, trust_tier, doc_type, updated_at, priority_versions, case_id, body')
+    .select('id, title, source_url, trust_tier, doc_type, updated_at, priority_versions, case_id, body, source_key')
     .in('id', ids)
   if (error) throw error
   return (data ?? []).map((i) => ({
@@ -100,6 +107,7 @@ export async function knowledgeRefs({ db }: Ctx, ids: string[]): Promise<Retriev
     priorityVersions: i.priority_versions ?? [],
     snippet: String(i.body ?? '').slice(0, 300),
     caseId: i.case_id,
+    sourceKey: i.source_key ?? null,
   }))
 }
 

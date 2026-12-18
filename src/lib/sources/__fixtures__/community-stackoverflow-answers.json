@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "is_accepted": true,
+      "score": 1,
+      "last_activity_date": 1652748050,
+      "last_edit_date": 1652748050,
+      "creation_date": 1652207387,
+      "answer_id": 72191395,
+      "question_id": 72191261,
+      "content_license": "CC BY-SA 4.0",
+      "body": "<p>This is a Priority side error.\nThe form in Priority is malfunctioning and not compiled. The Priority implementer / programmer should run the <em>Prepare Form</em> on this <code>DOCUMENTS_p</code>, and see if it completes or has errors.</p>\n"
+    },
+    {
+      "is_accepted": false,
+      "score": 1,
+      "last_activity_date": 1729419656,
+      "creation_date": 1729419656,
+      "answer_id": 79106817,
+      "question_id": 77926195,
+      "content_license": "CC BY-SA 4.0",
+      "body": "<p>When Priority is hosted on Prioity cloud, the parameter <strong>tabulaini</strong> won't be just 'tabula.ini'.<p> It should be a specific string for your account.</p>\n"
+    },
+    {
+      "is_accepted": true,
+      "score": 0,
+      "last_activity_date": 1587902890,
+      "creation_date": 1587902890,
+      "answer_id": 61440491,
+      "question_id": 61431864,
+      "content_license": "CC BY-SA 4.0",
+      "body": "<p>Currently there are no webhooks support in Priority.\nIn Priority version 20.0, using <a href=\"https://prioritysoftware.github.io/restapi/\" rel=\"nofollow noreferrer\">REST API</a>, You can retrieve data that have been modified since a certain date. Using <a href=\"https://prioritysoftware.github.io/restapi/query/#Retrieving_Only_Records_With_Changes\" rel=\"nofollow noreferrer\">$since</a> </p>\n\n<blockquote>\n  <p>Rest API Release Notes (Priority V. 20.0)\n  Rest API Changes\n  Reworked text form support. Text will no longer be broken down into lines.\n  Documents (forms with Business Process Management) now support the use of $since to easily retrieve records that have changed since a given point in time.</p>\n</blockquote>\n"
+    },
+    {
+      "is_accepted": false,
+      "score": 0,
+      "last_activity_date": 1589212025,
+      "creation_date": 1589212025,
+      "answer_id": 61733762,
+      "question_id": 61431864,
+      "content_license": "CC BY-SA 4.0",
+      "body": "<p>Priority can be programmed to do a lot of stuff.<P>\nIn this case you need to build a customize trigger that will send a notification (json/xml/plain text) to your web service when new customer is created.</p>\n\n<p>It is Proirty programming and not PriorityWebSDK programming: The trigger should be written inside Priority.</p>\n"
+    },
+    {
+      "is_accepted": false,
+      "score": 0,
+      "last_activity_date": 1600714188,
+      "creation_date": 1600714188,
+      "answer_id": 63998312,
+      "question_id": 61431864,
+      "content_license": "CC BY-SA 4.0",
+      "body": "<p>Since version 20.1 Priority supports webhooks for the BPM enabled forms.</p>\n<p>To define one, first of all you need to create a record in the specialized form at <code>System Management &gt; System Maintenance &gt; Periodic Maintenance &gt; BPM Maintenance &gt; Webhook Definitions</code>.</p>\n<p>Then you can use your previously defined webhook in the Business Rule Generator in very similar to SMS/email sending way.</p>\n<p>This functionality isn't a part of the basic Priority package and you will need to buy dedicated module in order to enable it.</p>\n"
+    }
+  ],
+  "has_more": false,
+  "quota_max": 300,
+  "quota_remaining": 287
+}

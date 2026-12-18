@@ -10,7 +10,8 @@ import { requestMagicLink, signInWithPassword, type LoginState, type PasswordSta
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium text-foreground'
 
-export function LoginForm({ locale, denied }: { locale: string; denied: boolean }) {
+/** `next`: where to go after signing in (already checked to be an in-app path). */
+export function LoginForm({ locale, denied, next }: { locale: string; denied: boolean; next?: string }) {
   const t = useTranslations('login')
   const [pw, pwAction, pwPending] = useActionState<PasswordState, FormData>(signInWithPassword, {
     status: denied ? 'denied' : 'idle',
@@ -20,6 +21,7 @@ export function LoginForm({ locale, denied }: { locale: string; denied: boolean 
     <div className="flex flex-col gap-6">
       <form action={pwAction} className="flex flex-col gap-4">
         <input type="hidden" name="locale" value={locale} />
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         <label className={field}>
           {t('email')}
           <Input type="email" name="email" required autoComplete="email" dir="ltr" className="min-h-11" />
@@ -41,6 +43,7 @@ export function LoginForm({ locale, denied }: { locale: string; denied: boolean 
         </summary>
         <form action={linkAction} className="flex flex-col gap-4 px-3 pb-3 pt-1">
           <input type="hidden" name="locale" value={locale} />
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <label className={field}>
             {t('email')}
             <Input type="email" name="email" required autoComplete="email" dir="ltr" className="min-h-11" />

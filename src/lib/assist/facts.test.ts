@@ -31,8 +31,8 @@ test('web interface and a single user', () => {
 
 test('nothing to extract gives empty facts', () => {
   expect(extractTicketFacts('Priority is not working well. Please fix ASAP.')).toEqual({
-    version: null, deployment: null, interface: null, scope: null, afterUpgrade: false, documents: [], messages: [], codes: [], partial: null, errorHint: null,
-    shape: 'unknown', since: null,
+    version: null, deployment: null, interface: null, scope: null, afterUpgrade: false, documents: [], messages: [], names: [], codes: [], partial: null, errorHint: null,
+    shape: 'unknown', since: null, alreadyChecked: [], covered: [], adminTasks: [], missingInfo: [], ticketSteps: [], actualResult: null, statusNote: null, reproducedOnStandard: false,
   })
 })
 
@@ -82,4 +82,41 @@ test('Hebrew partial failure and error description', () => {
   const f = extractTicketFacts('נכשלות 12 מתוך 300 שורות. השגיאה מדברת על תאריך ערך.')
   expect(f.partial).toEqual({ failed: 12, total: 300 })
   expect(f.errorHint).toBe('תאריך ערך')
+})
+
+test('a quote on the line after an announcing line is a message; planned questions do not set the scope', () => {
+  const f = extractTicketFacts(
+    'תיאור התקלה\nהמערכת קורסת בייצוא.\nמופיעה הודעה של Windows:\n"Priority ERP has stopped working"\n\nפרטים שחסרים וצריך לבקש מהלקוח\nהאם זה קורה אצל משתמש אחד בלבד?\nגרסת Office בעמדה.\n',
+  )
+  expect(f.messages).toEqual(['Priority ERP has stopped working'])
+  expect(f.missingInfo).toEqual(['האם זה קורה אצל משתמש אחד בלבד?', 'גרסת Office בעמדה.'])
+  expect(f.scope).toBeNull()
+  expect(f.shape).toBe('client_crash')
+})
+
+test('error text written as prose is a message', () => {
+  expect(extractTicketFacts('When they install it, the browser shows a warning. The warning says the extension no longer meets the standards.').messages).toEqual([
+    'the extension no longer meets the standards',
+  ])
+  expect(extractTicketFacts('בשמירה מופיעה ההודעה שהמסמך כבר סגור לעריכה').messages).toEqual(['המסמך כבר סגור לעריכה'])
+  expect(extractTicketFacts('Error / behavior\nThe screen closes without any message when saving.\n').messages).toEqual([
+    'The screen closes without any message when saving',
+  ])
+})
+
+test('a message’s wording is not evidence of a regression; an install failure has its own shape', () => {
+  const f = extractTicketFacts('The extension fails to install. The warning says the extension is no longer supported.')
+  expect(f.shape).toBe('install_failure')
+  expect(shape('לא מצליחים להתקין את התוסף בדפדפן')).toBe('install_failure')
+  expect(shape('The warning says this version no longer works.')).not.toBe('total_after_change')
+  expect(shape('It stopped working after the update.')).toBe('total_after_change')
+})
+
+test('already-checked sections, covered comparisons and admin to-dos', () => {
+  const f = extractTicketFacts(
+    'Users cannot open Analytics.\n\nWhat we already checked\nIt works on another computer.\nWe tried Edge and Chrome.\n\nRequest\nAdministrative: move the service call to the right customer.',
+  )
+  expect(f.alreadyChecked).toEqual(['It works on another computer.', 'We tried Edge and Chrome.'])
+  expect(f.covered).toEqual(expect.arrayContaining(['otherBrowser', 'otherMachine']))
+  expect(f.adminTasks).toEqual(['move the service call to the right customer.'])
 })

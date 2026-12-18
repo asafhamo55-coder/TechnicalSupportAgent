@@ -1,5 +1,5 @@
 import type { TaxonomyKey } from '@/lib/ai/schemas'
-import { GENERIC_REPRODUCE, GUIDANCE } from './guidance'
+import { GENERIC_REPRODUCE, GUIDANCE, isCovered } from './guidance'
 import type { DocumentKind, TicketFacts } from './facts'
 
 type Locale = 'he' | 'en'
@@ -28,6 +28,8 @@ const WHO = {
 
 const MAX_STEPS = 5
 const MAX_AREA_STEPS = 3
+// Added after the ticket's own reproduce steps.
+const MAX_EXTRA_STEPS = 3
 // Area steps that a partial-failure step already covers.
 const COVERED_BY_PARTIAL = /single failing line|לשורה הבודדת/
 
@@ -54,6 +56,17 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
   const doc = (facts.documents[0] ? DOC[facts.documents[0]] : ANY_DOC)[locale]
   const setup = he ? `הכנה: ${env}${version}${iface}, כ${who}.` : `Setup: ${env}${version}${iface}, as ${who}.`
 
+  // The ticket already lists its reproduce steps: use them as written, then add only what they lack
+  // (the comparison the failure shape calls for). The actual result is what the last step should show.
+  if (facts.ticketSteps.length > 0) {
+    const own = facts.ticketSteps.map((t, i) => step(t, i === facts.ticketSteps.length - 1 ? facts.actualResult : null))
+    // A shape whose first step only repeats the failing action adds nothing to the ticket's own steps.
+    const skip = facts.shape === 'client_crash' || facts.shape === 'performance' ? 1 : 0
+    const extra = shapeSteps(facts, locale, doc, who).slice(skip, skip + MAX_EXTRA_STEPS)
+    const plan = [...own, ...extra]
+    return { setup, steps: plan.map((s) => s.text), expected: plan.map((s) => s.expected) }
+  }
+
   const steps = shapeSteps(facts, locale, doc, who)
   const p = facts.shape === 'partial' ? facts.partial : null
   if (facts.errorHint && !p) {
@@ -67,6 +80,7 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
 
   const area = categories
     .flatMap((c) => GUIDANCE[c].reproduce)
+    .filter((t) => !isCovered(t.askedFor, facts))
     .map((t) => step(t[locale].replaceAll('{doc}', doc)))
     .filter((t) => !(p && COVERED_BY_PARTIAL.test(t.text)))
     .slice(0, MAX_AREA_STEPS)
@@ -75,7 +89,8 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
   // Checks at the end carry the most signal, so they are kept when area steps are trimmed.
   const checks: Step[] = []
   const exact = facts.messages[0] ?? facts.codes[0]
-  if (exact)
+  // An install failure's own steps already capture the exact warning.
+  if (exact && facts.shape !== 'install_failure')
     checks.push(
       he
         ? step(`ודא שמתקבלת בדיוק ההודעה: "${exact}".`, 'אותה הודעה מופיעה, מילה במילה.')
@@ -143,6 +158,80 @@ function shapeSteps(facts: TicketFacts, locale: Locale, doc: string, who: string
               'One change lines up with the time it stopped working.',
             ),
             step(`In the test environment, undo or bypass that one change and repeat the action with ${doc}.`, 'It works again: that change is the cause.'),
+          ]
+    }
+    case 'client_crash':
+      return he
+        ? [
+            step(`חזור על אותה פעולה (למשל אותו ייצוא מאותו מסך, עם אותו סינון) כ${who}, ורשום כמה שורות היו.`, 'Priority נסגרת עם אותה הודעה.'),
+            step('נסה עם אותו משתמש בעמדה אחרת, ועם משתמש אחר באותה עמדה.', 'נסגר רק בעמדה הזו: המחשב (Office/Windows). נסגר רק למשתמש: ההגדרות שלו.'),
+            step('רשום את גרסת ה-Office וה-Windows בעמדה, ואם הן 32 או 64 ביט.', 'גרסה או 32/64 ביט שונים מעמדה שעובדת.'),
+            step('בחלון השגיאה לחץ "View problem details" והעתק את שם ה-Faulting module; בדוק גם ב-Event Viewer ← Windows Logs ← Application את השגיאה מאותה שעה.', 'שם הרכיב שקרס (למשל קובץ של Office) מצביע על הסיבה.'),
+            step('נסה ייצוא קטן יותר (סנן לפחות שורות).', 'עובד עם פחות שורות: הגודל הוא הגורם. קורס גם כך: ה-Office או ההתקנה.'),
+          ]
+        : [
+            step(`Repeat the same action (e.g. the same export from the same screen, same filter) as ${who}, and note how many rows it had.`, 'Priority closes with the same message.'),
+            step('Try the same user on another workstation, and another user on the same workstation.', 'Crashes only on this workstation: the computer (Office/Windows). Only for this user: their settings.'),
+            step('Note the Office and Windows versions on that workstation, and whether they are 32-bit or 64-bit.', 'A version or bitness that differs from a workstation that works.'),
+            step('In the error window click "View problem details" and copy the faulting module; also check Event Viewer → Windows Logs → Application for the error at that time.', 'The module that crashed (e.g. an Office file) points at the cause.'),
+            step('Try a smaller export (filter to fewer rows).', 'Works with fewer rows: size is the trigger. Crashes anyway: Office or the installation.'),
+          ]
+    case 'client_parity': {
+      const standard = facts.reproducedOnStandard
+      const he5 = [
+        step('בצע את אותו תהליך בממשק Windows ובממשק ה-Web זה לצד זה, עם אותו משתמש ואותה חברה.', 'ב-Windows זה עובד; ב-Web זה שונה.'),
+        step('רשום את השלב המדויק שבו ה-Web מתנהג אחרת: מסך, כפתור, ומה קורה.', 'שלב אחד מסוים שבו ה-Web שונה.'),
+        step('בדוק בהערות הגרסה של הגרסה הזו אם יש מגבלה ידועה של ממשק ה-Web ביכולת הזו (יש לוודא).', 'מגבלה מתועדת, או שאין.'),
+        ...(standard ? [] : [step('נסה בהתקנה סטנדרטית או בחברת הדגמה של אותה גרסה.', 'קורה גם שם: התנהגות של המוצר, לא הגדרה אצל הלקוח.')]),
+        step(`${standard ? 'זה כבר שוחזר בהתקנה סטנדרטית: ' : 'אם זה קורה בהתקנה סטנדרטית, '}הכן פנייה ל-Priority: גרסה, שלבים מדויקים, תוצאה צפויה מול בפועל, והקלטה.`, 'פנייה מלאה שאפשר להעביר.'),
+      ]
+      const en5 = [
+        step('Run the same flow in the Windows client and in the Web interface side by side, same user and company.', 'It works in Windows; in Web it differs.'),
+        step('Write down the exact step where Web behaves differently: screen, button, and what happens.', 'One specific step where Web differs.'),
+        step('Check this version’s release notes for a known Web-interface limitation of this feature (verify).', 'A documented limitation, or none.'),
+        ...(standard ? [] : [step('Try it on a standard install or demo company of the same version.', 'It happens there too: product behaviour, not the customer’s setup.')]),
+        step(`${standard ? 'It already reproduces on a standard install: prepare' : 'If it reproduces on a standard install, prepare'} an escalation to Priority: version, exact steps, expected vs actual, and a recording.`, 'A complete escalation ready to send.'),
+      ]
+      const list = he ? he5 : en5
+      // Already reproduced on a standard install: the escalation comes right after the comparison.
+      return standard ? [list[0], list[1], list[3], list[2]] : list
+    }
+    case 'install_failure': {
+      const compare = facts.covered.includes('otherMachine')
+      return he
+        ? [
+            step(
+              'רשום את הדפדפן והגרסה המדויקים (edge://version או chrome://version) ומאיפה מתחילים את ההתקנה (חנות התוספים, קישור של Priority, קובץ).',
+              'אפשר לחזור על ההתקנה בדיוק כמו אצל הלקוח.',
+            ),
+            step('התחל את ההתקנה והעתק את נוסח האזהרה או השגיאה המדויק (צילום של כל החלון).', 'מופיעה אותה אזהרה.'),
+            step(
+              'שאל את איש ה-IT אם הדפדפן מנוהל במדיניות ארגונית שחוסמת או מגבילה תוספים (edge://policy או chrome://policy).',
+              'מדיניות שחוסמת תוספים מסבירה כשל בכל הדפדפנים.',
+            ),
+            step('נסה פעם אחת בפרופיל דפדפן חדש ונקי, בלי תוספים אחרים.', 'מותקן שם: משהו בפרופיל הרגיל חוסם. נכשל גם שם: הדפדפן או גרסת התוסף הם הסיבה.'),
+            step(
+              compare ? 'השווה לעמדה שבה זה עובד (למשל של השותף): גרסת דפדפן, גרסת התוסף, מדיניות.' : 'נסה במחשב אחר שבו זה עובד, והשווה: גרסת דפדפן, גרסת התוסף, מדיניות.',
+              'ההבדל בין שני המחשבים הוא החשוד.',
+            ),
+          ]
+        : [
+            step(
+              'Write down the exact browser and version (edge://version or chrome://version) and where the install is started from (extension store, a Priority link, a file).',
+              'You can repeat the install exactly as the customer does.',
+            ),
+            step('Start the install and copy the exact warning or error text (a screenshot of the whole window).', 'The same warning appears.'),
+            step(
+              'Ask IT whether the browser is managed by a company policy that blocks or limits extensions (edge://policy or chrome://policy).',
+              'A policy that blocks extensions explains a failure in every browser.',
+            ),
+            step('Try once in a fresh browser profile with no other extensions.', 'Installs there: something in the usual profile blocks it. Fails there too: the browser or the extension version is the cause.'),
+            step(
+              compare
+                ? "Compare with a workstation where it works (e.g. the partner's): browser version, extension version, policies."
+                : 'Try on another computer where it works, and compare: browser version, extension version, policies.',
+              'The difference between the two machines is the suspect.',
+            ),
           ]
     }
     case 'single_user':

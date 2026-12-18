@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { enforceCitations, parseDiagnosisSubmission } from './diagnose'
-import type { Diagnosis } from './schemas'
+import { enforceCitations, enforceExplainCitations, parseDiagnosisSubmission } from './diagnose'
+import { Diagnosis as DiagnosisSchema, type Diagnosis, type Explanation } from './schemas'
 
 function sampleDiagnosis(
   opts: { sourceIds?: string[]; likelihood?: Diagnosis['causes'][number]['likelihood']; category?: string } = {},
@@ -23,6 +23,29 @@ function sampleDiagnosis(
     recommendations: [{ kind: 'preventive', text: 'Audit SMTP customers' }],
     customerReplyDraft: 'Hi',
     customerSteps: ['Open Mail Options', 'Click Send Test Message'],
+    explain: sampleExplain({ sourceIds: opts.sourceIds }),
+  }
+}
+
+function sampleExplain(opts: { sourceIds?: string[]; sourceUrls?: string[]; confidence?: Explanation['confidence']; webSources?: Explanation['webSources'] } = {}): Explanation {
+  return {
+    plainWords: 'Priority can no longer log in to the mail server, so invoices are not sent.',
+    whyItHappens: 'Microsoft turned off the old way of logging in that Priority was set up to use.',
+    fixWalkthrough: [
+      {
+        action: 'In Mail Options, set Mail Method to Office 365',
+        where: 'System Management > Mail > Mail Options',
+        expect: 'The field shows Office 365',
+        sourceIds: [...(opts.sourceIds ?? [])],
+        sourceUrls: [...(opts.sourceUrls ?? [])],
+      },
+    ],
+    howToKnowItWorked: 'Send Test Message arrives in your inbox.',
+    terms: [{ term: 'SMTP', meaning: 'The way programs send email.' }],
+    confidence: opts.confidence ?? 'medium',
+    ifItDidntWork: ['Check the mail user password has not expired'],
+    customerReply: { language: 'en', text: 'Hi, we found why invoices stopped sending.' },
+    webSources: opts.webSources ?? [],
   }
 }
 
@@ -108,5 +131,157 @@ describe('reproduce-first structure', () => {
     const parsed = Diagnosis.parse(legacy)
     expect(parsed.reproduce).toEqual([])
     expect(parsed.customerSteps).toEqual([])
+  })
+})
+
+describe('plain-language layer (explain)', () => {
+  test('a submission without explain is rejected with a fixable error naming the fields', () => {
+    const { explain: _omit, ...rest } = sampleDiagnosis()
+    const r = parseDiagnosisSubmission(rest, new Set())
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.error).toMatch(/explain/)
+    for (const f of ['plainWords', 'fixWalkthrough', 'terms', 'customerReply', 'ifItDidntWork']) expect(r.error).toContain(f)
+  })
+
+  test('an invalid explain is rejected with the full field path', () => {
+    const d = sampleDiagnosis()
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, fixWalkthrough: [] } }, new Set())
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toContain('explain.fixWalkthrough')
+  })
+
+  test('requires a customer reply and at least one next check', () => {
+    const d = sampleDiagnosis()
+    const { customerReply: _c, ...noReply } = d.explain!
+    expect(parseDiagnosisSubmission({ ...d, explain: noReply }, new Set()).ok).toBe(false)
+    expect(parseDiagnosisSubmission({ ...d, explain: { ...d.explain, ifItDidntWork: [] } }, new Set()).ok).toBe(false)
+  })
+
+  test('customerReplyAlt is optional (older payloads stay valid) and kept when given', () => {
+    const d = sampleDiagnosis()
+    expect(d.explain && 'customerReplyAlt' in d.explain).toBe(false)
+    expect(parseDiagnosisSubmission(d, new Set()).ok).toBe(true)
+    const alt = { language: 'he', text: 'שלום, מצאנו למה החשבוניות לא נשלחות.' }
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, customerReplyAlt: alt } }, new Set())
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.diagnosis.explain?.customerReplyAlt).toEqual(alt)
+  })
+
+  test('a malformed customerReplyAlt is rejected with its field path', () => {
+    const d = sampleDiagnosis()
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, customerReplyAlt: { language: 'he', text: '' } } }, new Set())
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toContain('explain.customerReplyAlt.text')
+  })
+
+  test('the alternate-language reply follows the same link rule', () => {
+    const d = sampleDiagnosis()
+    const alt = { language: 'he', text: 'שלום, הורידו את התיקון מ-https://evil.example/fix' }
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, customerReplyAlt: alt } }, new Set())
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toContain('explain.customerReplyAlt.text')
+  })
+
+  test('fix steps without any source are accepted with a warning Claude can act on', () => {
+    const d = sampleDiagnosis()
+    const walk = [{ action: 'a', sourceIds: [], sourceUrls: [] }, { action: 'b', sourceIds: [], sourceUrls: ['https://prioritysoftware.github.io/x'] }, { action: 'c', sourceIds: ['ghost'], sourceUrls: [] }]
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, fixWalkthrough: walk } }, new Set())
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.warnings).toHaveLength(1)
+    expect(r.warnings[0]).toMatch(/explain\.fixWalkthrough steps 1, 3 cite no source/)
+    expect(r.warnings[0]).toMatch(/prefer official sources/)
+  })
+
+  test('fully cited fix steps give no warning', () => {
+    const d = sampleDiagnosis()
+    const walk = [{ action: 'a', sourceIds: [], sourceUrls: ['https://prioritysoftware.github.io/x'] }]
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, fixWalkthrough: walk } }, new Set())
+    expect(r.ok && r.warnings).toEqual([])
+  })
+
+  test('web sources must be http(s) URLs', () => {
+    const d = sampleDiagnosis()
+    const bad = { ...d, explain: { ...d.explain, webSources: [{ title: 'x', url: 'javascript:alert(1)' }] } }
+    const r = parseDiagnosisSubmission(bad, new Set())
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toContain('explain.webSources')
+  })
+
+  test('a valid explain is kept and its knowledge ids are enforced', () => {
+    const r = parseDiagnosisSubmission(sampleDiagnosis({ sourceIds: ['real', 'ghost'] }), new Set(['real']))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.diagnosis.explain?.plainWords).toContain('mail server')
+    expect(r.diagnosis.explain?.fixWalkthrough[0].sourceIds).toEqual(['real'])
+  })
+
+  test('old saved diagnoses (no explain) still parse; a malformed stored explain is dropped, not fatal', () => {
+    const { explain: _omit, ...legacy } = sampleDiagnosis()
+    expect(DiagnosisSchema.parse(legacy).explain).toBeUndefined()
+    const broken = DiagnosisSchema.safeParse({ ...legacy, explain: { plainWords: 42 } })
+    expect(broken.success).toBe(true)
+    expect(broken.data?.explain).toBeUndefined()
+    expect(broken.data?.causes).toHaveLength(1)
+  })
+
+  test('omitted optional lists default to empty', () => {
+    const { terms: _t, webSources: _w, ...e } = sampleExplain()
+    const steps = e.fixWalkthrough.map(({ sourceIds: _s, sourceUrls: _u, ...rest }) => rest)
+    const r = parseDiagnosisSubmission({ ...sampleDiagnosis(), explain: { ...e, fixWalkthrough: steps } }, new Set())
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.diagnosis.explain?.terms).toEqual([])
+    expect(r.diagnosis.explain?.fixWalkthrough[0]).toMatchObject({ sourceIds: [], sourceUrls: [] })
+  })
+})
+
+describe('enforceExplainCitations', () => {
+  test('a step URL missing from webSources is added under its host name', () => {
+    const e = enforceExplainCitations(sampleExplain({ sourceUrls: ['https://www.prioritysoftware.com/help/mail'] }), new Set())
+    expect(e.webSources).toEqual([{ title: 'prioritysoftware.com', url: 'https://www.prioritysoftware.com/help/mail' }])
+  })
+
+  test('a URL already listed is not duplicated', () => {
+    const url = 'https://prioritysoftware.github.io/restapi/'
+    const e = enforceExplainCitations(sampleExplain({ sourceUrls: [url], webSources: [{ title: 'REST API', url }] }), new Set())
+    expect(e.webSources).toEqual([{ title: 'REST API', url }])
+  })
+
+  test('high confidence with no citation at all is capped at medium', () => {
+    expect(enforceExplainCitations(sampleExplain({ confidence: 'high', sourceIds: ['ghost'] }), new Set()).confidence).toBe('medium')
+    expect(enforceExplainCitations(sampleExplain({ confidence: 'high', sourceIds: ['real'] }), new Set(['real'])).confidence).toBe('high')
+    const web = sampleExplain({ confidence: 'high', sourceUrls: ['https://prioritysoftware.github.io/x'] })
+    expect(enforceExplainCitations(web, new Set()).confidence).toBe('high')
+  })
+
+  test('low confidence is never raised', () => {
+    expect(enforceExplainCitations(sampleExplain({ confidence: 'low' }), new Set()).confidence).toBe('low')
+  })
+})
+
+describe('customer reply links', () => {
+  const withReply = (text: string) => {
+    const d = sampleDiagnosis({ sourceIds: ['real'] })
+    return { ...d, explain: { ...d.explain!, customerReply: { language: 'he', text } } }
+  }
+
+  test('a link to a non-Priority site is rejected with an error Claude can fix', () => {
+    const r = parseDiagnosisSubmission(withReply('שלום, להורדת התיקון: https://evil.example/fix.exe ותודה.'), new Set(['real']))
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.error).toMatch(/explain\.customerReply\.text: remove this link \(https:\/\/evil\.example\/fix\.exe\)/)
+    expect(r.error).toMatch(/priority-software\.com, prioritysoftware\.github\.io, cdn\.priority-software\.com/)
+    expect(r.error).toMatch(/explain\.webSources/)
+  })
+
+  test('bare domains count as links too', () => {
+    expect(parseDiagnosisSubmission(withReply('Please log in at partner-portal.co.il today.'), new Set()).ok).toBe(false)
+  })
+
+  test('official Priority links and link-free replies are accepted', () => {
+    expect(parseDiagnosisSubmission(withReply('See https://prioritysoftware.github.io/restapi/ for details.'), new Set()).ok).toBe(true)
+    expect(parseDiagnosisSubmission(withReply('Error 535 5.7.3 is fixed. Thanks!'), new Set()).ok).toBe(true)
   })
 })

@@ -3,19 +3,24 @@
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowLeft, ExternalLink, Hourglass } from 'lucide-react'
+import { ArrowLeft, CircleCheckBig, ExternalLink, Hourglass } from 'lucide-react'
 import type { CaseDetail } from '@/lib/cases/repo'
 import { claudeUrl } from '@/lib/cases/claude-link'
 import { prefillCloseDraft } from '@/lib/cases/prefill'
 import { stepFeedbackAction } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
+import { isOpenStatus } from '@/lib/home/dashboard'
+import { Alert } from '@/ui/components/Alert'
 import { EmptyState } from '@/ui/components/EmptyState'
-import { buttonVariants } from '@/ui/components/Button'
+import { Button, buttonVariants } from '@/ui/components/Button'
 import { Card } from '@/ui/components/Card'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { DiagnosisView } from './DiagnosisView'
-import { CloseCaseSheet } from './CloseCaseSheet'
+import { LazyCloseCaseSheet } from './LazyCloseCaseSheet'
 import { AssistPanel } from '@/components/assist/AssistPanel'
+import { CaseAttachments } from '@/components/attachments/CaseAttachments'
+import { CustomerMessageComposer } from '@/components/replies/CustomerMessageComposer'
+import { SignInExpired } from '@/components/common/SignInExpired'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import type { StepFeedback, StepFeedbackChange } from './types'
 
@@ -28,11 +33,22 @@ export type CaseHeader = { title: string; meta?: React.ReactNode; description?: 
  * The case page body: header (title, status, meta, and the case's primary actions), the problem,
  * then Claude's diagnosis, or, until it arrives, the instant guidance.
  */
-export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: CaseHeader }) {
+export function CaseScreen({
+  detail,
+  header,
+  autoOpenSave = false,
+}: {
+  detail: CaseDetail
+  header?: CaseHeader
+  /** Open the close form straight away (the home screen's "Save this fix" links here with ?save=1). */
+  autoOpenSave?: boolean
+}) {
   const t = useTranslations('caseView')
+  const tSave = useTranslations('saveFix')
   const uiLocale = useLocale()
   const router = useRouter()
   const [, start] = useTransition()
+  const [signedOut, setSignedOut] = useState(false)
   const [feedback, applyFeedback] = useOptimistic(detail.feedback, (current: StepFeedback[], c: StepFeedbackChange) => {
     const rest = current.filter((f) => !(f.causeIndex === c.causeIndex && f.stepIndex === c.stepIndex))
     return c.outcome ? [...rest, { causeIndex: c.causeIndex, stepIndex: c.stepIndex, outcome: c.outcome }] : rest
@@ -62,12 +78,13 @@ export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: Ca
   const onFeedback = (change: StepFeedbackChange) =>
     start(async () => {
       applyFeedback(change)
-      await stepFeedbackAction({ caseId: detail.id, ...change })
+      const res = await stepFeedbackAction({ caseId: detail.id, ...change })
+      if (res?.signedOut) setSignedOut(true)
     })
 
   const openLink = (
     <a
-      href={claudeUrl(detail.id, detail.locale)}
+      href={claudeUrl(detail.id, detail.locale, detail.attachmentCount ?? 0)}
       target="_blank"
       rel="noopener noreferrer"
       className={buttonVariants({ variant: detail.diagnosis ? 'secondary' : 'primary', size: 'lg' })}
@@ -76,10 +93,15 @@ export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: Ca
       {t('openInClaude')}
     </a>
   )
+  const canClose = Boolean(detail.diagnosis) && isOpenStatus(detail.status)
+  const anyWorked = feedback.some((f) => f.outcome === 'worked')
+  const [closeOpen, setCloseOpen] = useState(autoOpenSave && canClose)
   const closeAction =
-    detail.diagnosis && detail.status === 'open' ? (
-      <CloseCaseSheet
+    detail.diagnosis && canClose ? (
+      <LazyCloseCaseSheet
         caseId={detail.id}
+        open={closeOpen}
+        onOpenChange={setCloseOpen}
         initial={prefillCloseDraft(detail.diagnosis.result, feedback, {
           category: detail.category,
           priorityVersion: detail.priority_version,
@@ -112,6 +134,29 @@ export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: Ca
             </>
           }
         />
+        {canClose && anyWorked && (
+          <Alert
+            variant="success"
+            role="region"
+            aria-label={tSave('title')}
+            title={tSave('title')}
+            className="mt-1"
+            actions={
+              <Button size="lg" onClick={() => setCloseOpen(true)}>
+                <CircleCheckBig aria-hidden />
+                {tSave('action')}
+              </Button>
+            }
+          >
+            <p>{tSave('body')}</p>
+          </Alert>
+        )}
+        {signedOut && <SignInExpired className="mt-1" />}
+        {detail.status === 'resolved' && (
+          <Alert variant="success" className="mt-1">
+            {tSave('saved')}
+          </Alert>
+        )}
       </div>
 
       <Card role="region" aria-labelledby="case-problem" className="flex flex-col gap-2 p-4 sm:p-5">
@@ -121,8 +166,21 @@ export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: Ca
         <p className="line-clamp-6 whitespace-pre-wrap text-base leading-7 text-foreground">{detail.body}</p>
       </Card>
 
+      <Card className="p-4 sm:p-5">
+        <CaseAttachments caseId={detail.id} />
+      </Card>
+
       {detail.diagnosis ? (
-        <DiagnosisView diagnosis={detail.diagnosis.result} sources={detail.sources} feedback={feedback} onFeedback={onFeedback} locale={detail.locale} />
+        <DiagnosisView
+          diagnosis={detail.diagnosis.result}
+          sources={detail.sources}
+          feedback={feedback}
+          onFeedback={onFeedback}
+          locale={detail.locale}
+          ticketText={detail.body}
+          caseId={detail.id}
+          resolved={detail.status === 'resolved'}
+        />
       ) : (
         <>
           <EmptyState
@@ -139,6 +197,7 @@ export function CaseScreen({ detail, header }: { detail: CaseDetail; header?: Ca
           />
           {/* Until Claude's diagnosis arrives, the instant guidance keeps the technician moving. */}
           <AssistPanel text={detail.body} locale={detail.locale} related={related} />
+          <CustomerMessageComposer context={{ ticketText: detail.body, area: detail.category }} initialType="ack_questions" storageKey={detail.id} />
         </>
       )}
     </div>

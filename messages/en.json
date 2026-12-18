@@ -95,6 +95,12 @@
     "reports": "Reports / Analytics / portals",
     "hardware_cloud": "Hardware & cloud ops",
     "payments": "Payments / SHVA / bank / payroll files",
+    "form_design": "Screen design & customisation",
+    "procedures": "Procedures & programs",
+    "inventory": "Inventory & warehouses",
+    "invoicing": "Invoices, prices & discounts",
+    "browser_extension": "Priority Web Extension / Plug-in",
+    "office_export": "Export to Excel / Office integration",
     "other": "Other"
   },
   "login": {
@@ -213,7 +219,7 @@
     "afterUpgrade": "After an upgrade",
     "aiBadge": "AI analysis",
     "analyzing": "Analyzing the ticket…",
-    "aiFailed": "AI analysis isn’t available right now. Showing rule-based guidance.",
+    "aiFailed": "Automatic analysis isn’t available right now. These are quick hints. For a full diagnosis, analyze in Claude.",
     "factsHeading": "What the ticket says",
     "dimWhat": "What",
     "dimWhere": "Where",
@@ -236,7 +242,20 @@
     "customerSteps": "Steps for the customer",
     "copyCustomerSteps": "Copy all steps",
     "reply": "Reply draft",
-    "copyReply": "Copy reply"
+    "copyReply": "Copy reply",
+    "usuallyMeans": "What this usually means:",
+    "unsureTitle": "I’m not sure yet what this is.",
+    "unsureArea": "Add the exact error message and what the customer was trying to do. You can also let Claude analyze the ticket.",
+    "missingInfo": "Ask the customer for",
+    "analyzeInClaude": "Analyze in Claude",
+    "analyzeHint": "For a full, reliable diagnosis, analyze the ticket in Claude.",
+    "alreadyChecked": "Already checked by the customer or partner",
+    "adminTasks": "Administrative to-dos",
+    "adminHint": "Not part of the diagnosis; handle them separately.",
+    "statusDone": "Already done",
+    "escalateTitle": "Next: escalate to Priority",
+    "escalateHint": "It reproduces on a standard install, so this is most likely Priority’s own behaviour. Send Priority the version, the exact steps, expected vs actual, and the recording.",
+    "nothingToAsk": "Nothing to ask the customer right now."
   },
   "account": {
     "title": "Account",
@@ -252,5 +271,439 @@
   "theme": {
     "toDark": "Switch to dark theme",
     "toLight": "Switch to light theme"
+  },
+  "explain": {
+    "heading": "What's going on",
+    "plainWords": "In plain words",
+    "whyItHappens": "Why it happens",
+    "confidence": {
+      "high": "Confident",
+      "medium": "Fairly sure",
+      "low": "Best guess"
+    },
+    "confidenceLabel": "How sure: {label}",
+    "fixHeading": "How to fix it",
+    "fixHint": "Do these steps in Priority, in order.",
+    "copyAll": "Copy all steps",
+    "where": "Where:",
+    "expect": "You should see:",
+    "workedHeading": "How to know it worked",
+    "didntWorkHeading": "If this didn't work, check these next",
+    "copyChecks": "Copy next checks",
+    "replyHeading": "Reply to the customer",
+    "replyHint": "Draft ready, in the ticket's language ({language}). Read it before sending.",
+    "copyReply": "Copy reply",
+    "termsHeading": "Words used here",
+    "termsHint": "Underlined words are explained here. Tap one in the text to see its meaning.",
+    "webSourcesHeading": "From Priority's public documentation",
+    "webSource": "Web page",
+    "opensInNewTab": "(opens in a new tab)",
+    "technicalHeading": "Technical details",
+    "technicalHint": "Reproduce steps, possible causes, sources and the technical reply draft.",
+    "replyLinks": "{count, plural, one {Contains a link:} other {Contains links:}}",
+    "languageName": {
+      "he": "Hebrew",
+      "en": "English"
+    }
+  },
+  "home": {
+    "title": "What's next?",
+    "intro": "Start a new ticket, or pick up a case where you left off.",
+    "newTicket": "New ticket",
+    "newTicketHint": "Paste the customer's problem and get first steps right away. For a full diagnosis, send the ticket to Claude.",
+    "saveNudgeTitle": "{count, plural, one {A fix worked. Save it so the assistant learns from it.} other {# fixes worked. Save them so the assistant learns from them.}}",
+    "saveNudgeBody": "It takes a few seconds. Next time a similar ticket comes in, your fix is suggested first.",
+    "saveFix": "Save this fix",
+    "continueHeading": "Continue where you left off",
+    "waitingHeading": "Waiting for Claude's analysis",
+    "waitingHint": "“Open in Claude” opens a chat in Claude. Send the message, and when Claude finishes, the analysis appears on the case.",
+    "openInClaude": "Open in Claude",
+    "allCaught": "Nothing open right now",
+    "allCaughtHint": "When a new ticket comes in, start here.",
+    "seeAll": "See all cases",
+    "lastActivity": "Last activity {when}",
+    "created": "Created {when}",
+    "next": {
+      "analyze": "Next: send it to Claude for analysis",
+      "try": "Next: try the suggested steps",
+      "continue": "Next: keep going ({count, plural, one {# step} other {# steps}} marked so far)",
+      "save": "Next: save the fix that worked"
+    },
+    "knowledgeLine": "The assistant knows {docs, plural, one {# document} other {# documents}} and {fixes, plural, =0 {none of your fixes yet} one {# fix you saved} other {# fixes you saved}}.",
+    "knowledgeLink": "What the assistant knows",
+    "loadFailed": "Couldn't load your cases. Refresh the page to try again."
+  },
+  "knowledge": {
+    "nav": "Knowledge",
+    "title": "What the assistant knows",
+    "intro": "Where the assistant's answers come from, and how up to date they are.",
+    "docs": "Documents",
+    "docsHint": "{chunks, plural, one {# passage} other {# passages}} to search",
+    "searchable": "Smart search (by meaning, not just exact words)",
+    "searchableHint": "The rest can still be found by exact words.",
+    "searchableNone": "Nothing to search yet",
+    "fixes": "Fixes you saved",
+    "fixesHint": "Ranked first in future searches.",
+    "noFixesTitle": "The assistant hasn't learned from your work yet",
+    "noFixesBody": "When a step works, open the case and press “Save this fix”. It is saved here and suggested first the next time a similar ticket comes in.",
+    "sourcesHeading": "Sources",
+    "sourceDocs": "{count, plural, one {# document} other {# documents}}",
+    "sourceChunks": "{count, plural, one {# passage} other {# passages}}",
+    "sourceSearchable": "{pct}% available to smart search",
+    "updated": "Updated {when}",
+    "neverUpdated": "Not updated yet",
+    "lastRunOk": "Last check {when}: all good ({added} new, {updated} updated).",
+    "lastRunFailed": "Last check {when} didn't finish.",
+    "noRuns": "Updated when needed, not on a schedule.",
+    "details": "Technical details",
+    "empty": "The assistant doesn't know anything yet",
+    "emptyHint": "Documents appear here once the knowledge base is loaded.",
+    "loadFailed": "Couldn't load this page. Refresh to try again.",
+    "source": {
+      "verified": {
+        "name": "Your saved fixes",
+        "desc": "Cases you closed with a fix that worked. These rank first."
+      },
+      "devportal": {
+        "name": "Priority Developer Portal",
+        "desc": "Priority's official technical documentation. Checked every night."
+      },
+      "playbook": {
+        "name": "Built-in troubleshooting guides",
+        "desc": "Step-by-step guides that come with the app."
+      }
+    },
+    "problem": {
+      "searchBusy": "The search service was busy. We'll try again at the next update.",
+      "searchDown": "The search service had a hiccup. We'll try again at the next update.",
+      "searchKey": "The search service rejected the access key. Someone technical needs to check it.",
+      "sourceBusy": "The documentation site asked us to slow down. We'll try again at the next update.",
+      "sourceDown": "The documentation site didn't answer. We'll try again at the next update.",
+      "tooBig": "The documentation site sent too much at once. We'll try again at the next update.",
+      "network": "The internet connection dropped during the update. We'll try again at the next update.",
+      "setup": "A setting is missing in the app. Someone technical needs to add it.",
+      "unknown": "Something went wrong during the update. We'll try again at the next update."
+    },
+    "unresolvedCount": "Closed as not resolved: {count}",
+    "notRunYet": "Hasn't run yet. The first nightly check will show here."
+  },
+  "onboarding": {
+    "title": "How this works",
+    "dismiss": "Got it",
+    "show": "How this works",
+    "step1Title": "Paste the ticket",
+    "step1Body": "Press “New ticket” and paste the customer's problem. Leave out names, emails and phone numbers.",
+    "step2Title": "Analyze in Claude",
+    "step2Body": "Press “Analyze in Claude” and a chat opens in Claude. Send the message, and when Claude finishes, the analysis appears on the case.",
+    "step3Title": "Follow the steps and save the fix",
+    "step3Body": "Mark each step as worked or didn't work. When one works, press “Save this fix” so the assistant learns."
+  },
+  "saveFix": {
+    "title": "A step worked. Save this fix?",
+    "body": "It takes a few seconds and the details are already filled in. Next time a similar ticket comes in, this fix is suggested first.",
+    "action": "Save this fix",
+    "saved": "Fix saved. The assistant will suggest it first for similar tickets."
+  },
+  "attachments": {
+    "title": "Screenshots",
+    "drop": "Drag screenshots here or paste them with Ctrl+V (⌘V on a Mac)",
+    "dropActive": "Drop to attach",
+    "choose": "Choose images",
+    "pasteHint": "PNG, JPEG, WebP or GIF, up to 5 MB each. Very large images are scaled down.",
+    "count": "{count} of {max}",
+    "view": "View {name} full size",
+    "remove": "Remove {name}",
+    "uploading": "Uploading…",
+    "failed": "Not uploaded",
+    "privacy": "Screenshots stay private to you; crop out customer personal details when you can.",
+    "pendingNote": "They are uploaded when the case is created.",
+    "loadFailed": "Couldn't load the screenshots. Reload the page to try again.",
+    "rejected": {
+      "type": "{name}: only PNG, JPEG, WebP or GIF images can be attached.",
+      "size": "{name}: larger than 5 MB, even after scaling down.",
+      "count": "{name}: a case can have up to {max} screenshots.",
+      "error": "{name}: couldn't upload. Try again."
+    }
+  },
+  "replies": {
+    "heading": "Message to the customer",
+    "hint": "Written in the customer's language. Edit it, copy it and send.",
+    "language": "Language",
+    "languageName": {
+      "he": "עברית",
+      "en": "English"
+    },
+    "ticketLanguage": "ticket",
+    "type": "Message type",
+    "types": {
+      "ack_questions": "Got it + questions",
+      "status_update": "Status update",
+      "fix": "Here's the fix",
+      "closing": "Closing"
+    },
+    "typeHints": {
+      "ack_questions": "Thank them, ask only for what is missing, say when they'll hear back.",
+      "status_update": "We're still on it: what we're checking and when the next update comes.",
+      "fix": "What we found and the steps to fix it.",
+      "closing": "It should be solved: ask them to confirm before the ticket is closed."
+    },
+    "name": "Customer first name",
+    "nameHint": "Optional. Stays in this browser only and is never saved.",
+    "topic": "The issue, in the customer's words",
+    "topicHint": "Used in the first line, e.g. \"designing screens\".",
+    "followUp": "They'll hear back",
+    "followUps": {
+      "today": "Today",
+      "one_day": "Within 1 business day",
+      "two_days": "Within 2 business days"
+    },
+    "message": "Message",
+    "copy": "Copy message",
+    "rebuild": "Start over from the template",
+    "edited": "Edited by you",
+    "count": "{chars} characters · {words} words",
+    "fromClaude": "Claude's reply from the diagnosis, in this language.",
+    "stepsMissing": "No fix steps in this language yet. Write them in place of the line in brackets, or switch language.",
+    "checklist": "Before you send",
+    "checks": {
+      "issue": "Names the issue",
+      "nextStep": "Clear next step",
+      "timeline": "Says when",
+      "short": "150 words or less",
+      "noPlaceholders": "No [placeholders] left",
+      "calm": "At most one apology",
+      "sources": "Sources included (if the customer may ask)"
+    },
+    "checkOk": "done",
+    "checkMissing": "missing",
+    "styleGuide": "Short, warm and specific: greet, name the issue, numbered steps or questions, say when, offer help.",
+    "addSources": "Add sources",
+    "addSourcesHint": "Adds the official Priority pages behind this answer, for customers who ask where it comes from.",
+    "noShareable": "No official Priority source to share for this answer.",
+    "sourcesHeading": "Where this answer comes from",
+    "sourcesHint": "For you. Only official Priority sources go into the message.",
+    "copyLink": "Copy link",
+    "kinds": {
+      "official": "Official Priority source, can be shared",
+      "community": "Community forum — for your reference, not an official source",
+      "partner": "Partner site — for your reference, not an official source",
+      "ai_guide": "AI-compiled guide — verify before quoting",
+      "verified_fix": "Your verified fix from case #{caseId}",
+      "verified_fix_nocase": "Your verified fix",
+      "playbook": "Internal playbook — for your reference",
+      "web_unofficial": "Web page — not an official Priority source",
+      "unknown": "Unclear source — verify before quoting"
+    },
+    "usedIn": "{count, plural, one {Step} other {Steps}} {steps}",
+    "unsourced": "No source found for step {step} — Claude's reasoning; verify before sending.",
+    "noSources": "No sources are cited for this answer."
+  },
+  "errors": {
+    "signInExpired": "Your sign-in expired — sign in again",
+    "signInExpiredHint": "Nothing was saved. Sign in again, then try once more.",
+    "signInAgain": "Sign in again",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page or case doesn't exist, or it was removed. Check the link, or go back to Home or your cases.",
+    "backHome": "Back to Home",
+    "goToCases": "Go to cases",
+    "dismiss": "Dismiss"
+  },
+  "release": {
+    "label": "Version",
+    "aria": "Release {version}, released {date}"
+  },
+  "feedback": {
+    "open": "This hint is wrong",
+    "whatWrong": "What was wrong?",
+    "reason": {
+      "wrong_area": "Wrong area",
+      "unrelated_steps": "Steps unrelated to the ticket",
+      "wrong_questions": "Wrong questions for the customer",
+      "unrelated_knowledge": "Unrelated knowledge",
+      "other": "Something else"
+    },
+    "correctArea": "Correct area (optional)",
+    "dontKnow": "I don’t know",
+    "note": "Note (optional)",
+    "privacy": "Names, emails, phone numbers, customers and call numbers are removed before saving.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "thanks": "Thanks — saved. It will be used to improve the hints.",
+    "failed": "Could not save. Try again."
+  },
+  "health": {
+    "title": "Setup & health",
+    "intro": "Whether everything behind the app is working, and what to do when something isn't.",
+    "overall": {
+      "green": "Everything is working",
+      "amber": "Working, but something needs a look",
+      "red": "Something needs your attention"
+    },
+    "level": {
+      "green": "Working",
+      "amber": "Needs a look",
+      "red": "Not working"
+    },
+    "partial": "Some of this could not be read right now. If it keeps happening, ask Claude Code to apply the database update supabase/migrations/0009_health.sql.",
+    "whatToDo": "What to do",
+    "connector": {
+      "title": "Claude connector",
+      "help": "How Claude on claude.ai reads your cases and saves its diagnosis back.",
+      "lastUsed": "Claude last used the connector {when}.",
+      "lastTool": "Last action: {tool}",
+      "never": "Never. Claude has not used the connector yet. Here is how to add it:",
+      "idle": "Not used for more than two weeks. If Claude can't see the app, check the connector is still added and switched on:",
+      "noSecret": "The connector address is not set up yet. Ask Claude Code: \"set MCP_SECRET in Vercel to a new random value of 40 characters and redeploy\".",
+      "urlLabel": "Connector address",
+      "copyUrl": "Copy address",
+      "urlNote": "The address contains a secret password. Paste it only into claude.ai and never share it.",
+      "steps": {
+        "s1": "Open claude.ai, then Settings → Connectors.",
+        "s2": "Click Add custom connector.",
+        "s3": "Name: Priority Support Agent",
+        "s4": "URL: press Copy address below and paste it.",
+        "s5": "Click Add. In a new chat, open the tools menu and make sure Priority Support Agent is switched on."
+      }
+    },
+    "knowledge": {
+      "title": "Knowledge",
+      "help": "The library Claude searches before answering.",
+      "docs": "{n, plural, one {# document} other {# documents}}",
+      "searchable": "{pct}% searchable by meaning",
+      "pending": "{n, plural, =0 {nothing waiting} one {# piece waiting to become searchable by meaning} other {# pieces waiting to become searchable by meaning}}",
+      "ok": "Everything is loaded and searchable.",
+      "empty": "No knowledge loaded yet. Claude can still help, but without your library. See Background jobs below for how to load it.",
+      "failed": "The last update of {n, plural, one {# source} other {# sources}} failed. The Knowledge page explains why.",
+      "pendingHelp": "Everything is already searchable by words. To make the rest searchable by meaning, ask Claude Code to run \"pnpm embed:pending\", or wait for the background job if it is connected.",
+      "unavailable": "Could not read the knowledge library right now.",
+      "bySource": "By source",
+      "lastOk": "last successful update {when}",
+      "neverOk": "no successful update yet"
+    },
+    "jobs": {
+      "title": "Background jobs",
+      "help": "Scheduled updates that refresh the knowledge by themselves (Inngest).",
+      "connected": "Connected to Inngest. Scheduled updates are switched on.",
+      "notConnected": "Not connected. Knowledge is not refreshed by itself; it only changes when it is loaded from the Mac.",
+      "lastRun": "Last update of any source: {when}.",
+      "noRuns": "No update has run yet.",
+      "stale": "No update has run for more than a week. Open the Inngest dashboard and look for failed runs.",
+      "connect": {
+        "title": "Connect Inngest (one time, about 5 minutes)",
+        "s1": "Open vercel.com, sign in and open the priority-support-agent project.",
+        "s2": "Go to Integrations → Browse Marketplace, search for Inngest and click Install.",
+        "s3": "Choose this project when asked. Vercel adds INNGEST_EVENT_KEY and INNGEST_SIGNING_KEY by itself.",
+        "s4": "Go to Deployments, open the menu on the newest one and click Redeploy.",
+        "s5": "Come back here. This turns green after the first scheduled update, within a day."
+      },
+      "mac": {
+        "title": "Meanwhile: load knowledge from the Mac",
+        "intro": "Open Claude Code in the project folder and ask it to run these, one after the other:",
+        "note": "The last one can take a while. It is safe to stop it and run it again."
+      }
+    },
+    "keepalive": {
+      "title": "Database keep-alive",
+      "help": "The free database goes to sleep after a week without visits. A daily check keeps it awake.",
+      "secretSet": "The daily check password (CRON_SECRET) is set.",
+      "noSecret": "The daily check password (CRON_SECRET) is missing, so the daily check is refused and the database can go to sleep.",
+      "last": "Last daily check: {when}.",
+      "never": "No daily check recorded yet. It runs every morning; look again tomorrow.",
+      "late": "The daily check has missed a day or more.",
+      "stale": "No daily check for almost a week. The database may go to sleep soon.",
+      "fix": {
+        "s1": "Ask Claude Code: \"add CRON_SECRET to Vercel (Production) with a new random value and redeploy\".",
+        "s2": "Or by hand: Vercel → the project → Settings → Environment Variables → add CRON_SECRET with any long random text → Save → Redeploy.",
+        "s3": "In Vercel → the project → Settings → Cron Jobs, check that /api/keepalive is listed and its last run succeeded.",
+        "s4": "If the app shows a database error: open supabase.com, open the project and click Restore."
+      }
+    },
+    "release": {
+      "title": "Version",
+      "version": "Version",
+      "date": "Released",
+      "commit": "Build",
+      "unknown": "Not recorded"
+    }
+  },
+  "system": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page couldn't be shown. Your cases and saved fixes are safe. Try again, or go back to Home.",
+    "tryAgain": "Try again",
+    "home": "Home",
+    "reference": "Error reference",
+    "referenceHint": "If it keeps happening, quote this reference."
+  },
+  "library": {
+    "heading": "Search the knowledge base",
+    "searchLabel": "Search the knowledge base",
+    "searchPlaceholder": "An error message, a screen name or a topic",
+    "search": "Search",
+    "filters": "Filters",
+    "source": "Source",
+    "category": "Area",
+    "language": "Language",
+    "type": "Type",
+    "allSources": "All sources",
+    "allCategories": "All areas",
+    "allLanguages": "Both languages",
+    "allTypes": "All types",
+    "clear": "Clear",
+    "searchResults": "{count, plural, =0 {No matches} one {# match} other {# matches}} for “{q}”",
+    "browseResults": "{count, plural, =0 {No documents} one {# document} other {# documents}}, newest first",
+    "empty": "Nothing matches",
+    "emptyHint": "Try fewer words, the exact error message, or clear the filters.",
+    "loadFailed": "Couldn't search right now. Try again in a minute.",
+    "screenshots": "{count, plural, one {# screenshot} other {# screenshots}}",
+    "showing": "Showing {first}–{last} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "pagination": "Pages",
+    "overviewHeading": "Sources and freshness",
+    "languageName": {
+      "he": "Hebrew",
+      "en": "English"
+    },
+    "docType": {
+      "sop": "Guide (SOP)",
+      "faq": "FAQ",
+      "dev_doc": "Developer docs",
+      "release_note": "Release notes",
+      "verified_fix": "Saved fix",
+      "playbook": "Troubleshooting guide",
+      "community": "Community answer",
+      "vendor_doc": "Partner docs",
+      "user_saved": "Saved note"
+    },
+    "trust": {
+      "verified": "Verified fix",
+      "official": "Official",
+      "vendor": "Partner",
+      "community": "Community – unverified"
+    },
+    "article": {
+      "back": "Back to the library",
+      "openSource": "Open the original",
+      "opensInNewTab": "(opens in a new tab)",
+      "openCase": "Open the case this fix came from",
+      "published": "Published {date}",
+      "updated": "Updated {date}",
+      "version": "Version {version}",
+      "contents": "On this page",
+      "moreScreenshots": "More screenshots",
+      "screenshot": "Screenshot {n}",
+      "enlarge": "Enlarge: {label}",
+      "copyStep": "Copy step {n}",
+      "screenshotCount": "{count, plural, one {# screenshot} other {# screenshots}} in this document",
+      "notFound": "This document isn't in the knowledge base anymore."
+    },
+    "step": {
+      "screenHeading": "How the screen should look",
+      "from": "From: {title}"
+    },
+    "chip": {
+      "hasScreenshots": "{count, plural, one {# screenshot} other {# screenshots}}"
+    }
   }
 }

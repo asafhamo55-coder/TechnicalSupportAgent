@@ -4,12 +4,14 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { isAllowedEmail } from '@/lib/auth/allowed'
+import { safeNextPath } from '@/lib/auth/next-path'
 
 export type LoginState = { status: 'idle' | 'sent' | 'denied' | 'error' }
 
 export async function requestMagicLink(_prev: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get('email') ?? '')
   const locale = form.get('locale') === 'en' ? 'en' : 'he'
+  const next = safeNextPath(form.get('next') as string | null, `/${locale}`)
   // Refuse before contacting Supabase so no account is ever created for others.
   if (!isAllowedEmail(email)) return { status: 'denied' }
   const h = await headers()
@@ -17,7 +19,7 @@ export async function requestMagicLink(_prev: LoginState, form: FormData): Promi
   const supabase = await createServerClient()
   const { error } = await supabase.auth.signInWithOtp({
     email: email.trim(),
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/${locale}` },
+    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   })
   return { status: error ? 'error' : 'sent' }
 }
@@ -32,5 +34,5 @@ export async function signInWithPassword(_prev: PasswordState, form: FormData): 
   const supabase = await createServerClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return { status: 'invalid' }
-  redirect(`/${locale}`)
+  redirect(safeNextPath(form.get('next') as string | null, `/${locale}`))
 }

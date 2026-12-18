@@ -69,3 +69,31 @@ test('an over-long best sentence is cut, and the highlight is still inside the p
   expect(r.passage.length).toBeLessThanOrEqual(101)
   expect(r.passage).toContain(r.highlight)
 })
+
+test('a step in a list is shown with its lead-in line and neighbouring steps, line breaks kept', () => {
+  const t = `General notes about mail.
+To switch the mail method to OAuth:
+1. Open Mail Options.
+2. Choose OAuth and sign in with the Microsoft account.
+3. Run Send Test Message as the same user.
+Other unrelated text.`
+  const r = bestPassageWithHighlight(t, 'how do I sign in with OAuth for the Microsoft account', 300)
+  expect(r.highlight).toBe('2. Choose OAuth and sign in with the Microsoft account.')
+  expect(r.passage).toBe(
+    'To switch the mail method to OAuth:\n1. Open Mail Options.\n2. Choose OAuth and sign in with the Microsoft account.\n3. Run Send Test Message as the same user.',
+  )
+})
+
+test('a highlight that leans on the sentence before it ("This means...") is shown with it', () => {
+  const t = 'The reply code is 535 5.7.3 from Office 365. This means basic authentication was disabled by Microsoft for the tenant.'
+  const r = bestPassageWithHighlight(t, 'basic authentication disabled tenant', 200)
+  expect(r.highlight).toBe('This means basic authentication was disabled by Microsoft for the tenant.')
+  expect(r.passage.startsWith('The reply code is 535 5.7.3')).toBe(true)
+})
+
+test('Hebrew words match with their prefixes, and English synonyms of Hebrew query words count', () => {
+  const he = 'כללי.\nבדוחות הכבדים יש להגביל את טווח התאריכים.'
+  expect(bestPassageWithHighlight(he, 'הדוח כבד').highlight).toBe('בדוחות הכבדים יש להגביל את טווח התאריכים.')
+  const en = 'Intro text here.\n\nUser privileges are set per form in the privileges program.'
+  expect(bestPassageWithHighlight(en, 'אין הרשאות לטופס').highlight).toBe('User privileges are set per form in the privileges program.')
+})

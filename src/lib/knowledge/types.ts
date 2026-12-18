@@ -35,6 +35,10 @@ export type Hit = {
   trustTier: TrustTier
   priorityVersions: string[]
   rank: number
+  /** The item's updated_at (or published_at) when the retrieval list returns it; used for a mild recency factor. */
+  updatedAt?: string | null
+  /** The list's own relevance score when it has one (match_chunks_terms); used for the relevance floor. */
+  score?: number
 }
 
 export type RetrievedItem = {
@@ -49,4 +53,6 @@ export type RetrievedItem = {
   /** The single sentence inside `snippet` that best answers the query (shown highlighted). */
   highlight?: string
   caseId: string | null
+  /** Which source it came from ("sop", "devportal", "community-telegram"…), when loaded. */
+  sourceKey?: string | null
 }

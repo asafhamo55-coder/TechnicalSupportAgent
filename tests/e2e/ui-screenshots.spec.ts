@@ -15,11 +15,19 @@ for (const locale of ['he', 'en'] as const) {
   for (const [size, viewport] of Object.entries(SIZES)) {
     test(`new ticket ${locale} ${size}`, async ({ page }) => {
       await page.setViewportSize(viewport)
-      await page.goto(`/${locale}`)
+      await page.goto(`/${locale}/cases/new`)
       await page.screenshot({ path: `test-results/ui-new-ticket-empty-${locale}-${size}.png`, fullPage: size === 'mobile' })
       await page.locator('#ticket-body').fill(TICKET[locale])
       await page.waitForTimeout(1200)
       await page.screenshot({ path: `test-results/ui-new-ticket-${locale}-${size}.png`, fullPage: size === 'mobile' })
+    })
+
+    test(`home and knowledge ${locale} ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(`/${locale}`)
+      await page.screenshot({ path: `test-results/ui-home-${locale}-${size}.png`, fullPage: true })
+      await page.goto(`/${locale}/knowledge`)
+      await page.screenshot({ path: `test-results/ui-knowledge-${locale}-${size}.png`, fullPage: true })
     })
 
     test(`cases ${locale} ${size}`, async ({ page }) => {
@@ -47,7 +55,7 @@ for (const locale of ['he', 'en'] as const) {
 test('dark mode new ticket', async ({ page }) => {
   await page.setViewportSize(SIZES.desktop)
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/he')
+  await page.goto('/he/cases/new')
   await page.locator('#ticket-body').fill(TICKET.he)
   await page.waitForTimeout(1200)
   await page.screenshot({ path: 'test-results/ui-new-ticket-he-dark.png' })

@@ -41,7 +41,7 @@ export default async function CasesPage({
       description={t('cases.intro')}
       actions={
         <Button asChild size="lg">
-          <a href={`/${locale}`}>
+          <a href={`/${locale}/cases/new`}>
             <FilePlus2 aria-hidden />
             {t('nav.newTicket')}
           </a>
@@ -101,7 +101,7 @@ export default async function CasesPage({
               </Button>
             ) : (
               <Button asChild size="lg">
-                <a href={`/${locale}`}>
+                <a href={`/${locale}/cases/new`}>
                   <FilePlus2 aria-hidden />
                   {t('nav.newTicket')}
                 </a>

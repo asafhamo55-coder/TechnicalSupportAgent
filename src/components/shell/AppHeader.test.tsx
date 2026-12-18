@@ -16,15 +16,18 @@ beforeEach(() => {
 })
 
 test('activeNav maps the URL to its nav entry', () => {
-  expect(activeNav('/he', 'he')).toBe('newTicket')
-  expect(activeNav('/he/', 'he')).toBe('newTicket')
+  expect(activeNav('/he', 'he')).toBe('home')
+  expect(activeNav('/he/', 'he')).toBe('home')
+  expect(activeNav('/he/cases/new', 'he')).toBe('newTicket')
+  expect(activeNav('/he/cases/new/', 'he')).toBe('newTicket')
   expect(activeNav('/he/cases', 'he')).toBe('cases')
+  expect(activeNav('/en/knowledge', 'en')).toBe('knowledge')
   expect(activeNav('/he/cases/0b5e3f7a-1111-2222-3333-444455556666', 'he')).toBe('cases')
   expect(activeNav('/en/account', 'en')).toBe('account')
   expect(activeNav('/en/login', 'en')).toBeNull()
 })
 
-test('shows the three destinations, marks the current one, and offers sign out', () => {
+test('shows the five destinations, marks the current one, and offers sign out', () => {
   pathname = '/en/cases/abc'
   render(
     <Intl locale="en">
@@ -36,8 +39,8 @@ test('shows the three destinations, marks the current one, and offers sign out',
   expect(navs).toHaveLength(2)
   for (const nav of navs) {
     const links = within(nav).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual(['New ticket', 'Cases', 'Account'])
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/en', '/en/cases', '/en/account'])
+    expect(links.map((l) => l.textContent)).toEqual(['Home', 'New ticket', 'Cases', 'Knowledge', 'Account'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/en', '/en/cases/new', '/en/cases', '/en/knowledge', '/en/account'])
     expect(within(nav).getByRole('link', { name: 'Cases' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'New ticket' })).not.toHaveAttribute('aria-current')
   }
@@ -57,8 +60,9 @@ test('Hebrew labels, and the brand links home', () => {
     </Intl>,
   )
   const [nav] = screen.getAllByRole('navigation', { name: 'ניווט ראשי' })
-  expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['פנייה חדשה', 'פניות', 'חשבון'])
-  expect(within(nav).getByRole('link', { name: 'פנייה חדשה' })).toHaveAttribute('aria-current', 'page')
+  expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['דף הבית', 'פנייה חדשה', 'פניות', 'ידע', 'חשבון'])
+  expect(within(nav).getByRole('link', { name: 'דף הבית' })).toHaveAttribute('aria-current', 'page')
+  expect(within(nav).getByRole('link', { name: 'פנייה חדשה' })).not.toHaveAttribute('aria-current')
   expect(screen.getByRole('link', { name: 'סוכן תמיכה Priority' })).toHaveAttribute('href', '/he')
   expect(screen.getByRole('button', { name: 'התנתקות' })).toBeInTheDocument()
 })

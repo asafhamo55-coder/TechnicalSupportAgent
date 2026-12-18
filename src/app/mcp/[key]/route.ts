@@ -3,10 +3,11 @@ import { isValidMcpKey } from '@/lib/mcp/auth'
 import { createTools } from '@/lib/mcp/tools'
 import { registerTools, SERVER_INFO, SERVER_INSTRUCTIONS } from '@/lib/mcp/server'
 import { defaultDeps } from '@/lib/mcp/deps'
+import { recordConnectorUse } from '@/lib/health/record'
 
 export const maxDuration = 60
 
-const mcp = createMcpHandler((server) => registerTools(server, createTools(defaultDeps())), {
+const mcp = createMcpHandler((server) => registerTools(server, createTools(defaultDeps()), recordConnectorUse), {
   serverInfo: SERVER_INFO,
   instructions: SERVER_INSTRUCTIONS,
 })

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCuOhaPagwvRNqyf7pVKi57A"/>
+ <id>yt:channel:uOhaPagwvRNqyf7pVKi57A</id>
+ <yt:channelId>uOhaPagwvRNqyf7pVKi57A</yt:channelId>
+ <title>Priority Software</title>
+ <author><name>Priority Software</name><uri>https://www.youtube.com/channel/UCuOhaPagwvRNqyf7pVKi57A</uri></author>
+ <published>2014-03-02T09:00:00+00:00</published>
+ <entry>
+  <id>yt:video:AAAAAAAAAAA</id>
+  <yt:videoId>AAAAAAAAAAA</yt:videoId>
+  <yt:channelId>UCuOhaPagwvRNqyf7pVKi57A</yt:channelId>
+  <title>How to print a sales invoice again &amp; send it by mail</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=AAAAAAAAAAA"/>
+  <author><name>Priority Software</name></author>
+  <published>2026-11-30T08:00:00+00:00</published>
+  <updated>2026-12-01T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>How to print a sales invoice again &amp; send it by mail</media:title>
+   <media:content url="https://www.youtube.com/v/AAAAAAAAAAA?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/AAAAAAAAAAA/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Step by step: reprint a final invoice and mail it to the customer.
+
+0:00 Open the Sales Invoices screen
+0:25 Print / Send Document
+1:10 Choose the mail option
+
+#PriorityERP #Invoices
+More: https://hubs.ly/Q0000000</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:gbrsoEeQ7Y0</id>
+  <yt:videoId>gbrsoEeQ7Y0</yt:videoId>
+  <title>מדריך וידאו: עדכון שיעור המע&quot;מ בפריוריטי</title>
+  <published>2024-11-24T16:19:29+00:00</published>
+  <media:group><media:description>feed text that must not replace the curated description</media:description></media:group>
+ </entry>
+</feed>

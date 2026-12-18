@@ -1,0 +1,238 @@
+{
+ "lines": [
+  {
+   "page": 1,
+   "y": 729,
+   "size": 18,
+   "text": "Customizing Word Templates"
+  },
+  {
+   "page": 1,
+   "y": 686.3,
+   "size": 16,
+   "text": "Aim"
+  },
+  {
+   "page": 1,
+   "y": 662.5,
+   "size": 12,
+   "text": "To customize document printouts (e.g. Order Confirmation) via Word templates. For more"
+  },
+  {
+   "page": 1,
+   "y": 648.7,
+   "size": 12,
+   "text": "information, see our video on the subject here."
+  },
+  {
+   "page": 1,
+   "y": 607.2,
+   "size": 16,
+   "text": "Working Assumptions"
+  },
+  {
+   "page": 1,
+   "y": 583.5,
+   "size": 12,
+   "text": "You are working with Microsoft Office 2013 or a later version."
+  },
+  {
+   "page": 1,
+   "y": 569.7,
+   "size": 12,
+   "text": "Note: To find your version of Word, in Word, click File, and then Account."
+  },
+  {
+   "page": 1,
+   "y": 528.2,
+   "size": 16,
+   "text": "Setups"
+  },
+  {
+   "page": 1,
+   "y": 501.8,
+   "size": 14,
+   "text": "Assigning Permissions for Document Design"
+  },
+  {
+   "page": 1,
+   "y": 487.4,
+   "size": 12,
+   "text": "1. Enter the Users form and retrieve the of the user who will be editing the template."
+  },
+  {
+   "page": 1,
+   "y": 463.6,
+   "size": 12,
+   "text": "2. Navigate to the User Permissions sublevel form and flag the Document Design"
+  },
+  {
+   "page": 1,
+   "y": 449.8,
+   "size": 12,
+   "text": "field."
+  },
+  {
+   "page": 1,
+   "y": 408.2,
+   "size": 16,
+   "text": "Procedure"
+  },
+  {
+   "page": 1,
+   "y": 383.6,
+   "size": 12,
+   "text": "Editing a Predefined Word Template"
+  },
+  {
+   "page": 1,
+   "y": 360.8,
+   "size": 12,
+   "text": "Most of the documents in the system have a predefined template. If you are unfamiliar with"
+  },
+  {
+   "page": 1,
+   "y": 347,
+   "size": 12,
+   "text": "Word Templates, it is recommended to copy the predefined template, download it to the"
+  },
+  {
+   "page": 1,
+   "y": 333.2,
+   "size": 12,
+   "text": "workstation, and then edit it according to the following instructions."
+  },
+  {
+   "page": 1,
+   "y": 310.4,
+   "size": 12,
+   "text": "1. In the Main Menu, click the document printout for which you want to design a"
+  },
+  {
+   "page": 1,
+   "y": 296.6,
+   "size": 12,
+   "text": "template. For this example, we will use Order Confirmation."
+  },
+  {
+   "page": 1,
+   "y": 272.8,
+   "size": 12,
+   "text": "2. In the input window that appears, click Design and then, Design Word Template."
+  },
+  {
+   "page": 1,
+   "y": 79.8,
+   "size": 12,
+   "text": "LB22000047 Ver. 1 Mar. 6, 22"
+  },
+  {
+   "page": 1,
+   "y": 38.4,
+   "size": 12,
+   "text": "1"
+  },
+  {
+   "page": 2,
+   "y": 531.4,
+   "size": 12,
+   "text": "Figure 1: Opening the Design Word Template Tool"
+  },
+  {
+   "page": 2,
+   "y": 508.6,
+   "size": 12,
+   "text": "3. Click on Clone Template beside the predefined template."
+  },
+  {
+   "page": 2,
+   "y": 79.8,
+   "size": 12,
+   "text": "LB22000047 Ver. 1 Mar. 6, 22"
+  },
+  {
+   "page": 2,
+   "y": 38.4,
+   "size": 12,
+   "text": "2"
+  },
+  {
+   "page": 3,
+   "y": 260.6,
+   "size": 12,
+   "text": "Figure 2: Copying a predefined template"
+  },
+  {
+   "page": 3,
+   "y": 237.8,
+   "size": 12,
+   "text": "4. A template titled “Copy of Predefined Template” will be created. To rename the"
+  },
+  {
+   "page": 3,
+   "y": 224,
+   "size": 12,
+   "text": "template, double click the name and change it to the desired name."
+  },
+  {
+   "page": 3,
+   "y": 210.2,
+   "size": 12,
+   "text": "Note: You cannot rename a predefined template."
+  },
+  {
+   "page": 3,
+   "y": 186.4,
+   "size": 12,
+   "text": "5. To edit the template, click on Download. The file will download to the computer,"
+  },
+  {
+   "page": 3,
+   "y": 172.6,
+   "size": 12,
+   "text": "save it as a Word Template. Then, open it in Word."
+  },
+  {
+   "page": 3,
+   "y": 148.8,
+   "size": 12,
+   "text": "6. Design the general layout of the document to conform to your company's standards."
+  },
+  {
+   "page": 3,
+   "y": 135,
+   "size": 12,
+   "text": "For example, you might add your corporate logo in the document header and contact"
+  },
+  {
+   "page": 3,
+   "y": 79.8,
+   "size": 12,
+   "text": "LB22000047 Ver. 1 Mar. 6, 22"
+  },
+  {
+   "page": 3,
+   "y": 38.4,
+   "size": 12,
+   "text": "3"
+  }
+ ],
+ "images": [
+  {
+   "page": 2,
+   "top": 769.9,
+   "bottom": 551.8,
+   "width": 721,
+   "height": 323,
+   "hash": "2921725aa67bb44549c1918d2dd48c20b26753702d7c4bcb59a3ba1a5c03a105"
+  },
+  {
+   "page": 3,
+   "top": 769.9,
+   "bottom": 281,
+   "width": 996,
+   "height": 1000,
+   "hash": "064dc805f22a9604e6ae81a3cdc5e5acde431743b2952e6b42935dacefcd0dd8"
+  }
+ ]
+}

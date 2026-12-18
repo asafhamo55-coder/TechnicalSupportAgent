@@ -1,42 +1,68 @@
 'use client'
 
-import { ListChecks } from 'lucide-react'
+import { ChevronDown, ListChecks, Microscope } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { isTaxonomyKey, type Diagnosis } from '@/lib/ai/schemas'
+import type { Diagnosis } from '@/lib/ai/schemas'
+import { isClientTaxonomyKey as isTaxonomyKey } from '@/lib/cases/taxonomy'
 import { Badge } from '@/ui/components/Badge'
 import { Card } from '@/ui/components/Card'
 import { StepMarker, StepTitleText, splitStepTitle } from '@/components/common/StepTitle'
 import { CauseCard, StepItem } from './CauseCard'
 import { CopyButton, formatSteps } from '@/components/common/CopyButton'
+import { ExplainView } from './ExplainView'
 import { NeedFromCustomer } from './NeedFromCustomer'
 import { Recommendations } from './Recommendations'
+import { CustomerMessageComposer } from '@/components/replies/CustomerMessageComposer'
 import type { SourceRef, StepFeedback, StepFeedbackChange, UiLocale } from './types'
 
-/** The saved diagnosis, in working order: 1 reproduce → 2 pinpoint (causes) → 3 guide the customer. */
+/**
+ * The saved diagnosis. With the plain-language layer (`explain`), that comes first and the technical
+ * working order (1 reproduce → 2 pinpoint → 3 guide the customer) collapses under "Technical details".
+ * Diagnoses saved before `explain` existed render the technical order directly, as before.
+ */
 export function DiagnosisView({
   diagnosis,
   sources,
   feedback,
   onFeedback,
   locale,
+  ticketText = '',
+  caseId,
+  resolved = false,
 }: {
   diagnosis: Diagnosis
   sources: SourceRef[]
   feedback: StepFeedback[]
   onFeedback: (change: StepFeedbackChange) => void
   locale: UiLocale
+  /** The ticket text: sets the customer message's default language and area. */
+  ticketText?: string
+  caseId?: string
+  /** A resolved case opens the composer on the closing message. */
+  resolved?: boolean
 }) {
   const t = useTranslations()
+  // The single message to the customer (replaces the old reply draft and the separate Claude reply box).
+  const composer = (
+    <CustomerMessageComposer
+      context={{ ticketText, diagnosis, diagnosisLanguage: locale, sources }}
+      initialType={resolved ? 'closing' : 'fix'}
+      storageKey={caseId}
+    />
+  )
   const category = isTaxonomyKey(diagnosis.category) ? diagnosis.category : 'other'
+  const categoryBadge = (
+    <Badge variant="default" size="md">
+      {t(`taxonomy.${category}`)}
+    </Badge>
+  )
 
-  return (
+  const technical = (
     <div className="flex flex-col gap-8">
       <Card variant="subtle" className="flex flex-col items-start gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t('caseView.diagnosis')}</span>
-          <Badge variant="default" size="md">
-            {t(`taxonomy.${category}`)}
-          </Badge>
+          {categoryBadge}
         </div>
         <p className="whitespace-pre-wrap text-base leading-7 text-foreground">{diagnosis.summary}</p>
       </Card>
@@ -89,8 +115,28 @@ export function DiagnosisView({
           </Card>
         )}
         <NeedFromCustomer items={diagnosis.needFromCustomer} locale={locale} />
-        <Recommendations recommendations={diagnosis.recommendations} replyDraft={diagnosis.customerReplyDraft} />
+        <Recommendations recommendations={diagnosis.recommendations} />
+        {diagnosis.explain ? null : composer}
       </StepSection>
+    </div>
+  )
+
+  if (!diagnosis.explain) return technical
+
+  return (
+    <div className="flex flex-col gap-8">
+      <ExplainView explain={diagnosis.explain} sources={sources} badge={categoryBadge} reply={composer} />
+      <details className="group/tech rounded-xl border border-border bg-surface">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5 [&::-webkit-details-marker]:hidden">
+          <Microscope aria-hidden className="size-5 shrink-0 text-muted" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-base font-semibold text-foreground">{t('explain.technicalHeading')}</span>
+            <span className="text-sm text-muted">{t('explain.technicalHint')}</span>
+          </span>
+          <ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition-transform group-open/tech:rotate-180" />
+        </summary>
+        <div className="border-t border-border p-3 sm:p-5">{technical}</div>
+      </details>
     </div>
   )
 }

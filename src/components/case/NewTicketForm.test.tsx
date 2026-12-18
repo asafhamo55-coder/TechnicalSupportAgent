@@ -108,7 +108,7 @@ describe('live AI analysis', () => {
     render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
     fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
     await act(async () => vi.advanceTimersByTime(1500))
-    expect(screen.getByText(/AI analysis isn’t available right now/)).toBeInTheDocument()
+    expect(screen.getByText(/Automatic analysis isn.t available right now/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: '1. Reproduce the issue' })).toBeInTheDocument()
   })
 })

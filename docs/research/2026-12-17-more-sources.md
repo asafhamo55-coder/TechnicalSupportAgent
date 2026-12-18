@@ -78,3 +78,21 @@ Wiring: Inngest functions `site-sync-freetech`, `site-sync-progpitfalls`, `site-
 - Forum topics whose asker confirmed the fix could later be promoted in ranking, as with Telegram threads.
 - YouTube descriptions exist only for 3 videos; the others are title + link. Asaf can paste descriptions/chapters into `YOUTUBE_VIDEOS` (chapters in "0:00 Title" lines are picked up automatically).
 - `parseSitePage` now calls `withImageMarkers` before `htmlToText` (one line in `websites.ts`); if `htmlToText` changes, keep that order.
+
+## Priority Ninja (priority.ninja): kept, small
+
+Checked 2026-12-17 with the User-Agent `PrioritySupportAgent/0.1 (+personal support knowledge base)`: 6 requests, ≥ 4 s apart (robots.txt, sitemap.xml, Terms of Use, both cheat sheets, the API toolbox).
+
+- **What it is**: "Priority Ninja — Tools, Cheat Sheets & API Utilities for Priority Developers", run by an independent Priority developer, not affiliated with Priority Software. English and Hebrew.
+- **robots.txt**: `User-agent: *` / `Allow: /`, and it points at `sitemap.xml`.
+- **Terms of Use** (updated 04/05/2026): written for the desktop agent and the site's services (internal-use licence; no resale or reverse engineering of the *Service*; the developer owns the IP). No clause about crawling, scraping or AI use; the Privacy and Disclaimer pages have none either. As with the other community sources, the text is kept only in the private knowledge base with a link back to the page, never republished.
+- **Sitemap**: 16 URLs, no `lastmod`: home, cheat sheet, API toolbox, download, about, privacy, terms, disclaimer, each in English and under `/he/`.
+- **Content**: the **developer cheat sheet** (EN + HE) is real reference material: `SQL.*` system values (`SQL.DATE8`, `SQL.ENV`, `SQL.TMPFILE`, `SQL.GROUP`...), variables (`:RETVAL`, `:SCRLINE`, `:PAR1-3`, `:FORM_INTERFACE`, `:SQL.NET`, print/send variables), string functions, file/execute commands (`COPYFILE`, `MOVEFILE`, `LINK`/`UNLINK`), form trigger names, procedure step types, cursor / file-size / file-date snippets, naming rules for custom tables and columns, and best practices ("never update tables directly; use a form interface or LINK"). Useful when a customer's custom code or an interface misbehaves. The **API toolbox** is an interactive tester for generic utility endpoints on `api.priority.ninja` (hashes, PDF merge, ping, QR codes, GUIDs) with no Priority knowledge; **download** is the desktop agent; the rest is about/legal.
+- **Decision**: keep, as `websites.ts` site `priority-ninja`, trust tier `community`, doc_type `dev_doc`. Sitemap-driven with path excludes (home, `/he`, `ninja-api-toolbox`, `download`, `about`, `privacy`, `terms-of-use`, `disclaimer`, plus `login`/`account`/`pricing`/`api` in case they appear), so a reference page the author adds later is picked up without a config change. Content comes from `pn-container pn-docs` (header nav and footer left out). The Hebrew pages carry the site-wide generic og:title, which `titleSuffix` clears so the h1 ("דף עזר למפתחי Priority") becomes the title. 10 pages per run, 4 s apart, re-fetched every 60 days (no lastmod).
+- **Size**: **2 documents** today (EN + HE cheat sheet), under a minute of embedding. Inngest `site-sync-priority-ninja` (Tuesday slot after the other sites); locally `pnpm seed:knowledge --only-web --sources=priority-ninja`.
+
+## Telegram and other leads not taken
+
+- Telegram public search found no Priority groups besides **@PrioritySoftware** (already covered in `2026-12-17-community-sources.md`).
+- **Priority.dev / @pr1oritychat** is an unrelated product (not Priority ERP), so it is not used.
+- A generic "ERP" group that is invite-only was **not joined**: public data only, no join requests.

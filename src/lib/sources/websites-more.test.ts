@@ -95,6 +95,45 @@ describe('priority-forums-blog', () => {
   })
 })
 
+describe('priority-ninja', () => {
+  const site = siteByKey('priority-ninja')
+  const url = 'https://priority.ninja/priority-cheat-sheet'
+
+  test('the cheat sheet body only, as a community dev_doc; header nav and footer dropped', () => {
+    const k = parseSitePage(site, url, fixture('priority-ninja-cheat-sheet.html'))!
+    expect(k).toMatchObject({
+      sourceKey: 'priority-ninja',
+      externalId: '/priority-cheat-sheet',
+      title: 'Priority Cheat Sheet — SQL, Triggers, Procedures & Best Practices',
+      language: 'en',
+      docType: 'dev_doc',
+      trustTier: 'community',
+    })
+    expect(k.body).toContain('SQL.TMPFILE')
+    expect(k.body).toContain(':SQL.NET')
+    expect(k.body).toContain('FROM DUMMY;')
+    expect(k.body).not.toContain('API Toolbox')
+    expect(k.body).not.toContain('Content created by developers')
+    expect(k.body).not.toContain('dataLayer')
+  })
+
+  test("the Hebrew page's generic og:title gives way to its h1", () => {
+    const html = `<html lang="he"><head><meta property="og:title" content="פריוריטי נינג&#x27;ה - הבית של מפתחי פריוריטי" /></head><body><main class="pn-main"><div class="pn-container pn-docs"><h1>דף עזר למפתחי Priority</h1><p>${'משתנים מתחילים ב-: ויכולים להיות פרמטרים, משתני טופס או משתני מערכת. '.repeat(4)}</p></div></main></body></html>`
+    const k = parseSitePage(site, 'https://priority.ninja/he/priority-cheat-sheet', html)!
+    expect(k).toMatchObject({ title: 'דף עזר למפתחי Priority', language: 'he', externalId: '/he/priority-cheat-sheet' })
+  })
+
+  test('reference pages from the sitemap; tools, download, about, legal and home pages left out', () => {
+    expect(site.sitemaps).toEqual(['https://priority.ninja/sitemap.xml'])
+    expect(wantedPage(site, url)).toBe(true)
+    expect(wantedPage(site, 'https://priority.ninja/he/priority-cheat-sheet')).toBe(true)
+    for (const p of ['', 'he', 'ninja-api-toolbox', 'he/ninja-api-toolbox', 'download', 'he/download', 'about', 'privacy', 'Terms-of-Use', 'he/terms-of-use', 'disclaimer', 'login'])
+      expect(wantedPage(site, `https://priority.ninja/${p}`), p).toBe(false)
+    expect(wantedPage(site, 'https://api.priority.ninja/api/Utils/GetGUID')).toBe(false)
+    expect(wantedPage(site, 'http://priority.ninja/priority-cheat-sheet')).toBe(false)
+  })
+})
+
 describe('looksLikeSteps', () => {
   test('lists, numbered steps or a menu path of three levels', () => {
     expect(looksLikeSteps('פותחים:\n- מסך א\n- מסך ב')).toBe(true)

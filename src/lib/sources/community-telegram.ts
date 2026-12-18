@@ -59,6 +59,8 @@ export type TelegramMessage = {
   /** Opaque, only for grouping; never stored. */
   senderId: string | null
   replyToId: number | null
+  /** Forum topic the message belongs to (groups with Topics turned on); null outside topics. */
+  topicId?: number | null
 }
 
 export interface TelegramReader {
@@ -76,7 +78,25 @@ type GramMessage = {
   date: number
   message?: string
   senderId?: { toString(): string } | null
-  replyTo?: { replyToMsgId?: number } | null
+  replyTo?: { replyToMsgId?: number; replyToTopId?: number; forumTopic?: boolean } | null
+}
+
+/**
+ * In a group with Topics, every message in a topic carries replyTo = the topic's opening message
+ * (forumTopic, no replyToTopId). That is not a reply: only a message with replyToTopId set (or a
+ * reply outside topics) answers a specific message.
+ */
+export function fromGramMessage(m: GramMessage): TelegramMessage {
+  const r = m.replyTo
+  const inTopic = Boolean(r?.forumTopic)
+  return {
+    id: m.id,
+    date: m.date,
+    text: m.message ?? '',
+    senderId: m.senderId ? m.senderId.toString() : null,
+    replyToId: inTopic && !r?.replyToTopId ? null : (r?.replyToMsgId ?? null),
+    topicId: inTopic ? (r?.replyToTopId ?? r?.replyToMsgId ?? null) : null,
+  }
 }
 
 /**
@@ -111,13 +131,7 @@ export async function createGramJsReader(config: TelegramConfig): Promise<Telegr
   return {
     async fetchMessages({ chat, minId, limit }) {
       const msgs = await client.getMessages(chat, { minId, limit, reverse: true })
-      return msgs.map((m) => ({
-        id: m.id,
-        date: m.date,
-        text: m.message ?? '',
-        senderId: m.senderId ? m.senderId.toString() : null,
-        replyToId: m.replyTo?.replyToMsgId ?? null,
-      }))
+      return msgs.map(fromGramMessage)
     },
     close: () => client.disconnect(),
   }
@@ -175,6 +189,11 @@ export function groupThreads(
 
   for (const m of sorted) {
     const replyRoot = m.replyToId !== null ? rootOf.get(m.replyToId) : undefined
+    if (replyRoot === -1) {
+      // Reply within a conversation we could not place: it cannot be placed either.
+      rootOf.set(m.id, -1)
+      continue
+    }
     if (replyRoot !== undefined) {
       addTo(replyRoot, m)
       continue
@@ -303,7 +322,10 @@ export async function syncTelegram(deps: TelegramSyncDeps): Promise<TelegramSync
     result.messages = messages.length
 
     const known = await deps.repo.knownExternalIds()
-    for (const thread of groupThreads(messages)) {
+    // Topics interleave in time; group each topic on its own so questions from different topics don't merge.
+    const byTopic = new Map<number | null, TelegramMessage[]>()
+    for (const m of messages) byTopic.set(m.topicId ?? null, [...(byTopic.get(m.topicId ?? null) ?? []), m])
+    for (const thread of [...byTopic.values()].flatMap((group) => groupThreads(group))) {
       const item = telegramThreadToKnowledge(thread, config.chat)
       if (!item) {
         result.noAnswer++

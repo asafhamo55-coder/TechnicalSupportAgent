@@ -45,21 +45,28 @@ describe('saveHintFeedbackAction', () => {
 
   it('refuses anyone but the allowed signed-in user', async () => {
     getUser.mockResolvedValue({ data: { user: { id: 'u2', email: 'other@example.com' } } })
-    expect(await saveHintFeedbackAction(INPUT)).toEqual({ ok: false, error: 'auth' })
+    expect(await saveHintFeedbackAction(INPUT)).toEqual({ ok: false, error: 'auth', signedOut: true })
     getUser.mockResolvedValue({ data: { user: null } })
-    expect(await saveHintFeedbackAction(INPUT)).toEqual({ ok: false, error: 'auth' })
+    expect(await saveHintFeedbackAction(INPUT)).toEqual({ ok: false, error: 'auth', signedOut: true })
     expect(insert).not.toHaveBeenCalled()
   })
 
   it('rejects invalid input', async () => {
-    expect(await saveHintFeedbackAction({ ...INPUT, reasons: [] })).toEqual({ ok: false, error: 'invalid' })
-    expect(await saveHintFeedbackAction({ ...INPUT, reasons: ['nope'] })).toEqual({ ok: false, error: 'invalid' })
-    expect(await saveHintFeedbackAction({ ...INPUT, correctArea: 'not_an_area' })).toEqual({ ok: false, error: 'invalid' })
-    expect(await saveHintFeedbackAction('x')).toEqual({ ok: false, error: 'invalid' })
+    expect(await saveHintFeedbackAction({ ...INPUT, reasons: [] })).toEqual({ ok: false, error: 'invalid', fields: ['reasons'] })
+    expect(await saveHintFeedbackAction({ ...INPUT, reasons: ['nope'] })).toEqual({ ok: false, error: 'invalid', fields: ['reasons.0'] })
+    expect(await saveHintFeedbackAction({ ...INPUT, correctArea: 'not_an_area' })).toEqual({
+      ok: false,
+      error: 'invalid',
+      fields: ['correctArea'],
+    })
+    const bare = await saveHintFeedbackAction('x')
+    expect(bare).toMatchObject({ ok: false, error: 'invalid' })
+    expect(bare).toHaveProperty('fields')
     expect(insert).not.toHaveBeenCalled()
   })
 
   it('never throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     insert.mockResolvedValue({ error: { message: 'rls' } })
     expect(await saveHintFeedbackAction(INPUT)).toEqual({ ok: false, error: 'failed' })
     getUser.mockRejectedValue(new Error('cookies'))

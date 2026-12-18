@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<title>Priority Cheat Sheet — SQL, Triggers, Procedures &amp; Best Practices</title>
+<link rel="canonical" href="https://priority.ninja/priority-cheat-sheet" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Priority Ninja" />
+<meta property="og:title" content="Priority Cheat Sheet — SQL, Triggers, Procedures &amp; Best Practices" />
+<script>window.dataLayer = window.dataLayer || [];</script>
+</head>
+<body>
+<header class="pn-header" dir="ltr">
+  <div class="pn-header__inner">
+    <a class="pn-logo" href="/" aria-label="Priority Ninja — Home">Priority Ninja</a>
+    <nav class="pn-nav" id="pn-nav" aria-label="Main">
+      <ul class="pn-nav__list">
+        <li><a class="pn-nav__link" href="/priority-cheat-sheet" aria-current="page">Cheat Sheet</a></li>
+        <li><a class="pn-nav__link" href="/ninja-api-toolbox">API Toolbox</a></li>
+        <li><a class="pn-nav__link" href="/download">Download</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main role="main" class="pn-main">
+  <div class="pn-container pn-docs">
+<header class="pn-page-head">
+    <div class="PN-H1">Developer reference</div>
+    <h1>Priority Software Developer Cheat Sheet</h1>
+    <p class="pn-page-head__lead">SQL functions, variables, triggers, procedures, snippets and best practices — ready to copy.</p>
+</header>
+
+<!-- SECTION 1 -->
+<details id="sec1" class="response">
+    <summary>SQL System Functions</summary>
+    <p>Priority exposes built‑in SQL functions prefixed with <code>SQL.</code>. These return system values usable in triggers, procedures, and reports.</p>
+    <ul>
+        <li><code>SQL.DATE</code> — current date &amp; time</li>
+        <li><code>SQL.DATE8</code> — current date only</li>
+        <li><code>SQL.USER</code> — internal user ID</li>
+        <li><code>SQL.ENV</code> — current company</li>
+        <li><code>SQL.TMPFILE</code> — path to temp file</li>
+    </ul>
+    <pre><code>SELECT SQL.DATE, SQL.USER
+INTO :now, :usr
+FROM DUMMY;</code></pre>
+</details>
+
+<!-- SECTION 2 -->
+<details id="sec2" class="response">
+    <summary>SQL Variables</summary>
+    <p>Variables begin with <code>:</code> and can be form variables, parameters, or system variables.</p>
+    <ul>
+        <li><code>:RETVAL</code> — return value of last query</li>
+        <li><code>:SCRLINE</code> — current form line</li>
+        <li><code>:SQL.NET</code> — 0 = Windows, 1 = Web</li>
+    </ul>
+</details>
+
+<nav class="toc">
+    <strong>Cheat Sheet</strong>
+    <a href="#sec1" class="toc-link">SQL System Functions</a>
+    <a href="#sec2" class="toc-link">SQL Variables</a>
+</nav>
+  </div>
+</main>
+<footer class="pn-footer">
+  <div class="pn-footer__inner">
+    <p class="pn-footer__legal">&copy; 2026 - priority.ninja — Content created by developers, for developers.</p>
+    <a href="/Terms-of-Use">Terms of Use</a>
+  </div>
+</footer>
+<script src="/js/site.js"></script>
+</body>
+</html>

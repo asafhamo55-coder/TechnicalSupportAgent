@@ -13,7 +13,9 @@ const field = 'flex flex-col gap-1.5 text-sm font-medium text-foreground'
 
 export function SetPasswordForm() {
   const t = useTranslations('account')
-  const [state, action, pending] = useActionState<SetPasswordState, FormData>(setPassword, { status: 'idle' })
+  const [state, action, pending] = useActionState<SetPasswordState, FormData>(setPassword, {})
+  const failed = state.ok === false ? state : null
+  const mismatch = failed?.error === 'invalid' && failed.fields.includes('confirm') && !failed.fields.includes('password')
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className={field}>
@@ -28,11 +30,11 @@ export function SetPasswordForm() {
       <Button type="submit" size="lg" loading={pending}>
         {t('save')}
       </Button>
-      {state.status === 'saved' && <Alert variant="success">{t('saved')}</Alert>}
-      {state.status === 'short' && <Alert variant="error">{t('rule', { n: MIN_PASSWORD_LENGTH })}</Alert>}
-      {state.status === 'mismatch' && <Alert variant="error">{t('mismatch')}</Alert>}
-      {state.status === 'error' && <Alert variant="error">{t('error')}</Alert>}
-      {state.status === 'signedOut' && <SignInExpired />}
+      {state.ok === true && <Alert variant="success">{t('saved')}</Alert>}
+      {failed?.error === 'invalid' && !mismatch && <Alert variant="error">{t('rule', { n: MIN_PASSWORD_LENGTH })}</Alert>}
+      {mismatch && <Alert variant="error">{t('mismatch')}</Alert>}
+      {failed?.error === 'failed' && <Alert variant="error">{t('error')}</Alert>}
+      {failed?.error === 'auth' && <SignInExpired />}
     </form>
   )
 }

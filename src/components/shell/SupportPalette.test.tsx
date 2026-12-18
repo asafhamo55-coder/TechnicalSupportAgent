@@ -49,6 +49,7 @@ test('lists actions, destinations and preferences in Hebrew', () => {
 
 test('filters commands as you type, and searches cases and knowledge on the server', async () => {
   search.mockResolvedValue({
+    ok: true,
     cases: [{ id: 'c1', title: 'מדפסת לא מדפיסה', status: 'open', createdAt: '2026-12-01T10:00:00Z' }],
     knowledge: [{ id: 'k1', title: 'הגדרת מדפסת', sourceUrl: 'https://example.com/printer', caseId: null }],
   })
@@ -67,15 +68,25 @@ test('filters commands as you type, and searches cases and knowledge on the serv
 })
 
 test('English synonyms find Hebrew commands', () => {
-  search.mockResolvedValue({ cases: [], knowledge: [] })
+  search.mockResolvedValue({ ok: true, cases: [], knowledge: [] })
   open('he')
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'knowledge' } })
   expect(options()).toEqual([expect.stringMatching(/^ידע/)])
 })
 
 test('a signed-out search says so instead of "no results"', async () => {
-  search.mockResolvedValue({ signedOut: true })
+  search.mockResolvedValue({ ok: false, error: 'auth', signedOut: true })
   open('en')
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'printer' } })
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Your sign-in expired'))
+})
+
+test.each([
+  ['a failed search', { ok: false, error: 'failed' }],
+  ['a failed case search', { ok: true, cases: [], knowledge: [], casesFailed: true }],
+])('%s says the search failed instead of "no results"', async (_name, result) => {
+  search.mockResolvedValue(result)
+  open('en')
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'printer' } })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent("Couldn't search right now"))
 })

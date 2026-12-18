@@ -1,8 +1,8 @@
 'use client'
 
-import { confirmAttachmentAction, prepareAttachmentUploadAction, type UploadFailure } from './actions'
+import { confirmAttachmentAction, prepareAttachmentUploadAction, type ActionFailure } from './actions'
 import type { AttachmentView } from './repo'
-import { ATTACHMENTS_BUCKET, MAX_ATTACHMENT_BYTES, scaledSize, type AcceptedImageType } from './rules'
+import { ATTACHMENTS_BUCKET, MAX_ATTACHMENT_BYTES, scaledSize, type AcceptedImageType, type RejectReason } from './rules'
 
 /** An image ready to upload: downscaled when it was very large, with its pixel size. */
 export type PreparedImage = { file: File; width?: number; height?: number }
@@ -54,7 +54,20 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
   return { file: new File([blob], renamed(file.name || 'screenshot', blob.type), { type: blob.type }), ...size }
 }
 
+/** 'signedOut': the session expired; the picker shows a sign-in-again link. */
+export type UploadFailure = RejectReason | 'error' | 'signedOut'
+
 export type UploadResult = { ok: true; attachment: AttachmentView } | { ok: false; reason: UploadFailure }
+
+/** The picker's reason for an action failure. 'type' only when the failing field is the mime type. */
+function uploadFailure(f: ActionFailure): UploadFailure {
+  if (f.error === 'auth') return 'signedOut'
+  if (f.error !== 'invalid') return 'error'
+  if (f.fields.includes('mime')) return 'type'
+  if (f.fields.includes('size')) return 'size'
+  if (f.fields.includes('count')) return 'count'
+  return 'error'
+}
 
 /** Uploads one prepared image to the case: signed upload token, direct upload, then the row. */
 export async function uploadAttachment(caseId: string, img: PreparedImage): Promise<UploadResult> {
@@ -67,12 +80,13 @@ export async function uploadAttachment(caseId: string, img: PreparedImage): Prom
     height: img.height,
   }
   const ticket = await prepareAttachmentUploadAction(meta)
-  if (!ticket.ok) return ticket
+  if (!ticket.ok) return { ok: false, reason: uploadFailure(ticket) }
   // Loaded on first upload, not with the page: the Supabase client is the biggest thing in the bundle.
   const { createBrowserClient } = await import('@/lib/supabase/browser')
   const { error } = await createBrowserClient()
     .storage.from(ATTACHMENTS_BUCKET)
     .uploadToSignedUrl(ticket.path, ticket.token, img.file, { contentType: img.file.type })
   if (error) return { ok: false, reason: 'error' }
-  return confirmAttachmentAction({ ...meta, path: ticket.path })
+  const done = await confirmAttachmentAction({ ...meta, path: ticket.path })
+  return done.ok ? { ok: true, attachment: done.attachment } : { ok: false, reason: uploadFailure(done) }
 }

@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { Intl } from '@/test/intl'
 
 let pathname = '/en'
@@ -103,4 +103,23 @@ test('the search button opens the command palette; hidden on the sign-in page', 
     </Intl>,
   )
   expect(screen.queryByRole('button', { name: 'חיפוש ופקודות' })).toBeNull()
+})
+
+test('signing out clears the palette recent list (P-056)', () => {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+  })
+  window.localStorage.setItem('palette:recent:v1', JSON.stringify([{ id: 'case:c1', label: 'secret title', href: '/en/cases/c1' }]))
+  render(
+    <Intl locale="en">
+      <AppHeader locale="en" />
+    </Intl>,
+  )
+  fireEvent.submit(screen.getByRole('button', { name: 'Sign out' }).closest('form')!)
+  expect(window.localStorage.getItem('palette:recent:v1')).toBeNull()
+  vi.unstubAllGlobals()
 })

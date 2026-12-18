@@ -61,7 +61,11 @@ export function CaseScreen({
   useEffect(() => {
     if (!undiagnosed) return
     let live = true
-    relatedKnowledgeAction(body).then((items) => live && setRelated(items))
+    relatedKnowledgeAction(body).then((res) => {
+      if (!live) return
+      if (res.ok) setRelated(res.items)
+      else if (res.error === 'auth') setSignedOut(true)
+    })
     return () => {
       live = false
     }
@@ -79,7 +83,9 @@ export function CaseScreen({
     start(async () => {
       applyFeedback(change)
       const res = await stepFeedbackAction({ caseId: detail.id, ...change })
-      if (res?.signedOut) setSignedOut(true)
+      // On ok:false nothing was stored: the transition ends without a refresh, so useOptimistic drops the
+      // optimistic tick and the step shows its saved state again (P-015).
+      if (!res.ok && res.error === 'auth') setSignedOut(true)
     })
 
   const openLink = (

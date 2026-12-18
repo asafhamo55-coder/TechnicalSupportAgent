@@ -29,12 +29,13 @@ export function CaseAttachments({ caseId, className }: { caseId: string; classNa
     let live = true
     const load = () =>
       listAttachmentsAction(caseId)
-        .then((views) => {
+        .then((res) => {
           if (!live) return
-          if (isSignedOut(views)) return setSignedOut(true)
+          if (isSignedOut(res)) return setSignedOut(true)
+          if (!res.ok) return setLoadFailed(true)
           setLoadFailed(false)
           // Keep in-flight and failed local items; replace the uploaded ones with fresh URLs.
-          setItems((cur) => [...views.map(fromView), ...cur.filter((i) => !i.serverId)])
+          setItems((cur) => [...res.attachments.map(fromView), ...cur.filter((i) => !i.serverId)])
         })
         .catch(() => live && setLoadFailed(true))
     void load()
@@ -87,10 +88,11 @@ export function CaseAttachments({ caseId, className }: { caseId: string; classNa
     if (!item) return
     if (item.serverId) {
       setItems((cur) => cur.map((i) => (i.key === key ? { ...i, busy: true } : i)))
-      const res: { ok: boolean; signedOut?: true } = await removeAttachmentAction(item.serverId).catch(() => ({ ok: false }))
+      // The action never rejects; the catch only covers a network failure reaching it.
+      const res = await removeAttachmentAction(item.serverId).catch(() => ({ ok: false as const, error: 'failed' as const }))
       if (!res.ok) {
         setItems((cur) => cur.map((i) => (i.key === key ? { ...i, busy: false } : i)))
-        setFailures([{ name: item.name, reason: res.signedOut ? 'signedOut' : 'error' }])
+        setFailures([{ name: item.name, reason: res.error === 'auth' ? 'signedOut' : 'error' }])
         return
       }
       router.refresh()

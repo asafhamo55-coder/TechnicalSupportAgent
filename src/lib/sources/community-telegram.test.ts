@@ -5,6 +5,7 @@ import type { KnowledgeInput } from '@/lib/knowledge/types'
 import type { CommunitySourceRepo } from './community-common'
 import {
   TELEGRAM_SOURCE_KEY,
+  fromGramMessage,
   groupThreads,
   isTelegramEnabled,
   syncTelegram,
@@ -50,6 +51,19 @@ describe('groupThreads', () => {
   test('unanswered question stays a thread with no answers; orphan replies and empty messages are dropped', () => {
     expect(byRoot(1006).answers).toEqual([])
     expect(threads.map((t) => t.rootId).sort()).toEqual([1001, 1006, 1007])
+  })
+
+  test('a reply to an orphan reply is dropped too, instead of crashing', () => {
+    const at = (id: number, replyToId: number | null): TelegramMessage => ({
+      ...messages[0],
+      id,
+      replyToId,
+      date: messages[0].date + id,
+      text: 'עדיין לא עובד אצלנו, מישהו פתר את זה?',
+    })
+    // 2001 replies to a message older than the read window; 2002 replies to 2001.
+    expect(() => groupThreads([at(2001, 1), at(2002, 2001)])).not.toThrow()
+    expect(groupThreads([at(2001, 1), at(2002, 2001)])).toEqual([])
   })
 })
 
@@ -141,5 +155,34 @@ describe('syncTelegram', () => {
     // settle window of 0.3 days before "now" contains nothing → cursor moves to the newest id
     expect(r.setCursor).toHaveBeenCalledWith({ minId: 1010 })
     expect(reader.close).not.toHaveBeenCalled() // injected readers are owned by the caller
+  })
+})
+
+describe('fromGramMessage (groups with Topics)', () => {
+  const base = { id: 8010, date: 1765000000, message: 'שאלה', senderId: { toString: () => 'u1' } }
+
+  test('a plain message inside a topic is not a reply; it belongs to the topic', () => {
+    const m = fromGramMessage({ ...base, replyTo: { forumTopic: true, replyToMsgId: 2488 } })
+    expect(m.replyToId).toBeNull()
+    expect(m.topicId).toBe(2488)
+  })
+
+  test('a real reply inside a topic keeps its reply target and topic', () => {
+    const m = fromGramMessage({ ...base, replyTo: { forumTopic: true, replyToMsgId: 8006, replyToTopId: 2488 } })
+    expect(m.replyToId).toBe(8006)
+    expect(m.topicId).toBe(2488)
+  })
+
+  test('outside topics, replies work as before', () => {
+    expect(fromGramMessage({ ...base, replyTo: { replyToMsgId: 17 } })).toMatchObject({ replyToId: 17, topicId: null })
+    expect(fromGramMessage({ ...base })).toMatchObject({ replyToId: null, topicId: null })
+  })
+
+  test('topic messages group into threads instead of being dropped as orphan replies', () => {
+    const q = fromGramMessage({ ...base, id: 9001, message: 'Why does the TTS service stop every night after the backup?', senderId: { toString: () => 'a' }, replyTo: { forumTopic: true, replyToMsgId: 2488 } })
+    const a = fromGramMessage({ ...base, id: 9002, date: base.date + 120, message: 'The backup restarts SQL Server; add a delayed restart of the TTS service after it.', senderId: { toString: () => 'b' }, replyTo: { forumTopic: true, replyToMsgId: 9001, replyToTopId: 2488 } })
+    const threads = groupThreads([q, a])
+    expect(threads).toHaveLength(1)
+    expect(threads[0].answers.map((m) => m.id)).toEqual([9002])
   })
 })

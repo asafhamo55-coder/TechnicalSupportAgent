@@ -6,7 +6,7 @@
  *
  * User-facing web sources are opt-in, because they fetch slowly:
  *   pnpm seed:knowledge --sources=release-notes,sop,priority-guru,pitronim,priority-site   (or --sources=all)
- *   more: freetech, progpitfalls, priority-forums-blog, priority-forums (Q&A topics), priority-youtube
+ *   more: freetech, progpitfalls, priority-forums-blog, priority-forums (Q&A topics), priority-youtube, priority-ninja
  *   --only-web        skip the playbook and developer portal
  *   --max-pages=N     page cap per site for this run (default: the site's own cap; release notes: 4 PDFs; sop: 3 PDFs)
  * `sop` loads Priority's SOP / user-guide PDFs (src/lib/sources/sop-catalog.ts) with their screenshots;

@@ -3,9 +3,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Intl } from '@/test/intl'
 import type { CloseDraft } from '@/lib/cases/schemas'
 
-const closeCaseAction = vi.fn<(id: string, d: CloseDraft) => Promise<{ error: string | null }>>(async () => ({ error: null }))
+import type { ActionResult } from '@/lib/cases/actions'
+
+const closeCaseAction = vi.fn<(id: string, d: CloseDraft) => Promise<ActionResult>>(async () => ({ ok: true }))
 vi.mock('@/lib/cases/actions', () => ({ closeCaseAction: (id: string, d: CloseDraft) => closeCaseAction(id, d) }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => '/en/cases/c1' }))
 
 const { CloseCaseSheet } = await import('./CloseCaseSheet')
 
@@ -64,4 +66,21 @@ test('opening refills the form from the latest pre-fill (steps ticked after the 
   )
   fireEvent.click(screen.getByRole('button', { name: 'Close case' }))
   expect(screen.getByLabelText('Fix that worked')).toHaveValue('Restart TTS')
+})
+
+test('a failed close keeps the form open with its draft and shows an error; an expired session asks to sign in', async () => {
+  closeCaseAction.mockResolvedValueOnce({ ok: false, error: 'failed' })
+  open()
+  fireEvent.change(screen.getByLabelText('Cause test (how to confirm it)'), { target: { value: 'Typed draft' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save and close' }))
+  await waitFor(() => expect(screen.getByText('Could not close: failed')).toBeInTheDocument())
+  expect(screen.getByLabelText('Cause test (how to confirm it)')).toHaveValue('Typed draft')
+
+  closeCaseAction.mockResolvedValueOnce({ ok: false, error: 'invalid', fields: ['category'] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Save and close' }))
+  await waitFor(() => expect(screen.getByText('Could not close: category')).toBeInTheDocument())
+
+  closeCaseAction.mockResolvedValueOnce({ ok: false, error: 'auth', signedOut: true })
+  fireEvent.click(await screen.findByRole('button', { name: 'Save and close' }))
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Sign in again' })).toBeInTheDocument())
 })

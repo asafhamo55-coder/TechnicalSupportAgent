@@ -145,6 +145,26 @@ export const SITES: SiteConfig[] = [
     minIntervalMs: 4000,
     refreshDays: 180,
   },
+  {
+    // Priority Ninja, an independent Priority developer's site: a developer cheat sheet in English and Hebrew
+    // (SQL.* system values, :RETVAL / :SQL.NET and other variables, triggers, procedure steps, cursor and
+    // LINK/UNLINK snippets, naming rules). robots.txt allows all; the sitemap has no lastmod.
+    // The rest is interactive tools (API toolbox), a desktop-agent download, about and legal pages: left out by
+    // path, so a reference page added later is picked up without a config change.
+    key: 'priority-ninja',
+    name: 'Priority Ninja developer cheat sheet',
+    trustTier: 'community',
+    sitemaps: ['https://priority.ninja/sitemap.xml'],
+    include: [/^\/(he\/)?[^/]+$/],
+    exclude: [/^\/(he\/)?(ninja-api-toolbox|download|about|privacy|terms-of-use|disclaimer|login|account|pricing|api)(\/|$)/i, /^\/he$/],
+    content: [/class="pn-container pn-docs"/, /<main\b/],
+    // The Hebrew pages carry the site's generic og:title; the h1 is used instead.
+    titleSuffix: /^פריוריטי נינג'ה - הבית של מפתחי פריוריטי$|\s+[—-]\s+Priority Ninja$/,
+    docType: () => 'dev_doc',
+    maxPagesPerRun: 10,
+    minIntervalMs: 4000,
+    refreshDays: 60,
+  },
 ]
 
 export function siteByKey(key: string): SiteConfig {

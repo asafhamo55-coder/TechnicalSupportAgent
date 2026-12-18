@@ -130,6 +130,8 @@ export function SupportPalette({
             throw new Error(t('searchFailed'))
           }
           if (isSignedOut(res)) throw new Error(t('signedOut'))
+          // A failed case search (or any other failure) keeps its old meaning: the whole search failed.
+          if (!res.ok || res.casesFailed) throw new Error(t('searchFailed'))
           return res
         },
       }),

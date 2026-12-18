@@ -3,9 +3,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { Intl } from '@/test/intl'
 import type { CaseDetail } from '@/lib/cases/repo'
 
-const related = vi.fn(async (_text: string) => [])
+const related = vi.fn(async (_text: string) => ({ ok: true as const, items: [] }))
 vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: (t: string) => related(t) }))
-vi.mock('@/lib/cases/actions', () => ({ stepFeedbackAction: vi.fn(), closeCaseAction: vi.fn() }))
+const stepFeedback = vi.fn<(input: unknown) => Promise<{ ok: true } | { ok: false; error: 'failed' }>>(async () => ({ ok: true }))
+vi.mock('@/lib/cases/actions', () => ({ stepFeedbackAction: (i: unknown) => stepFeedback(i), closeCaseAction: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 
 const { CaseScreen } = await import('./CaseScreen')
@@ -119,4 +120,18 @@ test('a resolved case confirms the fix was saved', () => {
     </Intl>,
   )
   expect(screen.getByText(/Fix saved/)).toBeInTheDocument()
+})
+
+test('a step tick that fails to save is rolled back', async () => {
+  stepFeedback.mockResolvedValueOnce({ ok: false, error: 'failed' })
+  const d = diagnosed('open')
+  d.diagnosis!.result.causes[0].fix = [step('Switch to OAuth')]
+  render(
+    <Intl locale="en">
+      <CaseScreen detail={d} />
+    </Intl>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Step 1: Not tried. Tap to change.' }))
+  await waitFor(() => expect(stepFeedback).toHaveBeenCalledWith({ caseId: 'c1', causeIndex: 0, stepIndex: 0, outcome: 'tried' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Step 1: Not tried. Tap to change.' })).toBeInTheDocument())
 })

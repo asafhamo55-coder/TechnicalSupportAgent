@@ -59,8 +59,10 @@ export function CloseCaseSheet({
   const submit = () =>
     start(async () => {
       const res = await closeCaseAction(caseId, draft)
-      if (res.signedOut) return setSignedOut(true)
-      if (res.error) return setError(res.error)
+      if (!res.ok) {
+        if (res.error === 'auth') return setSignedOut(true)
+        return setError(res.error === 'invalid' ? res.fields.join(', ') : res.error)
+      }
       setOpen(false)
       router.refresh()
     })

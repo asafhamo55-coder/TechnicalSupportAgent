@@ -5,8 +5,8 @@ import { Intl } from '@/test/intl'
 vi.mock('@/lib/cases/actions', () => ({ createCaseAction: vi.fn(async () => ({})), createCaseForClaudeAction: vi.fn() }))
 const push = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh: vi.fn() }), usePathname: () => '/en/cases/new' }))
-vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => []) }))
-vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, reason: 'no_key' })) }))
+vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => ({ ok: true, items: [] })) }))
+vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, error: 'failed' })) }))
 vi.mock('@/lib/attachments/actions', () => ({
   listAttachmentsAction: vi.fn(async () => []),
   removeAttachmentAction: vi.fn(async () => ({ ok: true })),
@@ -113,7 +113,7 @@ test('clipboardImages names pasted screenshots and ignores non-images', () => {
 
 test('"Create case" with screenshots creates the case, uploads them, then opens the case', async () => {
   const actions = await import('@/lib/cases/actions')
-  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ caseId: 'c-7', locale: 'en' })
+  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ ok: true, caseId: 'c-7', locale: 'en' })
   render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
   fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: 'Invoices stopped sending by mail, error 535 5.7.3' } })
   await act(async () => {
@@ -165,7 +165,7 @@ test('the "Opens in Claude" hint belongs to the Analyze in Claude button only', 
 
 test('an expired session while creating the case shows "sign in again" instead of crashing', async () => {
   const actions = await import('@/lib/cases/actions')
-  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ signedOut: true })
+  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ ok: false, error: 'auth', signedOut: true })
   render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
   fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: 'Invoices stopped sending by mail, error 535 5.7.3' } })
   await act(async () => {

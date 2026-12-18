@@ -10,7 +10,7 @@ import { Card } from '@/ui/components/Card'
 import { ChevronDown, SendHorizontal, Sparkles } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { claudeUrl } from '@/lib/cases/claude-link'
-import { createCaseAction, createCaseForClaudeAction, type CreateCaseState } from '@/lib/cases/actions'
+import { createCaseAction, createCaseForClaudeAction, type CreateCaseState, type ActionResult } from '@/lib/cases/actions'
 import { relatedKnowledgeAction } from '@/lib/assist/actions'
 import type { RetrievedItem } from '@/lib/knowledge/types'
 import { analyzeTicketAction } from '@/lib/assist/analyze-action'
@@ -33,6 +33,11 @@ const select =
  * `aiEnabled`: whether live AI analysis is configured (ANTHROPIC_API_KEY on the server). When it is
  * off the panel shows quick hints only, never an "unavailable" notice.
  */
+/** What the "Please check" alert names for a failed create: the invalid fields, or the failure code. */
+function failureText(res: Exclude<ActionResult, { ok: true }>): string {
+  return res.error === 'invalid' ? res.fields.join(', ') : res.error
+}
+
 export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en'; aiEnabled?: boolean }) {
   const t = useTranslations('newTicket')
   const [state, action, pending] = useActionState<CreateCaseState, FormData>(createCaseAction, {})
@@ -41,6 +46,9 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
   const [opening, setOpening] = useState(false)
   const [claudeError, setClaudeError] = useState<string | null>(null)
   const [signedOut, setSignedOut] = useState(false)
+  const formFailed = 'ok' in state && !state.ok ? state : null
+  const formSignedOut = formFailed?.error === 'auth'
+  const formError = formFailed && formFailed.error !== 'auth' ? failureText(formFailed) : null
   // Screenshots picked before the case exists stay in the browser and are uploaded right after the
   // case is created (by either button), before Claude or the case page opens.
   const attachments = usePendingAttachments()
@@ -55,16 +63,16 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
     setClaudeError(null)
     setSignedOut(false)
     const res = await createCaseForClaudeAction(new FormData(form))
-    if ('signedOut' in res) {
+    if (!res.ok && res.error === 'auth') {
       setOpening(false)
       tab?.close()
       setSignedOut(true)
       return
     }
-    if ('error' in res) {
+    if (!res.ok) {
       setOpening(false)
       tab?.close()
-      setClaudeError(res.error)
+      setClaudeError(failureText(res))
       return
     }
     const uploaded = await attachments.uploadAll(res.caseId)
@@ -81,14 +89,14 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
     setClaudeError(null)
     setSignedOut(false)
     const res = await createCaseForClaudeAction(new FormData(e.currentTarget))
-    if ('signedOut' in res) {
+    if (!res.ok && res.error === 'auth') {
       setSaving(false)
       setSignedOut(true)
       return
     }
-    if ('error' in res) {
+    if (!res.ok) {
       setSaving(false)
-      setClaudeError(res.error)
+      setClaudeError(failureText(res))
       return
     }
     await attachments.uploadAll(res.caseId)
@@ -109,8 +117,10 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
     if (text.trim().length < 15) return setRelated([])
     let live = true
     const id = setTimeout(async () => {
-      const items = await relatedKnowledgeAction(text)
-      if (live) setRelated(items)
+      const res = await relatedKnowledgeAction(text)
+      if (!live) return
+      if (res.ok) setRelated(res.items)
+      else if (res.error === 'auth') setSignedOut(true)
     }, SEARCH_DEBOUNCE_MS)
     return () => {
       live = false
@@ -137,10 +147,16 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
       setAnalysis({ status: 'loading' })
       let next: AnalysisState
       try {
-        const res = await analyzeTicketAction(key, locale)
-        next = res.ok
-          ? { status: 'ready', data: res.analysis, sources: res.sources }
-          : { status: res.reason === 'no_key' ? 'off' : 'failed' }
+        const res = await analyzeTicketAction({ text: key, locale })
+        if (!res.ok && res.error === 'auth') {
+          // Expired session: show the sign-in-again prompt and don't cache, so the same text re-runs
+          // once the user is back. "AI is off" is known up front from `aiEnabled`.
+          inFlight.current.delete(key)
+          setSignedOut(true)
+          if (current.current === key) setAnalysis({ status: 'idle' })
+          return
+        }
+        next = res.ok ? { status: 'ready', data: res.analysis, sources: res.sources } : { status: 'failed' }
       } catch {
         next = { status: 'failed' }
       }
@@ -226,8 +242,8 @@ export function NewTicketForm({ locale, aiEnabled = true }: { locale: 'he' | 'en
                 </label>
               </div>
             </details>
-            {(state.error || claudeError) && <Alert variant="error">{t('invalid', { fields: state.error ?? claudeError ?? '' })}</Alert>}
-            {(state.signedOut || signedOut) && <SignInExpired />}
+            {(formError || claudeError) && <Alert variant="error">{t('invalid', { fields: formError ?? claudeError ?? '' })}</Alert>}
+            {(formSignedOut || signedOut) && <SignInExpired />}
             {/* The hint belongs to "Analyze in Claude" only: it sits right under that button and is its
                 accessible description. "Create case" stays the primary action, last in reading order. */}
             <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-start sm:justify-end">

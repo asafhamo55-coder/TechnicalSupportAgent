@@ -5,9 +5,9 @@ import type { LiveAnalysis } from '@/lib/assist/analysis-schema'
 
 vi.mock('@/lib/cases/actions', () => ({ createCaseAction: vi.fn(async () => ({})), createCaseForClaudeAction: vi.fn() }))
 const push = vi.fn()
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
-vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => []) }))
-vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, reason: 'no_key' })) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/en/cases/new' }))
+vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: vi.fn(async () => ({ ok: true, items: [] })) }))
+vi.mock('@/lib/assist/analyze-action', () => ({ analyzeTicketAction: vi.fn(async () => ({ ok: false, error: 'failed' })) }))
 const { NewTicketForm } = await import('./NewTicketForm')
 const { analyzeTicketAction } = await import('@/lib/assist/analyze-action')
 const analyze = vi.mocked(analyzeTicketAction)
@@ -65,7 +65,7 @@ describe('live AI analysis', () => {
     expect(analyze).not.toHaveBeenCalled()
     await act(async () => vi.advanceTimersByTime(1))
     expect(analyze).toHaveBeenCalledTimes(1)
-    expect(analyze).toHaveBeenCalledWith(TEXT_A, 'en')
+    expect(analyze).toHaveBeenCalledWith({ text: TEXT_A, locale: 'en' })
     expect(screen.getByText('Reply A')).toBeInTheDocument()
 
     // Same text again (only trailing whitespace differs): no second call.
@@ -86,7 +86,9 @@ describe('live AI analysis', () => {
   test('ignores a stale response that arrives after a newer one', async () => {
     type Result = Awaited<ReturnType<typeof analyzeTicketAction>>
     const pending: Record<string, (r: Result) => void> = {}
-    analyze.mockImplementation((text: string) => new Promise<Result>((resolve) => (pending[text] = resolve)))
+    analyze.mockImplementation(
+      (input: unknown) => new Promise<Result>((resolve) => (pending[(input as { text: string }).text] = resolve)),
+    )
     render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
     const body = screen.getByLabelText('Describe the problem')
 
@@ -104,7 +106,7 @@ describe('live AI analysis', () => {
   })
 
   test('a failed analysis keeps the rules guidance and shows a subtle note', async () => {
-    analyze.mockResolvedValue({ ok: false, reason: 'error' })
+    analyze.mockResolvedValue({ ok: false, error: 'failed' })
     render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
     fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
     await act(async () => vi.advanceTimersByTime(1500))
@@ -112,13 +114,14 @@ describe('live AI analysis', () => {
     expect(screen.getByRole('heading', { level: 3, name: '1. Reproduce the issue' })).toBeInTheDocument()
   })
 
-  test('no API key on the server: quick hints, not "unavailable"', async () => {
-    analyze.mockResolvedValue({ ok: false, reason: 'no_key' })
+  test('an expired session shows the sign-in-again prompt, not "unavailable"', async () => {
+    analyze.mockResolvedValue({ ok: false, error: 'auth', signedOut: true })
     render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
     fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: TEXT_A } })
     await act(async () => vi.advanceTimersByTime(1500))
-    expect(screen.getByText('Quick hints — for a full diagnosis, analyze in Claude')).toBeInTheDocument()
+    expect(screen.getByText('Your sign-in expired — sign in again')).toBeInTheDocument()
     expect(screen.queryByText(/isn.t available/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   test('AI switched off (aiEnabled=false): no analysis call, quick hints straight away', async () => {
@@ -136,7 +139,7 @@ test('"Analyze in Claude" saves the case, opens Claude on it in a new tab, and g
   const tab = { location: { href: '' }, close: vi.fn() }
   const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window)
   const actions = await import('@/lib/cases/actions')
-  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ caseId: 'c-42', locale: 'en' })
+  vi.mocked(actions.createCaseForClaudeAction).mockResolvedValue({ ok: true, caseId: 'c-42', locale: 'en' })
   render(<Intl locale="en"><NewTicketForm locale="en" /></Intl>)
   fireEvent.change(screen.getByLabelText('Describe the problem'), { target: { value: 'Invoices stopped sending by mail, error 535 5.7.3' } })
   fireEvent.click(screen.getByRole('button', { name: /Analyze in Claude/ }))

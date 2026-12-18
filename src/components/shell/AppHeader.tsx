@@ -9,6 +9,16 @@ import { cn } from '@/ui/lib/cn'
 import { openPalette, useModKeyLabel } from './palette-events'
 import { ThemeToggle } from './ThemeToggle'
 import { signOutAction } from './sign-out'
+import { RECENT_KEY } from './palette-model'
+
+/** P-056: the palette's recent list holds case titles, so it must not outlive the session. */
+export function clearRecent() {
+  try {
+    window.localStorage.removeItem(RECENT_KEY)
+  } catch {
+    // Storage disabled: nothing was persisted.
+  }
+}
 
 type NavKey = 'home' | 'newTicket' | 'cases' | 'knowledge' | 'account'
 
@@ -138,7 +148,7 @@ export function AppHeader({ locale }: { locale: 'he' | 'en' }) {
             </Suspense>
             <ThemeToggle />
             {signedInArea && (
-              <form action={signOutAction}>
+              <form action={signOutAction} onSubmit={clearRecent}>
                 <input type="hidden" name="locale" value={locale} />
                 <button
                   type="submit"

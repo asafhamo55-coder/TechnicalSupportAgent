@@ -278,19 +278,20 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
   },
   api: {
     meaning: q(
-      'Another system talks to Priority through its API. The HTTP code says why it fails: 401 is wrong login details, 403 is no permission, 429 is too many calls too fast, 5xx is an error inside Priority.',
-      'מערכת אחרת מדברת עם Priority דרך ה-API. קוד ה-HTTP אומר למה זה נכשל: 401 פרטי התחברות שגויים, 403 אין הרשאה, 429 יותר מדי בקשות מהר מדי, 5xx שגיאה בתוך Priority.',
+      'Another system talks to Priority through its API. The HTTP code and the response text say why it fails: 400 is Priority refusing the request with a message (bad data, or a user or licence setup), 401 is wrong login details, 403 is no permission, 429 is too many calls too fast, 5xx is an error inside Priority.',
+      'מערכת אחרת מדברת עם Priority דרך ה-API. קוד ה-HTTP וטקסט התשובה אומרים למה זה נכשל: 400 Priority דוחה את הבקשה עם הודעה (נתונים שגויים, או הגדרת משתמש או רישיון), 401 פרטי התחברות שגויים, 403 אין הרשאה, 429 יותר מדי בקשות מהר מדי, 5xx שגיאה בתוך Priority.',
     ),
     reproduce: [
       q('Repeat the same request (endpoint, method, authentication) in a tool like Postman and capture the status and response body.', 'חזור על אותה בקשה (endpoint, שיטה, אימות) בכלי כמו Postman ותעד את הסטטוס ואת גוף התשובה.'),
     ],
     questions: [
-      q('Which endpoint, which HTTP status (401 / 403 / 429) and which authentication (basic, PAT, OAuth)?', 'איזה endpoint, איזה סטטוס HTTP (401 / 403 / 429) ואיזה אימות (basic, PAT, OAuth)?'),
+      q('Which endpoint and which authentication (basic, PAT, OAuth)?', 'איזה endpoint ואיזה אימות (basic, PAT, OAuth)?'),
+      qa('error', 'What HTTP status and response text does one failing call return?', 'איזה סטטוס HTTP וטקסט תשובה מחזירה קריאה אחת שנכשלה?'),
       q('Is the user defined as an API user with an API licence?', 'האם המשתמש מוגדר כמשתמש API עם רישיון API?'),
       q('Did the API user’s password or token change, or did call volume grow recently?', 'האם הסיסמה או הטוקן של משתמש ה-API השתנו, או שכמות הבקשות גדלה לאחרונה?'),
     ],
     checks: [
-      q('Ask the developer for the exact HTTP status code and the response text of one failing call.', 'בקש מהמפתח את קוד ה-HTTP המדויק ואת טקסט התשובה של קריאה אחת שנכשלה.'),
+      qa('error', 'Ask the developer for the exact HTTP status code and the response text of one failing call.', 'בקש מהמפתח את קוד ה-HTTP המדויק ואת טקסט התשובה של קריאה אחת שנכשלה.'),
       q('In the Users form, open the API user and check it is active, not locked, and has an API licence.', 'במסך המשתמשים, פתח את משתמש ה-API ובדוק שהוא פעיל, לא נעול, ויש לו רישיון API.'),
       q('If it is 429 or many 401s in a row, ask them to slow down and retry with a pause, and to move from basic auth to a personal access token (PAT).', 'אם זה 429 או הרבה 401 ברצף, בקש מהם להאט ולנסות שוב עם השהיה, ולעבור מאימות basic לטוקן אישי (PAT).'),
     ],
@@ -570,6 +571,49 @@ const PARITY: Pick<Entry, 'meaning' | 'checks' | 'reproduce'> = {
   ],
 }
 
+/**
+ * An API call refused for the calling user's licence type ("API cannot be run under the licence type of the
+ * current user"). Priority knew the user; the user is not licensed for the API. A setup question for the
+ * system manager, not a seat count (Licensing) and not a data error.
+ */
+const API_LICENCE: Entry = {
+  meaning: q(
+    'Priority refused the API call because of the licence type of the user the integration logs in with: Priority knows the user, but that user is not licensed to use the API. It is a user or licence setup question, not a data error or a bug in the integration.',
+    'Priority דחתה את קריאת ה-API בגלל סוג הרישיון של המשתמש שהממשק מתחבר איתו: המשתמש מוכר ל-Priority, אבל אין לו רישיון לשימוש ב-API. זו שאלה של הגדרת משתמש או רישיון, לא שגיאת נתונים ולא באג בממשק.',
+  ),
+  reproduce: [
+    q('Send one simple call (for example serviceRoot/GetLoginName) with the same login as the integration, and note the status and the full response text.', 'שלח קריאה פשוטה אחת (למשל serviceRoot/GetLoginName) עם אותם פרטי התחברות של הממשק, ורשום את הסטטוס ואת טקסט התשובה המלא.'),
+  ],
+  questions: [
+    q('Which Priority user does the integration log in with (API User Name or a personal access token), and was it created for the integration or is it a person’s user?', 'עם איזה משתמש Priority הממשק מתחבר (API User Name או טוקן אישי), והאם הוא נפתח במיוחד לממשק או שזה משתמש של עובד?'),
+    q('Did it ever work with this user? If yes, what changed (user replaced, licence changed, a new integration or app added)?', 'האם זה עבד פעם עם המשתמש הזה? אם כן, מה השתנה (הוחלף משתמש, שונה רישיון, נוסף ממשק או אפליקציה חדשה)?'),
+    q('Does the integration send X-App-Id / X-App-Key headers (a per-application licence)?', 'האם הממשק שולח כותרות X-App-Id / X-App-Key (רישיון לפי אפליקציה)?'),
+  ],
+  checks: [
+    q('Find the user the integration logs in with: for Basic authentication it is the API User Name in the Personnel File form; for a token, the user that owns it in REST Interface Access Tokens.', 'מצא את המשתמש שהממשק מתחבר איתו: באימות Basic זה ה-API User Name במסך Personnel File (כרטיס עובד); בטוקן, המשתמש שהטוקן שייך לו במסך REST Interface Access Tokens.'),
+    q('Ask the system manager to check that this user is defined as an API user and that its licence type allows the API; compare with a user whose API calls work.', 'בקש ממנהל המערכת לבדוק שהמשתמש הזה מוגדר כמשתמש API ושסוג הרישיון שלו מאפשר API; השווה למשתמש שקריאות ה-API שלו עובדות.'),
+    q('If the setup looks right, or more API licences are needed, the system manager contacts Priority Customer Relations: licence questions go there.', 'אם ההגדרה נראית תקינה, או שנדרשים רישיונות API נוספים, מנהל המערכת פונה לקשרי לקוחות של Priority: שאלות רישיון מטופלות שם.'),
+  ],
+}
+
+const API_LICENCE_MESSAGE = /licen[cs]e|רי?שיון/i
+
+/**
+ * The playbooks for these areas, in order. An API call refused for the user's licence type gets its own
+ * playbook and drops Licensing (seat counts, old sessions), which does not apply to it.
+ */
+export function entriesFor(categories: TaxonomyKey[], facts: TicketFacts | undefined): Entry[] {
+  const apiLicence = categories.includes('api') && Boolean(facts?.messages.some((m) => /api/i.test(m) && API_LICENCE_MESSAGE.test(m)))
+  return categories
+    .filter((c) => !(apiLicence && c === 'licensing'))
+    .map((c) =>
+      c === 'api' && apiLicence ? API_LICENCE : c === 'web_interface' && facts?.shape === 'client_parity' ? { ...GUIDANCE[c], ...PARITY } : GUIDANCE[c],
+    )
+}
+
+// An integration's calls do not go through the web or Windows client: that question does not apply.
+const NO_CLIENT_QUESTION: TaxonomyKey[] = ['api']
+
 const MAX_QUESTIONS = 6
 const MAX_CHECKS = 3
 const MAX_REPRODUCE = 4
@@ -599,8 +643,9 @@ export function getGuidance(
   locale: 'he' | 'en',
   facts?: TicketFacts,
 ): { meaning: string | null; reproduce: string[]; questions: string[]; checks: string[] } {
-  const entries = categories.map((c) => (c === 'web_interface' && facts?.shape === 'client_parity' ? { ...GUIDANCE[c], ...PARITY } : GUIDANCE[c]))
+  const entries = entriesFor(categories, facts)
   const answered = alreadyAnswered(facts)
+  if (categories[0] && NO_CLIENT_QUESTION.includes(categories[0])) answered.add(1)
   const open = (t: Text) => !isCovered(t.askedFor, facts)
   // Keep room for the two basic questions (version/deployment, interface) whatever the area.
   const specific = [

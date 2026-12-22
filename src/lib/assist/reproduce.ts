@@ -1,5 +1,5 @@
 import type { TaxonomyKey } from '@/lib/ai/schemas'
-import { GENERIC_REPRODUCE, GUIDANCE, isCovered } from './guidance'
+import { entriesFor, GENERIC_REPRODUCE, isCovered } from './guidance'
 import type { DocumentKind, TicketFacts } from './facts'
 
 type Locale = 'he' | 'en'
@@ -86,8 +86,8 @@ export function buildReproduce(categories: TaxonomyKey[], facts: TicketFacts, lo
     )
   }
 
-  const area = categories
-    .flatMap((c) => GUIDANCE[c].reproduce)
+  const area = entriesFor(categories, facts)
+    .flatMap((e) => e.reproduce)
     .filter((t) => !isCovered(t.askedFor, facts))
     .map((t) => step(t[locale].replaceAll('{doc}', doc)))
     .filter((t) => !(p && COVERED_BY_PARTIAL.test(t.text)))

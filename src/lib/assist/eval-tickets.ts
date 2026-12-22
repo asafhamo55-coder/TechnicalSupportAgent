@@ -114,6 +114,12 @@ export const EVAL_TICKETS: EvalTicket[] = [
   t('macro-web-he', 'extra', 'web_interface', 'אחרי המעבר לממשק ה-Web המקרו שהקלטנו לא רץ בכלל. בממשק החלונאי הוא עבד בלי בעיה.'),
   t('macro-privilege-he', 'extra', 'privileges', "מקרו שהקלטנו בממשק Windows נעצר באמצע עם הודעה 'אין הרשאה למסך הזמנות'. אצל המנהל הוא רץ עד הסוף."),
 
+  // --- real ticket 5 (anonymised): every API call returns 400 "API cannot run under the current user's licence type"; plus variants ---
+  t('real-api-licence-he', 'extra', 'api', withHeader('קריאות API נכשלות בשגיאה 400', '07, ממשקים', 'הממשק שלנו מול Priority נכשל. כל קריאה ל-API מחזירה שגיאה 400 עם ההודעה: "לא ניתן להפעיל API במסגרת סוג הרשיון של המשתמש הנוכחי". גרסה 24.1.')),
+  t('api-licence-en', 'extra', 'api', 'Our integration fails: every call returns HTTP 400 with "API cannot be run under the license type of the current user". It worked until we switched it to a new user.'),
+  t('api-400-data-en', 'extra', 'api', 'Creating a sales order through the REST API returns 400 Bad Request with an InterfaceErrors message about a missing customer number.'),
+  t('qty-400-he', 'extra', 'inventory', 'אחרי ספירת מלאי הכמות של הפריט במחסן הראשי מראה 400 יחידות, אבל בפועל יש 40.', [null]),
+
   // --- holdout: written after tuning; do not add rules just to fix these ---
   t('ho-print-en', 'holdout', 'printing', 'Labels from the shipping screen print on the wrong printer since we replaced the warehouse PC. Everyone else prints fine.'),
   t('ho-bpm-he', 'holdout', 'bpm', 'כשמשנים סטטוס של קריאת שירות ל"סגורה" מקבלים הודעה שחסר שדה חובה, אבל השדה מלא.'),

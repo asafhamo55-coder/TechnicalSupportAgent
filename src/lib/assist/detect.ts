@@ -36,6 +36,11 @@ const COMPOUNDS: Signal[] = [
   // Hebrew speakers call the web client "הממשק הוובי"; that is the Web area, not Interfaces.
   s('web_interface', GENERIC, /\bweb (interface|client)\b|\bpriority web\b(?! extension)|ממשק (ה-?)?(web|וובי|ווב)/gi),
   s('interfaces', OBJECT, /\b(interface|error|load(ing)?|import)\s+(error\s+)?reports?\b|דו"?ח(ות)?\s+(ה)?(שגיאות|טעינה|הטעינה|ממשק)(\s+ה?טעינה)?/gi),
+  // An API call refused for the user's licence type is an API problem, not a seat count: the whole message
+  // is masked so its licence word does not score Licensing.
+  s('api', CODE, /\bapi\b[^.\n"]{0,60}\blicen[cs]e type\b|\blicen[cs]e type\b[^.\n"]{0,60}\bapi\b|(?<![a-z])api[^.\n"]{0,40}סוג ה?רי?שיון|סוג ה?רי?שיון[^.\n"]{0,40}api(?![a-z])/gi),
+  // HTTP 400 is only an API code with its context; a bare 400 can be anything (a quantity, an amount).
+  s('api', CODE, /\b(?:http|status(?: code)?|error)\s*400\b|\b400 bad request\b|(?:שגיאה|שגיאת|סטטוס|קוד)\s*400(?!\d)/gi),
   s('api', OBJECT, /\brest ?api\b|\bapi user\b|ממשק api/gi),
   s('email', OBJECT, /\boutlook (plugin|add-?in)\b/gi),
   s('payments', OBJECT, /\bbank (file|interface)\b|קובץ בנק/gi),

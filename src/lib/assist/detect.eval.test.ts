@@ -127,6 +127,33 @@ test("Asaf's real macro ticket: Web-vs-Windows parity, the ticket's own steps, e
   expect([g.meaning, ...g.checks].join('\n')).not.toMatch(/מטמון|חלון גלישה פרטית/)
 })
 
+test("Asaf's real API licence-type ticket: API (not a seat count), the licence-type playbook, no 401/403/429 or client questions", async () => {
+  const { buildReproduce } = await import('./reproduce')
+  for (const id of ['real-api-licence-he', 'api-licence-en']) {
+    const ticket = EVAL_TICKETS.find((x) => x.id === id)!.text
+    const a = assess(ticket)
+    expect(a, id).toMatchObject({ primary: 'api', confident: true })
+    expect(a.secondary, id).not.toBe('licensing')
+    const facts = extractTicketFacts(ticket)
+    for (const locale of ['he', 'en'] as const) {
+      const g = getGuidance(['api'], locale, facts)
+      const all = [g.meaning, ...g.questions, ...g.checks, ...g.reproduce].join('\n')
+      expect(all, id).not.toMatch(/401|403|429|Windows|מחוברים|connected/)
+      expect(g.checks.join('\n'), id).toMatch(/API User Name/)
+      // Licensing alongside (a ticket that also says "licence") must not bring back seat-count advice.
+      expect(getGuidance(['api', 'licensing'], locale, facts).checks, id).toEqual(g.checks)
+    }
+    expect(buildReproduce(['api', 'licensing'], facts, 'en').steps.join('\n'), id).not.toMatch(/same number of users/)
+  }
+})
+
+test('an API ticket that does not mention a licence keeps the general API playbook', () => {
+  const ticket = EVAL_TICKETS.find((x) => x.id === 'api-400-data-en')!.text
+  const g = getGuidance(['api'], 'en', extractTicketFacts(ticket))
+  expect(g.meaning).toMatch(/400 is Priority refusing the request/)
+  expect(g.checks.join('\n')).not.toMatch(/API User Name/)
+})
+
 test('"ממשק" alone (the user interface) never makes a confident Interfaces answer', () => {
   for (const text of ['יש בעיה בממשק, הממשק לא עובד כמו שצריך אצלנו', 'בממשק ה-Web המסך נראה אחרת מבממשק החלונאי', 'The interface is weird today for everyone'])
     expect(assess(text).primary === 'interfaces' && assess(text).confident, text).toBe(false)

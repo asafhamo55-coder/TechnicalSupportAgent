@@ -64,3 +64,18 @@ export async function loadHealth(db: SupabaseClient): Promise<HealthData> {
     partial,
   }
 }
+
+/**
+ * When Claude last called the connector, for the case page's setup banner. As the signed-in user (RLS).
+ * null = never; undefined = could not tell (e.g. migration 0009 not applied), which shows no banner.
+ */
+export async function loadConnectorLastAt(db: SupabaseClient): Promise<string | null | undefined> {
+  try {
+    const { data, error } = await db.from('health_heartbeats').select('last_at').eq('kind', 'connector').maybeSingle()
+    if (error) throw error
+    return (data?.last_at as string | undefined) ?? null
+  } catch (err) {
+    console.error('health: connector heartbeat read failed', err instanceof Error ? err.message : err)
+    return undefined
+  }
+}

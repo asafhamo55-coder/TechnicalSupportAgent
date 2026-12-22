@@ -4,6 +4,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { loadHome, type HomeData } from '@/lib/home/load'
 import type { DashItem, NextStep } from '@/lib/home/dashboard'
 import { claudeUrl } from '@/lib/cases/claude-link'
+import { OpenInClaudeLink } from '@/components/case/OpenInClaudeLink'
 import { CaseStatus } from '@/components/case/CaseStatus'
 import { HowItWorks } from '@/components/home/HowItWorks'
 import { Alert } from '@/ui/components/Alert'
@@ -169,10 +170,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: '
                       row(
                         i,
                         <Button asChild variant="secondary" className="w-full shrink-0 sm:w-auto">
-                          <a href={claudeUrl(i.id, locale)} target="_blank" rel="noopener noreferrer">
+                          <OpenInClaudeLink caseId={i.id} href={claudeUrl(i.id, locale)}>
                             <ExternalLink aria-hidden />
                             {t('openInClaude')}
-                          </a>
+                          </OpenInClaudeLink>
                         </Button>,
                       ),
                     )}

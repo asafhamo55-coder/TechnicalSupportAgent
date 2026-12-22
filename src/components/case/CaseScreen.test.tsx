@@ -6,7 +6,14 @@ import type { CaseDetail } from '@/lib/cases/repo'
 const related = vi.fn(async (_text: string) => ({ ok: true as const, items: [] }))
 vi.mock('@/lib/assist/actions', () => ({ relatedKnowledgeAction: (t: string) => related(t) }))
 const stepFeedback = vi.fn<(input: unknown) => Promise<{ ok: true } | { ok: false; error: 'failed' }>>(async () => ({ ok: true }))
-vi.mock('@/lib/cases/actions', () => ({ stepFeedbackAction: (i: unknown) => stepFeedback(i), closeCaseAction: vi.fn() }))
+const openedInClaude = vi.fn(async (id: string) => ({ ok: true as const, id }))
+vi.mock('@/lib/cases/actions', () => ({
+  stepFeedbackAction: (i: unknown) => stepFeedback(i),
+  closeCaseAction: vi.fn(),
+  openedInClaudeAction: (id: string) => openedInClaude(id),
+}))
+const connectorUrl = vi.fn(async (): Promise<{ ok: true; url: string } | { ok: false; error: 'notConfigured' }> => ({ ok: true, url: 'https://app.example/mcp/SECRET' }))
+vi.mock('@/lib/health/actions', () => ({ connectorUrlAction: () => connectorUrl() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 
 const { CaseScreen } = await import('./CaseScreen')
@@ -134,4 +141,61 @@ test('a step tick that fails to save is rolled back', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Step 1: Not tried. Tap to change.' }))
   await waitFor(() => expect(stepFeedback).toHaveBeenCalledWith({ caseId: 'c1', causeIndex: 0, stepIndex: 0, outcome: 'tried' }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Step 1: Not tried. Tap to change.' })).toBeInTheDocument())
+})
+
+test('clicking Open in Claude stamps the case as opened (the link still opens in a new tab)', () => {
+  render(<Intl locale="en"><CaseScreen detail={detail()} /></Intl>)
+  const link = screen.getByRole('link', { name: /Open in Claude/ })
+  expect(link).toHaveAttribute('target', '_blank')
+  fireEvent.click(link)
+  expect(openedInClaude).toHaveBeenCalledWith('c1')
+})
+
+const BANNER = "Claude isn't connected to the app"
+
+test('the setup banner shows its reason and steps; none without a reason or once there is a diagnosis', () => {
+  const first = render(<Intl locale="en"><CaseScreen detail={detail()} claudeSetup="never" /></Intl>)
+  const banner = screen.getByRole('region', { name: BANNER })
+  expect(within(banner).getByText(/hasn't reached this app yet/)).toBeInTheDocument()
+  expect(within(banner).getByText('Name: Priority Support Agent')).toBeInTheDocument()
+  // The secret is fetched on click, never rendered.
+  expect(document.body.innerHTML).not.toContain('SECRET')
+  first.unmount()
+
+  const second = render(<Intl locale="en"><CaseScreen detail={detail()} claudeSetup="noResponse" /></Intl>)
+  expect(screen.getByText(/more than 10 minutes ago/)).toBeInTheDocument()
+  second.unmount()
+
+  const third = render(<Intl locale="en"><CaseScreen detail={detail()} /></Intl>)
+  expect(screen.queryByRole('region', { name: BANNER })).toBeNull()
+  third.unmount()
+
+  render(<Intl locale="en"><CaseScreen detail={diagnosed('open')} claudeSetup="never" /></Intl>)
+  expect(screen.queryByRole('region', { name: BANNER })).toBeNull()
+})
+
+test('the Hebrew banner is translated', () => {
+  render(<Intl locale="he"><CaseScreen detail={{ ...detail(), locale: 'he' }} claudeSetup="never" /></Intl>)
+  expect(screen.getByRole('region', { name: 'Claude לא מחובר לאפליקציה' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'העתק את כתובת המחבר' })).toBeInTheDocument()
+})
+
+test('Copy connector URL fetches the URL from the server on click and copies it, without showing it', async () => {
+  const writeText = vi.fn(async (text: string) => void text)
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  render(<Intl locale="en"><CaseScreen detail={detail()} claudeSetup="never" /></Intl>)
+  expect(connectorUrl).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Copy connector URL' }))
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith('https://app.example/mcp/SECRET'))
+  expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+  expect(document.body.innerHTML).not.toContain('SECRET')
+})
+
+test('Copy connector URL explains when the URL is not set up', async () => {
+  connectorUrl.mockResolvedValueOnce({ ok: false, error: 'notConfigured' })
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => {}) }, configurable: true })
+  render(<Intl locale="en"><CaseScreen detail={detail()} claudeSetup="never" /></Intl>)
+  fireEvent.click(screen.getByRole('button', { name: 'Copy connector URL' }))
+  expect(await screen.findByText(/connector URL isn't set up yet/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'See the Account page' })).toHaveAttribute('href', '/en/account')
 })

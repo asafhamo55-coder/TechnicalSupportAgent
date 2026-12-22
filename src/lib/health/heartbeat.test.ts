@@ -54,3 +54,26 @@ test('registerTools reports the tool name only and still returns the result when
   expect(onCall).toHaveBeenCalledWith('get_case')
   expect(onCall.mock.calls[0]).toHaveLength(1)
 })
+
+test('registerTools never waits for the recorder, and a recorder that throws outright is ignored', async () => {
+  const handlers: Record<string, (args: unknown) => Promise<unknown>> = {}
+  const server = {
+    registerTool: (name: string, _meta: unknown, fn: (args: unknown) => Promise<unknown>) => {
+      handlers[name] = fn
+    },
+  }
+  const result = { content: [{ type: 'text' as const, text: 'ok' }] }
+  const tool = (name: 'get_case' | 'save_diagnosis') => ({ name, title: name, description: '', inputSchema: {} as never, handler: async () => result })
+
+  // A database write that hangs must not hold the tool call.
+  const hanging = vi.fn(() => new Promise<never>(() => {}))
+  registerTools(server as never, [tool('get_case')], hanging)
+  await expect(handlers.get_case({})).resolves.toBe(result)
+  expect(hanging).toHaveBeenCalledWith('get_case')
+
+  const throwing = vi.fn((): Promise<unknown> => {
+    throw new Error('sync boom')
+  })
+  registerTools(server as never, [tool('save_diagnosis')], throwing)
+  await expect(handlers.save_diagnosis({})).resolves.toBe(result)
+})

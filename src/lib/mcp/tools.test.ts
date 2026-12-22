@@ -144,6 +144,15 @@ describe('save_diagnosis', () => {
     for (const f of ['explain', 'plainWords', 'fixWalkthrough', 'customerReply', 'customerReplyAlt', 'webSources']) expect(d).toContain(f)
   })
 
+  test("description and input shape ask for the customer's questions and safe tests", () => {
+    const t = tool(fakeDeps(), 'save_diagnosis')
+    for (const f of ['customerQuestions', 'tryIt']) expect(t.description).toContain(f)
+    expect(t.description).toMatch(/never real secrets/)
+    const shape = (t.inputSchema.shape as Record<string, { description?: string }>).diagnosis.description ?? ''
+    expect(shape).toContain('customerQuestions?: { question: string; answer: string')
+    expect(shape).toContain('tryIt?: { label: string; code: string; success: string; failure?: string }')
+  })
+
   test('unknown case is an error', async () => {
     const deps = fakeDeps({ getCase: vi.fn(async () => null) })
     const res = await tool(deps, 'save_diagnosis').handler({ caseId: '22222222-2222-4222-8222-222222222222', diagnosis: validDiagnosis([]), retrievedIds: [] })
@@ -163,6 +172,8 @@ test('get_instructions includes locale rule and playbooks', async () => {
   const res = await tool(fakeDeps(), 'get_instructions').handler({ locale: 'he' })
   expect(firstText(res)).toContain('Respond entirely in Hebrew')
   expect(firstText(res)).toContain('PLAYBOOK')
+  expect(firstText(res)).toContain('`customerQuestions`')
+  expect(firstText(res)).toContain('`tryIt`')
 })
 
 describe('close_case (KCS fields)', () => {

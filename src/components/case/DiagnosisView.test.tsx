@@ -200,6 +200,66 @@ describe('plain-language layer', () => {
     expect(within(screen.getByRole('region', { name: 'הודעה ללקוח' })).getByRole('button', { name: 'העתק הודעה' })).toBeInTheDocument()
   })
 
+  describe("customer's questions and tests to try", () => {
+    const withExtras: Diagnosis = {
+      ...explained,
+      explain: {
+        ...explained.explain!,
+        customerQuestions: [
+          {
+            question: 'Do we need X-App-Id and X-App-Key?',
+            answer: 'Only with a dedicated application licence (best guess).',
+            sourceIds: [],
+            sourceUrls: ['https://prioritysoftware.github.io/mail'],
+          },
+        ],
+        tryIt: [
+          {
+            label: 'Read one customer',
+            code: 'curl -H "Authorization: Basic TOKEN" "https://SERVER/odata/Priority/tabula.ini/COMPANY/CUSTOMERS?$top=1"',
+            success: 'HTTP 200 with one customer',
+            failure: '401: wrong user or token',
+          },
+        ],
+      },
+    }
+    const renderExtras = (locale: 'he' | 'en' = 'en', d: Diagnosis = withExtras) =>
+      render(
+        <Intl locale={locale}>
+          <DiagnosisView diagnosis={d} sources={[]} feedback={[]} onFeedback={() => {}} locale={locale} />
+        </Intl>,
+      )
+
+    test('answers each question with its source, after the fix walkthrough', () => {
+      renderExtras()
+      const region = screen.getByRole('region', { name: "Answers to the customer's questions" })
+      expect(within(region).getByText('Do we need X-App-Id and X-App-Key?')).toBeInTheDocument()
+      expect(within(region).getByText(/dedicated application licence/)).toBeInTheDocument()
+      expect(within(region).getByRole('link', { name: /Mail setup/ })).toHaveAttribute('href', 'https://prioritysoftware.github.io/mail')
+      const fix = screen.getByRole('region', { name: 'How to fix it' })
+      expect(fix.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    test('shows tests as copyable left-to-right code with the security note, after the answers', () => {
+      renderExtras('he')
+      const region = screen.getByRole('region', { name: 'לנסות בעצמך' })
+      const code = within(region).getByText(/curl -H/)
+      expect(code.closest('pre')).toHaveAttribute('dir', 'ltr')
+      expect(within(region).getByRole('button', { name: 'העתק קוד' })).toBeInTheDocument()
+      expect(within(region).getByText('HTTP 200 with one customer')).toBeInTheDocument()
+      expect(within(region).getByText('401: wrong user or token')).toBeInTheDocument()
+      expect(region).toHaveTextContent(he.explainExtras.securityNote)
+      const questions = screen.getByRole('region', { name: 'תשובות לשאלות של הלקוח' })
+      expect(questions.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    test('neither section shows when the diagnosis has none', () => {
+      renderExtras('en', explained)
+      expect(screen.queryByRole('region', { name: "Answers to the customer's questions" })).toBeNull()
+      expect(screen.queryByRole('region', { name: 'Try it' })).toBeNull()
+    })
+  })
+
   test('a diagnosis without explain shows the technical view directly, nothing collapsed', () => {
     const { container } = render(
       <Intl locale="en">

@@ -285,3 +285,61 @@ describe('customer reply links', () => {
     expect(parseDiagnosisSubmission(withReply('Error 535 5.7.3 is fixed. Thanks!'), new Set()).ok).toBe(true)
   })
 })
+
+describe("customer's questions and tests to try", () => {
+  const questions = [
+    {
+      question: 'Do we need X-App-Id and X-App-Key?',
+      answer: 'Only if the integration works under a dedicated application licence; Priority Software issues them.',
+      sourceIds: ['real', 'ghost'],
+      sourceUrls: ['https://prioritysoftware.github.io/restapi/'],
+    },
+  ]
+  const tryIt = [
+    {
+      label: 'Read one customer (read-only)',
+      code: 'curl -u "USER:TOKEN" "https://SERVER/odata/Priority/tabula.ini/COMPANY/CUSTOMERS?$top=1"',
+      success: 'HTTP 200 with one customer',
+      failure: '401: wrong user or token',
+    },
+  ]
+
+  test('older diagnoses without the fields still parse and are accepted', () => {
+    const d = sampleDiagnosis()
+    const parsed = DiagnosisSchema.parse(d)
+    expect(parsed.explain?.customerQuestions).toBeUndefined()
+    expect(parsed.explain?.tryIt).toBeUndefined()
+    expect(parseDiagnosisSubmission(d, new Set()).ok).toBe(true)
+  })
+
+  test('new diagnoses keep both; question ids are enforced and their URLs listed in webSources', () => {
+    const d = sampleDiagnosis()
+    const r = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, customerQuestions: questions, tryIt } }, new Set(['real']))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.diagnosis.explain?.customerQuestions?.[0]).toMatchObject({ question: questions[0].question, sourceIds: ['real'] })
+    expect(r.diagnosis.explain?.webSources.map((w) => w.url)).toContain('https://prioritysoftware.github.io/restapi/')
+    expect(r.diagnosis.explain?.tryIt).toEqual(tryIt)
+  })
+
+  test('a malformed submission is sent back to Claude with the field path', () => {
+    const d = sampleDiagnosis()
+    const bad = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, tryIt: [{ label: 'x', code: '', success: 'ok' }] } }, new Set())
+    expect(bad.ok ? '' : bad.error).toContain('explain.tryIt.0.code')
+    const many = parseDiagnosisSubmission({ ...d, explain: { ...d.explain, customerQuestions: Array(9).fill(questions[0]) } }, new Set())
+    expect(many.ok ? '' : many.error).toContain('explain.customerQuestions')
+    const badUrl = parseDiagnosisSubmission(
+      { ...d, explain: { ...d.explain, customerQuestions: [{ ...questions[0], sourceUrls: ['javascript:alert(1)'] }] } },
+      new Set(),
+    )
+    expect(badUrl.ok).toBe(false)
+  })
+
+  test('a malformed stored value is dropped without hiding the explanation', () => {
+    const d = sampleDiagnosis()
+    const parsed = DiagnosisSchema.parse({ ...d, explain: { ...d.explain, customerQuestions: [{ question: 1 }], tryIt: 'curl' } })
+    expect(parsed.explain?.plainWords).toContain('mail server')
+    expect(parsed.explain?.customerQuestions).toBeUndefined()
+    expect(parsed.explain?.tryIt).toBeUndefined()
+  })
+})

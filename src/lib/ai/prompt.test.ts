@@ -164,3 +164,13 @@ test('knowledge screenshots: open the item, look, describe the screen in where/e
     "When a knowledge item has screenshots relevant to a fix step, open it with get_knowledge_item, look at them, and in the step's `where`/`expect` describe what the screen looks like; cite the item id so the app shows the screenshot.",
   )
 })
+
+test("answers every explicit customer question, flagging best guesses, and offers safe tests with placeholders only", () => {
+  const s = buildDiagnosisInstructions({ locale: 'en', playbook: '' })
+  expect(s).toContain('`customerQuestions` (whenever the ticket contains explicit questions from the customer)')
+  expect(s).toContain('Answer every question the customer asked. When an answer is a best guess, say so in the answer itself.')
+  expect(s).toContain('`tryIt` (when a safe test exists)')
+  expect(s).toContain('Prefer read-only tests')
+  expect(s).toMatch(/writes or deletes anything, say so clearly/)
+  expect(s).toContain('Use placeholders only (TOKEN, SERVER, COMPANY, USER, APP_ID, APP_KEY): never put a real token')
+})

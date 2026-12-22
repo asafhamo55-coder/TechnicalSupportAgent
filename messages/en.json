@@ -309,6 +309,18 @@
       "en": "English"
     }
   },
+  "explainExtras": {
+    "questionsHeading": "Answers to the customer's questions",
+    "questionsHint": "Each question the customer asked, with a short answer.",
+    "question": "Question:",
+    "answer": "Answer:",
+    "tryHeading": "Try it",
+    "tryHint": "Ready-made tests. Replace the capital-letter placeholders (such as TOKEN or SERVER) with the customer's details, then run.",
+    "copyCode": "Copy code",
+    "success": "When it works:",
+    "failure": "If it fails:",
+    "securityNote": "Never paste real tokens or keys into a ticket. Before you share a screenshot, hide the Authorization and X-App-Key lines."
+  },
   "home": {
     "title": "What's next?",
     "intro": "Start a new ticket, or pick up a case where you left off.",

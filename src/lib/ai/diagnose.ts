@@ -1,4 +1,4 @@
-import { Diagnosis, Explanation, TAXONOMY, isTaxonomyKey, type DiagnosisCause, type DiagnosisStep } from './schemas'
+import { Diagnosis, Explanation, ExplanationSubmission, TAXONOMY, isTaxonomyKey, type DiagnosisCause, type DiagnosisStep } from './schemas'
 import { sourceHost } from './explain'
 import { OFFICIAL_PRIORITY_HOSTS, disallowedLinks } from './reply-links'
 
@@ -40,16 +40,17 @@ export function enforceCitations(d: Diagnosis, retrievedIds: Set<string>): Diagn
  */
 export function enforceExplainCitations(e: Explanation, retrievedIds: Set<string>): Explanation {
   const fixWalkthrough = e.fixWalkthrough.map((s) => ({ ...s, sourceIds: s.sourceIds.filter((id) => retrievedIds.has(id)) }))
+  const customerQuestions = e.customerQuestions?.map((q) => ({ ...q, sourceIds: q.sourceIds.filter((id) => retrievedIds.has(id)) }))
   const webSources = [...e.webSources]
   const known = new Set(webSources.map((w) => w.url))
-  for (const url of fixWalkthrough.flatMap((s) => s.sourceUrls)) {
+  for (const url of [...fixWalkthrough, ...(customerQuestions ?? [])].flatMap((s) => s.sourceUrls)) {
     if (known.has(url)) continue
     known.add(url)
     webSources.push({ title: sourceHost(url), url })
   }
   const cited = webSources.length > 0 || fixWalkthrough.some((s) => s.sourceIds.length > 0)
   const confidence = !cited && e.confidence === 'high' ? 'medium' : e.confidence
-  return { ...e, fixWalkthrough, webSources, confidence }
+  return { ...e, fixWalkthrough, ...(customerQuestions ? { customerQuestions } : {}), webSources, confidence }
 }
 
 /** `warnings`: accepted, but worth improving (e.g. fix steps without a source); sent back to Claude. */
@@ -79,10 +80,10 @@ export function parseDiagnosisSubmission(raw: unknown, retrievedIds: Set<string>
     return {
       ok: false,
       error:
-        'Invalid diagnosis: explain: add the plain-language explanation (plainWords, whyItHappens, fixWalkthrough, howToKnowItWorked, terms, confidence, ifItDidntWork, customerReply, customerReplyAlt, webSources), written for a non-technical reader',
+        'Invalid diagnosis: explain: add the plain-language explanation (plainWords, whyItHappens, fixWalkthrough, howToKnowItWorked, terms, confidence, ifItDidntWork, customerReply, customerReplyAlt, webSources, and customerQuestions / tryIt when they apply), written for a non-technical reader',
     }
   }
-  const explain = Explanation.safeParse(rawExplain)
+  const explain = ExplanationSubmission.safeParse(rawExplain)
   if (!explain.success) return { ok: false, error: `Invalid diagnosis: ${describeIssues(explain.error.issues, ['explain'])}` }
   const linkError =
     customerReplyLinkError(explain.data.customerReply.text) ??

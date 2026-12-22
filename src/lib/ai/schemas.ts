@@ -77,13 +77,40 @@ const WalkthroughStep = z.object({
 
 const Term = z.object({ term: z.string().min(1), meaning: z.string().min(1) })
 
+/** A question the customer asked in the ticket, answered in plain words. */
+const CustomerQuestion = z.object({
+  /** The customer's own question, verbatim or close to it. */
+  question: z.string().min(1),
+  /** Short, plain answer; a best guess says so. */
+  answer: z.string().min(1),
+  /** Knowledge-base itemIds the answer relies on (enforced like other steps). */
+  sourceIds: z.array(z.string()).default([]),
+  /** Public web pages the answer relies on; each also belongs in `webSources`. */
+  sourceUrls: z.array(HttpUrl).default([]),
+})
+
+/** A ready-to-run test (a command or HTTP request with placeholders, never real secrets). */
+const TryIt = z.object({
+  /** What this test does. */
+  label: z.string().min(1),
+  /** The command or request, e.g. a curl GET with TOKEN / SERVER / COMPANY placeholders. */
+  code: z.string().min(1),
+  /** What you see when it works. */
+  success: z.string().min(1),
+  /** What each failure means. */
+  failure: z.string().optional(),
+})
+
+const CUSTOMER_QUESTIONS_MAX = 8
+const TRY_IT_MAX = 5
+
 export const CONFIDENCE = ['high', 'medium', 'low'] as const
 
 /**
  * The plain-language layer: what is going on and how to fix it, written for a non-technical reader.
  * Shown first on the case page; the technical diagnosis collapses below it.
  */
-export const Explanation = z.object({
+export const ExplanationSubmission = z.object({
   /** 2–4 sentences, no jargon: what is going on. */
   plainWords: z.string().min(1),
   /** The underlying cause, in simple terms. */
@@ -108,6 +135,20 @@ export const Explanation = z.object({
   customerReplyAlt: z.object({ language: z.string().min(2), text: z.string().min(1) }).optional(),
   /** Public pages (found by web search when the knowledge base was thin) that the explanation relies on. */
   webSources: z.array(WebSource).max(10).default([]),
+  /** Answers to the questions the customer asked in the ticket. Optional: older diagnoses have none. */
+  customerQuestions: z.array(CustomerQuestion).max(CUSTOMER_QUESTIONS_MAX).optional(),
+  /** Ready-to-run tests (commands / HTTP requests). Optional: older diagnoses have none. */
+  tryIt: z.array(TryIt).max(TRY_IT_MAX).optional(),
+})
+
+/**
+ * The explanation as stored. ExplanationSubmission checks a new submission strictly (errors go back to
+ * Claude); here a malformed optional section (customerQuestions, tryIt) is dropped rather than hiding
+ * the rest of the explanation.
+ */
+export const Explanation = ExplanationSubmission.extend({
+  customerQuestions: ExplanationSubmission.shape.customerQuestions.catch(undefined),
+  tryIt: ExplanationSubmission.shape.tryIt.catch(undefined),
 })
 
 export const Diagnosis = z.object({
@@ -136,6 +177,8 @@ export type Diagnosis = z.infer<typeof Diagnosis>
 export type Explanation = z.infer<typeof Explanation>
 export type WalkthroughStep = z.infer<typeof WalkthroughStep>
 export type ExplainTerm = z.infer<typeof Term>
+export type CustomerQuestion = z.infer<typeof CustomerQuestion>
+export type TryIt = z.infer<typeof TryIt>
 export type WebSource = z.infer<typeof WebSource>
 export type Confidence = (typeof CONFIDENCE)[number]
 export type DiagnosisStep = z.infer<typeof Step>

@@ -2,9 +2,23 @@
 
 import { Fragment } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { BookOpenText, CircleCheckBig, Eye, ExternalLink, Globe, Lightbulb, MapPin, SearchCheck, Wrench } from 'lucide-react'
+import {
+  BookOpenText,
+  CircleCheckBig,
+  CircleX,
+  Eye,
+  ExternalLink,
+  Globe,
+  Lightbulb,
+  MapPin,
+  MessageCircleQuestion,
+  SearchCheck,
+  ShieldAlert,
+  Terminal,
+  Wrench,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { Confidence, ExplainTerm, Explanation, WebSource } from '@/lib/ai/schemas'
+import type { Confidence, CustomerQuestion, ExplainTerm, Explanation, TryIt, WebSource } from '@/lib/ai/schemas'
 import { formatWalkthrough, formatWalkthroughStep, segmentTerms, sourceHost } from '@/lib/ai/explain'
 import { Badge } from '@/ui/components/Badge'
 import { Card } from '@/ui/components/Card'
@@ -18,7 +32,7 @@ const CONFIDENCE_VARIANT: Record<Confidence, 'success' | 'info' | 'warning'> = {
 
 /**
  * The plain-language diagnosis, read first: what is going on, why, how to fix it step by step, how to
- * know it worked, what to check next, and (via `reply`) the message to the customer. Glossary terms are tappable in
+ * know it worked, answers to the customer's own questions, tests to try, what to check next, and (via `reply`) the message to the customer. Glossary terms are tappable in
  * the text and listed in a small box.
  */
 export function ExplainView({
@@ -133,6 +147,10 @@ export function ExplainView({
         </div>
       </Card>
 
+      {explain.customerQuestions?.length ? <CustomerQuestions questions={explain.customerQuestions} explain={explain} sources={sources} /> : null}
+
+      {explain.tryIt?.length ? <TryItTests tests={explain.tryIt} terms={terms} /> : null}
+
       {explain.ifItDidntWork.length > 0 ? (
         <Card role="region" aria-labelledby="explain-next" className="flex flex-col gap-2 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -176,6 +194,101 @@ export function ExplainView({
         </Card>
       ) : null}
     </section>
+  )
+}
+
+/** The customer's own questions from the ticket, each with a short plain answer and its sources. */
+function CustomerQuestions({ questions, explain, sources }: { questions: CustomerQuestion[]; explain: Explanation; sources: SourceRef[] }) {
+  const t = useTranslations('explainExtras')
+  return (
+    <Card role="region" aria-labelledby="explain-questions" className="flex flex-col gap-4 p-4 sm:p-5">
+      <div className="flex min-w-0 flex-col">
+        <h2 id="explain-questions" className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-foreground">
+          <MessageCircleQuestion aria-hidden className="size-5 text-primary" />
+          {t('questionsHeading')}
+        </h2>
+        <p className="text-sm text-muted">{t('questionsHint')}</p>
+      </div>
+      <ol className="flex flex-col gap-5">
+        {questions.map((q, i) => {
+          const cited = q.sourceIds.map((id) => sources.find((s) => s.itemId === id)).filter((s): s is SourceRef => !!s)
+          return (
+            <li key={i} className="flex flex-col gap-1.5">
+              <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">
+                <span className="sr-only">{t('question')} </span>
+                <BidiText text={q.question} />
+              </p>
+              <div className="flex items-start gap-1">
+                <p className="min-w-0 flex-1 whitespace-pre-wrap text-base leading-7 text-foreground-secondary [overflow-wrap:anywhere]">
+                  <span className="sr-only">{t('answer')} </span>
+                  <TermText text={q.answer} terms={explain.terms} />
+                </p>
+                <CopyButton text={q.answer} iconOnly />
+              </div>
+              {cited.length > 0 || q.sourceUrls.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {cited.map((s) => (
+                    <SourceChip key={s.itemId} item={s} />
+                  ))}
+                  {q.sourceUrls.map((url) => (
+                    <WebChip key={url} source={explain.webSources.find((w) => w.url === url) ?? { title: sourceHost(url), url }} />
+                  ))}
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+    </Card>
+  )
+}
+
+/** Ready-to-run tests: copyable code (always left-to-right), what success and failure look like, and a fixed security note. */
+function TryItTests({ tests, terms }: { tests: TryIt[]; terms: ExplainTerm[] }) {
+  const t = useTranslations('explainExtras')
+  return (
+    <Card role="region" aria-labelledby="explain-try" className="flex flex-col gap-4 p-4 sm:p-5">
+      <div className="flex min-w-0 flex-col">
+        <h2 id="explain-try" className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-foreground">
+          <Terminal aria-hidden className="size-5 text-primary" />
+          {t('tryHeading')}
+        </h2>
+        <p className="text-sm text-muted">{t('tryHint')}</p>
+      </div>
+      <p className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-subtle px-3 py-2 text-sm text-foreground">
+        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+        <span className="min-w-0 flex-1">{t('securityNote')}</span>
+      </p>
+      <ol className="flex flex-col gap-5">
+        {tests.map((test, i) => (
+          <li key={i} className="flex flex-col gap-2">
+            <h3 className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">
+              <TermText text={test.label} terms={terms} />
+            </h3>
+            <div className="flex items-start gap-1 rounded-lg border border-border bg-subtle">
+              <pre dir="ltr" className="min-w-0 flex-1 overflow-x-auto p-3 text-left font-mono text-sm leading-6 text-foreground">
+                <code>{test.code}</code>
+              </pre>
+              <CopyButton text={test.code} label={t('copyCode')} iconOnly />
+            </div>
+            <p className="flex items-start gap-1.5 rounded-lg border border-success/20 bg-success-subtle px-3 py-2 text-sm text-foreground">
+              <CircleCheckBig aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                <span className="font-semibold">{t('success')}</span> <TermText text={test.success} terms={terms} />
+              </span>
+            </p>
+            {test.failure ? (
+              <p className="flex items-start gap-1.5 rounded-lg border border-danger/20 bg-danger-subtle px-3 py-2 text-sm text-foreground">
+                <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+                <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <span className="font-semibold">{t('failure')}</span> <TermText text={test.failure} terms={terms} />
+                </span>
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </Card>
   )
 }
 

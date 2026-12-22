@@ -396,10 +396,10 @@ test('rules mode: why under the meaning, where / you-should-see under checks, an
   expect(screen.getByRole('heading', { name: 'Terms' })).toBeInTheDocument()
   expect(screen.getByText(/^API User Name\b/, { selector: 'dt' })).toBeInTheDocument()
   unmount()
-  // An area whose playbook has none of them shows none of the new labels.
+  // A ticket with no clear area gets no area playbook, so none of the new labels.
   render(
     <Intl locale="he">
-      <AssistPanel text="כשמדפיסים תעודת משלוח, המסמך יוצא חתוך בצד ימין והלוגו לא מופיע." locale="he" related={[]} />
+      <AssistPanel text="יש תקלה במערכת אצלנו מהבוקר, משהו לא עובד כמו שצריך." locale="he" related={[]} />
     </Intl>,
   )
   expect(screen.queryByText('מונחים')).not.toBeInTheDocument()

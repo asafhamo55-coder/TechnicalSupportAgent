@@ -96,3 +96,42 @@ test('an error already described in the ticket is not asked about again', async 
   expect(g.questions.some((q) => /What error appears/.test(q))).toBe(false)
   expect(g.questions.some((q) => /exact error message/.test(q))).toBe(false)
 })
+
+test('an entry without why/where/expect/terms gives null and empty extras; checkDetails mirror checks', () => {
+  const g = getGuidance(['email'], 'en')
+  expect(g.why).toBe(GUIDANCE.email.why?.en ?? null)
+  expect(g.checkDetails.map((c) => c.text)).toEqual(g.checks)
+  for (const [i, c] of g.checkDetails.entries()) {
+    expect(c.where).toBe(GUIDANCE.email.checks[i].where?.en ?? null)
+    expect(c.expect).toBe(GUIDANCE.email.checks[i].expect?.en ?? null)
+  }
+  expect(getGuidance([], 'he')).toMatchObject({ why: null, checkDetails: [], terms: [] })
+})
+
+test('the API licence playbook gives why, where/expect on its checks and the terms it uses, in both languages', async () => {
+  const { extractTicketFacts } = await import('./facts')
+  const facts = extractTicketFacts('Our integration fails: every call returns HTTP 400 "API cannot be run under the licence type of the current user".')
+  for (const locale of ['en', 'he'] as const) {
+    const g = getGuidance(['api', 'licensing'], locale, facts)
+    expect(g.why, locale).toMatch(/X-App-Id/)
+    expect(g.checkDetails.map((c) => c.text), locale).toEqual(g.checks)
+    expect(g.checkDetails[0].where, locale).toMatch(/Personnel File.*REST Interface Access Tokens/)
+    expect(g.checkDetails[1].where, locale).toBeNull()
+    expect(g.checkDetails.every((c) => c.expect), locale).toBe(true)
+    expect(g.checkDetails[1].expect, locale).toMatch(/serviceRoot\/GetLoginName/)
+    const pat = locale === 'en' ? 'PAT (personal access token)' : 'PAT (טוקן אישי)'
+    expect(g.terms.map((t) => t.term), locale).toEqual(['API', pat, 'API User Name', 'X-App-Id / X-App-Key', 'HTTP 400'])
+    for (const t of g.terms) expect(t.meaning.length, locale).toBeGreaterThan(20)
+    if (locale === 'he') for (const t of g.terms) expect(t.meaning).toMatch(/[א-ת]/)
+  }
+})
+
+test('a term the shown text never mentions is left out', async () => {
+  const { extractTicketFacts } = await import('./facts')
+  const facts = extractTicketFacts('API call fails: "API cannot be run under the licence type of the current user".')
+  // The ticket's own missing-details list replaces the questions, so the token question (the only place
+  // that names a personal access token) is not shown; the why still names the X-App headers.
+  const g = getGuidance(['api'], 'en', { ...facts, missingInfo: ['Which user?'] })
+  expect(g.terms.map((t) => t.term)).toContain('X-App-Id / X-App-Key')
+  expect(g.terms.map((t) => t.term)).not.toContain('PAT (personal access token)')
+})

@@ -591,6 +591,10 @@ const API_LICENCE: Entry = {
     'Priority refused the API call because of the licence type of the user the integration logs in with: Priority knows the user, but that user is not licensed to use the API. It is a user or licence setup question, not a data error or a bug in the integration.',
     'Priority דחתה את קריאת ה-API בגלל סוג הרישיון של המשתמש שהממשק מתחבר איתו: המשתמש מוכר ל-Priority, אבל אין לו רישיון לשימוש ב-API. זו שאלה של הגדרת משתמש או רישיון, לא שגיאת נתונים ולא באג בממשק.',
   ),
+  why: {
+    en: 'Users that connect through the API must be defined as API users, and API use comes from the licence: per application when the integration sends X-App-Id / X-App-Key, otherwise the generic API licence. When the integration logs in with a user outside that setup, the call is refused with this message; an HTTP 400 only says it was refused, the message says why.',
+    he: 'משתמשים שמתחברים דרך ה-API חייבים להיות מוגדרים כמשתמשי API, והשימוש ב-API מגיע מהרישיון: לפי אפליקציה כשהממשק שולח X-App-Id / X-App-Key, ואחרת רישיון ה-API הכללי. כשהממשק מתחבר עם משתמש שלא נכלל בהגדרה הזו, הקריאה נדחית עם ההודעה הזו; HTTP 400 רק אומר שהיא נדחתה, וההודעה אומרת למה.',
+  },
   reproduce: [
     q('Send one simple call (for example serviceRoot/GetLoginName) with the same login as the integration, and note the status and the full response text.', 'שלח קריאה פשוטה אחת (למשל serviceRoot/GetLoginName) עם אותם פרטי התחברות של הממשק, ורשום את הסטטוס ואת טקסט התשובה המלא.'),
   ],
@@ -600,9 +604,41 @@ const API_LICENCE: Entry = {
     q('Does the integration send X-App-Id / X-App-Key headers (a per-application licence)?', 'האם הממשק שולח כותרות X-App-Id / X-App-Key (רישיון לפי אפליקציה)?'),
   ],
   checks: [
-    q('Find the user the integration logs in with: for Basic authentication it is the API User Name in the Personnel File form; for a token, the user that owns it in REST Interface Access Tokens.', 'מצא את המשתמש שהממשק מתחבר איתו: באימות Basic זה ה-API User Name במסך Personnel File (כרטיס עובד); בטוקן, המשתמש שהטוקן שייך לו במסך REST Interface Access Tokens.'),
-    q('Ask the system manager to check that this user is defined as an API user and that its licence type allows the API; compare with a user whose API calls work.', 'בקש ממנהל המערכת לבדוק שהמשתמש הזה מוגדר כמשתמש API ושסוג הרישיון שלו מאפשר API; השווה למשתמש שקריאות ה-API שלו עובדות.'),
-    q('If the setup looks right, or more API licences are needed, the system manager contacts Priority Customer Relations: licence questions go there.', 'אם ההגדרה נראית תקינה, או שנדרשים רישיונות API נוספים, מנהל המערכת פונה לקשרי לקוחות של Priority: שאלות רישיון מטופלות שם.'),
+    {
+      ...q('Find the user the integration logs in with: for Basic authentication it is the API User Name in the Personnel File form; for a token, the user that owns it in REST Interface Access Tokens.', 'מצא את המשתמש שהממשק מתחבר איתו: באימות Basic זה ה-API User Name במסך Personnel File (כרטיס עובד); בטוקן, המשתמש שהטוקן שייך לו במסך REST Interface Access Tokens.'),
+      where: { en: 'Personnel File form, API User Name field; for a token: REST Interface Access Tokens form', he: 'מסך Personnel File (כרטיס עובד), שדה API User Name; בטוקן: מסך REST Interface Access Tokens' },
+      expect: { en: 'One Priority user: the one the integration really logs in with (not necessarily a person’s normal login name).', he: 'משתמש Priority אחד: זה שהממשק באמת מתחבר איתו (לא בהכרח שם הכניסה הרגיל של עובד).' },
+    },
+    {
+      ...q('Ask the system manager to check that this user is defined as an API user and that its licence type allows the API; compare with a user whose API calls work.', 'בקש ממנהל המערכת לבדוק שהמשתמש הזה מוגדר כמשתמש API ושסוג הרישיון שלו מאפשר API; השווה למשתמש שקריאות ה-API שלו עובדות.'),
+      expect: { en: 'A difference from the working user (not an API user, or a licence type without the API). Once fixed, a simple call such as serviceRoot/GetLoginName returns the user name instead of the licence message.', he: 'הבדל לעומת המשתמש שעובד (לא מוגדר כמשתמש API, או סוג רישיון בלי API). אחרי התיקון, קריאה פשוטה כמו serviceRoot/GetLoginName מחזירה את שם המשתמש במקום הודעת הרישיון.' },
+    },
+    {
+      ...q('If the setup looks right, or more API licences are needed, the system manager contacts Priority Customer Relations: licence questions go there.', 'אם ההגדרה נראית תקינה, או שנדרשים רישיונות API נוספים, מנהל המערכת פונה לקשרי לקוחות של Priority: שאלות רישיון מטופלות שם.'),
+      expect: { en: 'Customer Relations confirms what the licence includes for this user, or arranges the API licence.', he: 'קשרי לקוחות מאשרים מה כלול ברישיון עבור המשתמש הזה, או מסדירים את רישיון ה-API.' },
+    },
+  ],
+  terms: [
+    {
+      term: { en: 'API', he: 'API' },
+      meaning: { en: 'The way another system (a website, a BI tool, a CRM) reads and writes Priority data automatically, without a person typing it.', he: 'הדרך שבה מערכת אחרת (אתר, כלי BI, CRM) קוראת וכותבת נתונים ב-Priority באופן אוטומטי, בלי שאדם מקליד אותם.' },
+    },
+    {
+      term: { en: 'PAT (personal access token)', he: 'PAT (טוקן אישי)' },
+      meaning: { en: 'A token an administrator creates in the REST Interface Access Tokens form, used instead of a password. It belongs to one Priority user.', he: 'טוקן שמנהל יוצר במסך REST Interface Access Tokens, ומשמש במקום סיסמה. הוא שייך למשתמש Priority אחד.' },
+    },
+    {
+      term: { en: 'API User Name', he: 'API User Name' },
+      meaning: { en: 'The name an integration logs in with under Basic authentication, set in the Personnel File form; it is different from the normal login name. Users that connect through the API must be defined as API users.', he: 'השם שהממשק מתחבר איתו באימות Basic, שמוגדר במסך Personnel File; הוא שונה משם הכניסה הרגיל. משתמשים שמתחברים דרך ה-API חייבים להיות מוגדרים כמשתמשי API.' },
+    },
+    {
+      term: { en: 'X-App-Id / X-App-Key', he: 'X-App-Id / X-App-Key' },
+      meaning: { en: 'Headers an integration can send for per-application licensing. Without them, the call uses the generic API licence.', he: 'כותרות (headers) שממשק יכול לשלוח לרישוי לפי אפליקציה. בלעדיהן, הקריאה משתמשת ברישוי ה-API הכללי.' },
+    },
+    {
+      term: { en: 'HTTP 400', he: 'HTTP 400' },
+      meaning: { en: 'The status number the other system shows when Priority refuses the request as it was sent. The number alone does not say why: the response text carries Priority’s own message.', he: 'מספר הסטטוס שהמערכת האחרת מציגה כש-Priority דוחה את הבקשה כפי שנשלחה. המספר לבד לא אומר למה: טקסט התשובה מכיל את ההודעה של Priority עצמה.' },
+    },
   ],
 }
 
@@ -617,7 +653,12 @@ export function entriesFor(categories: TaxonomyKey[], facts: TicketFacts | undef
   return categories
     .filter((c) => !(apiLicence && c === 'licensing'))
     .map((c) =>
-      c === 'api' && apiLicence ? API_LICENCE : c === 'web_interface' && facts?.shape === 'client_parity' ? { ...GUIDANCE[c], ...PARITY } : GUIDANCE[c],
+      c === 'api' && apiLicence
+        ? API_LICENCE
+        : // The browser cause of web_interface does not explain a Windows/Web difference: drop its `why`.
+          c === 'web_interface' && facts?.shape === 'client_parity'
+          ? { ...GUIDANCE[c], why: undefined, ...PARITY }
+          : GUIDANCE[c],
     )
 }
 
@@ -648,11 +689,48 @@ export function isCovered(askedFor: AskedFor | undefined, facts: TicketFacts | u
   return facts.covered.includes(askedFor)
 }
 
-export function getGuidance(
-  categories: TaxonomyKey[],
-  locale: 'he' | 'en',
-  facts?: TicketFacts,
-): { meaning: string | null; reproduce: string[]; questions: string[]; checks: string[] } {
+/** A first check with, when the playbook gives them, where it is in Priority and what the reader should see. */
+export type CheckDetail = { text: string; where: string | null; expect: string | null }
+
+export type Guidance = {
+  meaning: string | null
+  /** The usual underlying cause in simple words (primary area only); null when the playbook has none. */
+  why: string | null
+  reproduce: string[]
+  questions: string[]
+  checks: string[]
+  /** The same checks, in the same order, with their optional `where` / `expect`. */
+  checkDetails: CheckDetail[]
+  terms: { term: string; meaning: string }[]
+}
+
+const MAX_TERMS = 8
+
+/**
+ * The names a term can appear under in the text: its label in both languages, the part in brackets and the
+ * part before it ("PAT (personal access token)"), and each side of "A / B".
+ */
+function termNames(term: Term): string[] {
+  return [term.term.en, term.term.he]
+    .flatMap((label) => [label, ...label.split(/\s*\/\s*/), ...(label.match(/^(.*?)\s*\((.+)\)$/)?.slice(1) ?? [])])
+    .map((n) => n.trim())
+    .filter((n) => n.length > 1)
+}
+
+/** The items in order, keeping the first of each key. */
+function uniqueBy<T>(items: T[], key: (item: T) => string): T[] {
+  const seen = new Set<string>()
+  return items.filter((item) => !seen.has(key(item)) && Boolean(seen.add(key(item))))
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Whether `name` appears in `text` as a whole word or phrase (Hebrew-safe: no \b, which is ASCII-only). */
+function mentions(text: string, name: string): boolean {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escape(name)}(?![\\p{L}\\p{N}])`, 'iu').test(text)
+}
+
+export function getGuidance(categories: TaxonomyKey[], locale: 'he' | 'en', facts?: TicketFacts): Guidance {
   const entries = entriesFor(categories, facts)
   const answered = alreadyAnswered(facts)
   if (categories[0] && NO_CLIENT_QUESTION.includes(categories[0])) answered.add(1)
@@ -674,12 +752,34 @@ export function getGuidance(
       ? []
       : [...specific, ...GENERIC.filter((_, i) => !answered.has(i)).map((t) => t[locale])]
   // The primary area's first checks come first; a secondary area only fills what is left.
-  const checks = entries.flatMap((e) => e.checks).filter(open).map((t) => t[locale])
+  const checkDetails = uniqueBy(
+    entries
+      .flatMap((e) => e.checks)
+      .filter(open)
+      .map((t) => ({ text: t[locale], where: t.where?.[locale] ?? null, expect: t.expect?.[locale] ?? null })),
+    (c) => c.text,
+  ).slice(0, MAX_CHECKS)
+  const checks = checkDetails.map((c) => c.text)
   const reproduce = [...entries.flatMap((e) => e.reproduce), ...GENERIC_REPRODUCE].filter(open).map((t) => t[locale])
+  const meaning = entries[0]?.meaning[locale] ?? null
+  const why = entries[0]?.why?.[locale] ?? null
+  const finalQuestions = [...new Set(questions)].slice(0, MAX_QUESTIONS)
+  // Only the terms the reader actually meets in what is shown, the primary area's first.
+  const shown = [meaning, why, ...finalQuestions, ...checkDetails.flatMap((c) => [c.text, c.where, c.expect])].filter(Boolean).join('\n')
+  const terms = uniqueBy(
+    entries
+      .flatMap((e) => e.terms ?? [])
+      .filter((term) => termNames(term).some((name) => mentions(shown, name)))
+      .map((term) => ({ term: term.term[locale], meaning: term.meaning[locale] })),
+    (t) => t.term.toLowerCase(),
+  ).slice(0, MAX_TERMS)
   return {
-    meaning: entries[0]?.meaning[locale] ?? null,
+    meaning,
+    why,
     reproduce: [...new Set(reproduce)].slice(0, MAX_REPRODUCE),
-    questions: [...new Set(questions)].slice(0, MAX_QUESTIONS),
-    checks: [...new Set(checks)].slice(0, MAX_CHECKS),
+    questions: finalQuestions,
+    checks,
+    checkDetails,
+    terms,
   }
 }

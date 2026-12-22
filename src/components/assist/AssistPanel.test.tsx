@@ -383,3 +383,24 @@ test('rules mode shows the expected result under reproduce steps that have one',
   )
   expect(screen.getAllByText(/^Expected:/).length).toBeGreaterThan(0)
 })
+
+test('rules mode: why under the meaning, where / you-should-see under checks, and a terms list', () => {
+  const { unmount } = render(
+    <Intl locale="en">
+      <AssistPanel text={EVAL_TICKETS.find((x) => x.id === 'api-licence-en')!.text} locale="en" related={[]} />
+    </Intl>,
+  )
+  expect(screen.getByText('Why it usually happens:')).toBeInTheDocument()
+  expect(screen.getAllByText(/^Where:/)).toHaveLength(1)
+  expect(screen.getAllByText(/^You should see:/)).toHaveLength(3)
+  expect(screen.getByRole('heading', { name: 'Terms' })).toBeInTheDocument()
+  expect(screen.getByText(/^API User Name\b/, { selector: 'dt' })).toBeInTheDocument()
+  unmount()
+  // An area whose playbook has none of them shows none of the new labels.
+  render(
+    <Intl locale="he">
+      <AssistPanel text="כשמדפיסים תעודת משלוח, המסמך יוצא חתוך בצד ימין והלוגו לא מופיע." locale="he" related={[]} />
+    </Intl>,
+  )
+  expect(screen.queryByText('מונחים')).not.toBeInTheDocument()
+})

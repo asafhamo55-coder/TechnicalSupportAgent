@@ -32,12 +32,27 @@ export type AnalysisState = {
  * A numbered list with a copy button per row. `expected[i]` / `actual[i]`: the step's expected result and
  * (for the ticket's own last step) the actual result the ticket reports, each under its own label.
  */
-function CopyList({ items, expected, actual }: { items: string[]; expected?: (string | null)[]; actual?: (string | null)[] }) {
+function CopyList({
+  items,
+  expected,
+  actual,
+  where,
+  see,
+}: {
+  items: string[]
+  expected?: (string | null)[]
+  actual?: (string | null)[]
+  /** Per item, where it is in Priority (menu path or screen) and what the reader should see. */
+  where?: (string | null)[]
+  see?: (string | null)[]
+}) {
   const t = useTranslations('assist')
   return (
     <ol className="flex flex-col">
       {items.map((item, i) => {
         const lines = [
+          where?.[i] ? ([t('checkWhere'), where[i]] as const) : null,
+          see?.[i] ? ([t('checkExpect'), see[i]] as const) : null,
           expected?.[i] ? ([t('expected'), expected[i]] as const) : null,
           actual?.[i] ? ([t('actualFromTicket'), actual[i]] as const) : null,
         ].filter((l): l is readonly [string, string] => l !== null)
@@ -439,7 +454,7 @@ export function AssistPanel({
   const categories = area.confident && area.primary ? [area.primary] : []
   const started = text.trim().length >= 8
   const facts = extractTicketFacts(text)
-  const { meaning, questions, checks } = getGuidance(categories, locale, facts)
+  const { meaning, why, questions, checks, checkDetails, terms } = getGuidance(categories, locale, facts)
   const plan = buildReproduce(categories, facts, locale)
   const message = formatCustomerMessage(questions.map((question) => ({ question, why: '' })), locale)
   const ai = analysis?.status === 'ready' ? analysis.data : undefined
@@ -495,6 +510,7 @@ export function AssistPanel({
                     {t('assist.area', { areas: categories.map((c) => t(`taxonomy.${c}`)).join(', ') })}
                   </p>
                   {meaning && <Meaning text={meaning} />}
+                  {why && <Why text={why} />}
                 </div>
                 <TicketContext facts={facts} />
                 <div className="flex flex-col">
@@ -511,10 +527,11 @@ export function AssistPanel({
                     {checks.length > 0 && (
                       <>
                         <SubHeading>{t('assist.firstChecks')}</SubHeading>
-                        <CopyList items={checks} />
+                        <CopyList items={checks} where={checkDetails.map((c) => c.where)} see={checkDetails.map((c) => c.expect)} />
                       </>
                     )}
                     <RelatedKnowledge items={related} />
+                    <Terms terms={terms} />
                   </Step>
                   <Step
                     title={t('assist.step3')}
@@ -547,6 +564,45 @@ function Meaning({ text }: { text: string }) {
           <BidiText text={text} />
         </span>
       </p>
+    </div>
+  )
+}
+
+/** The usual underlying cause in simple words, under the meaning line. */
+function Why({ text }: { text: string }) {
+  const t = useTranslations('assist')
+  return (
+    <p className="ps-6 text-sm leading-6 text-muted">
+      <span className="font-medium">{t('whyUsually')}</span>{' '}
+      <span>
+        <BidiText text={text} />
+      </span>
+    </p>
+  )
+}
+
+/** A short glossary of the terms used in this guidance: term, then what it means in plain words. */
+function Terms({ terms }: { terms: { term: string; meaning: string }[] }) {
+  const t = useTranslations('assist')
+  if (terms.length === 0) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <SubHeading>{t('terms')}</SubHeading>
+      <dl className="flex flex-col gap-1.5 text-sm leading-6">
+        {terms.map(({ term, meaning }) => (
+          <div key={term}>
+            <dt className="inline font-medium text-foreground">
+              <BidiText text={term} />
+              <span aria-hidden className="font-normal text-muted">
+                {' — '}
+              </span>
+            </dt>
+            <dd className="inline text-muted">
+              <BidiText text={meaning} />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }

@@ -232,6 +232,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Something takes much longer than before. Usually it is one heavy report or procedure run over too much data (a wide date range), not the whole system.',
       'משהו לוקח הרבה יותר זמן מבעבר. בדרך כלל זה דוח או פרוצדורה אחת כבדה שמורצת על יותר מדי נתונים (טווח תאריכים רחב), ולא כל המערכת.',
     ),
+    why: {
+      en: 'A report reads every record that matches its parameters, so a wide input (all customers, all years) means a huge amount of data to read. A custom report can also be slow even with small input if it was not written efficiently.',
+      he: 'דוח קורא כל רשומה שמתאימה לפרמטרים שלו, ולכן קלט רחב (כל הלקוחות, כל השנים) אומר כמות עצומה של נתונים לקרוא. דוח מותאם יכול להיות איטי גם עם קלט קטן, אם הוא לא נכתב ביעילות.',
+    },
     reproduce: [
       q('Run the same form or report with the same parameters and time it.', 'הרץ את אותו מסך או דוח עם אותם פרמטרים ומדוד את הזמן.'),
       q('Repeat with a smaller date range or fewer records and compare.', 'חזור עם טווח תאריכים קטן יותר או פחות רשומות, והשווה.'),
@@ -242,9 +246,33 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Which parameters do you run it with (dates, all years, all customers)?', 'עם אילו פרמטרים אתם מריצים (תאריכים, כל השנים, כל הלקוחות)?'),
     ],
     checks: [
-      q('Run the same report or screen yourself with the customer’s parameters and time it with a stopwatch.', 'הרץ בעצמך את אותו דוח או מסך עם הפרמטרים של הלקוח ומדוד את הזמן בשעון עצר.'),
-      q('Run it again with a short date range (one month); if it is fast, the data range is the cause.', 'הרץ שוב עם טווח תאריכים קצר (חודש אחד); אם זה מהיר, היקף הנתונים הוא הסיבה.'),
-      q('Check whether other screens are slow too at the same time; if only one is, it is that report, not the server.', 'בדוק אם גם מסכים אחרים איטיים באותו זמן; אם רק אחד, הבעיה בדוח הזה ולא בשרת.'),
+      {
+        ...q('Run the same report or screen yourself with the customer’s parameters and time it with a stopwatch.', 'הרץ בעצמך את אותו דוח או מסך עם הפרמטרים של הלקוח ומדוד את הזמן בשעון עצר.'),
+        expect: {
+          en: 'A time in seconds or minutes to compare against. If it stops with a time-limit message instead of finishing, the system constants TIMEOUTPROC (programs, from 24.1) or MAXREPTIME (reports, from 25.1) stopped it: ask the system manager.',
+          he: 'זמן בשניות או בדקות להשוואה. אם הוא נעצר עם הודעה על מגבלת זמן במקום להסתיים, עצרו אותו קבועי המערכת TIMEOUTPROC (תוכניות, מגרסה 24.1) או MAXREPTIME (דוחות, מגרסה 25.1): פנה למנהל המערכת.',
+        },
+      },
+      {
+        ...q('Run it again with a short date range (one month); if it is fast, the data range is the cause.', 'הרץ שוב עם טווח תאריכים קצר (חודש אחד); אם זה מהיר, היקף הנתונים הוא הסיבה.'),
+        expect: {
+          en: 'Fast: advise the customer to narrow the input. Still slow with small input: if the report is custom (its name often starts with a four-letter customer prefix), pass it to the developer to check its optimisation.',
+          he: 'מהיר: המלץ ללקוח לצמצם את הקלט. עדיין איטי עם קלט קטן: אם הדוח מותאם (השם שלו לרוב מתחיל בקידומת של ארבע אותיות), העבר אותו למפתח לבדיקת אופטימיזציה.',
+        },
+      },
+      {
+        ...q('Check whether other screens are slow too at the same time; if only one is, it is that report, not the server.', 'בדוק אם גם מסכים אחרים איטיים באותו זמן; אם רק אחד, הבעיה בדוח הזה ולא בשרת.'),
+        expect: {
+          en: 'Only this report is slow: it is the report. Everything in Priority is slow, or only for one user: it may be the server or the network, so pass it to IT.',
+          he: 'רק הדוח הזה איטי: הבעיה בדוח. כל Priority איטית, או רק אצל משתמש אחד: ייתכן שזו בעיית שרת או רשת, ולכן העבר ל-IT.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Parameters (input)', he: 'פרמטרים (קלט)' }, meaning: { en: 'The values you fill in before a report runs, such as dates, customers or items. The wider they are, the more data the report reads.', he: 'הערכים שממלאים לפני שהדוח רץ, כמו תאריכים, לקוחות או פריטים. ככל שהם רחבים יותר, הדוח קורא יותר נתונים.' } },
+      { term: { en: 'Procedure', he: 'פרוצדורה' }, meaning: { en: 'A Priority program that runs a series of steps, for example a calculation or an update of many records.', he: 'תוכנית ב-Priority שמריצה סדרת שלבים, למשל חישוב או עדכון של הרבה רשומות.' } },
+      { term: { en: 'Custom report', he: 'דוח מותאם' }, meaning: { en: 'A report built for this customer by a partner or developer, not standard Priority. Its speed depends on how it was written.', he: 'דוח שנבנה עבור הלקוח הזה על ידי שותף או מפתח, ולא דוח סטנדרטי של Priority. המהירות שלו תלויה באופן שבו נכתב.' } },
+      { term: { en: 'System constant', he: 'קבוע מערכת' }, meaning: { en: 'A system-wide setting the system manager controls. TIMEOUTPROC and MAXREPTIME set how long programs and reports may run.', he: 'הגדרה כללית למערכת שמנהל המערכת שולט בה. TIMEOUTPROC ו-MAXREPTIME קובעים כמה זמן תוכניות ודוחות רשאים לרוץ.' } },
     ],
   },
   upgrades: {
@@ -252,6 +280,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Something stopped working after a version upgrade or cumulative update (CU). Often a fix (CU) is missing, or customised screens, reports or procedures need adjusting to the new version.',
       'משהו הפסיק לעבוד אחרי שדרוג גרסה או עדכון מצטבר (CU). לעתים קרובות חסר עדכון (CU), או שמסכים, דוחות או פרוצדורות מותאמים צריכים התאמה לגרסה החדשה.',
     ),
+    why: {
+      en: 'Each version can change how existing things behave, and the release notes mark those changes. Screens or reports built for the customer can rely on something that changed or was removed, so they need the developer.',
+      he: 'כל גרסה יכולה לשנות את ההתנהגות של דברים קיימים, ותיעוד השינויים (release notes) מסמן את השינויים האלה. מסכים או דוחות שנבנו עבור הלקוח יכולים להסתמך על משהו שהשתנה או הוסר, ולכן צריך את המפתח.',
+    },
     reproduce: [
       q('On the upgraded version, repeat the action that stopped working and note the exact step where it fails.', 'בגרסה המשודרגת, חזור על הפעולה שהפסיקה לעבוד ורשום באיזה שלב בדיוק היא נכשלת.'),
     ],
@@ -261,9 +293,39 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Is the broken screen, report or procedure a customised one (made for you) or standard Priority?', 'האם המסך, הדוח או הפרוצדורה שנפגעו מותאמים אישית (נבנו עבורכם) או סטנדרטיים של Priority?'),
     ],
     checks: [
-      q('Ask for the exact version shown in Help → About (or the version line on the login screen) before and after.', 'בקש את הגרסה המדויקת שמופיעה ב„עזרה ← אודות” (או בשורת הגרסה במסך הכניסה) לפני ואחרי.'),
-      q('Check whether the broken screen or report is customised: its name usually starts with the customer’s prefix.', 'בדוק אם המסך או הדוח שנפגע מותאם אישית: השם שלו בדרך כלל מתחיל בקידומת של הלקוח.'),
-      q('Look up the release notes of the new version for this area, and confirm the latest CU is installed.', 'חפש בהערות הגרסה של הגרסה החדשה את התחום הזה, וודא שה-CU העדכני מותקן.'),
+      {
+        ...q('Ask for the exact version shown in Help → About (or the version line on the login screen) before and after.', 'בקש את הגרסה המדויקת שמופיעה ב„עזרה ← אודות” (או בשורת הגרסה במסך הכניסה) לפני ואחרי.'),
+        where: { en: 'Help > About Priority', he: 'תפריט העזרה > אודות Priority' },
+        expect: {
+          en: 'Two version numbers, such as 24.1 before and 25.1 after. On-premises, also ask for the BIN version (for example 22.1.21).',
+          he: 'שני מספרי גרסה, למשל 24.1 לפני ו-25.1 אחרי. בהתקנה מקומית, בקש גם את גרסת ה-BIN (למשל 22.1.21).',
+        },
+      },
+      {
+        ...q('Check whether the broken screen or report is customised: its name usually starts with the customer’s prefix.', 'בדוק אם המסך או הדוח שנפגע מותאם אישית: השם שלו בדרך כלל מתחיל בקידומת של הלקוח.'),
+        expect: {
+          en: 'Customised: it goes to the partner or developer, with both version numbers and the release-note reference. Standard Priority: continue with the release notes.',
+          he: 'מותאם: זה עובר לשותף או למפתח, עם שני מספרי הגרסה וההפניה לתיעוד השינויים. סטנדרטי של Priority: המשך לתיעוד השינויים.',
+        },
+      },
+      {
+        ...q('Look up the release notes of the new version for this area, and confirm the latest CU is installed.', 'חפש בהערות הגרסה של הגרסה החדשה את התחום הזה, וודא שה-CU העדכני מותקן.'),
+        where: {
+          en: 'Priority’s release notes, one file per version: cdn.priority-software.com/docs/Release_Notes_v24_0_E.pdf (_H for Hebrew)',
+          he: 'תיעוד השינויים של Priority, קובץ לכל גרסה: cdn.priority-software.com/docs/Release_Notes_v24_0_H.pdf (_E לאנגלית)',
+        },
+        expect: {
+          en: 'Read every version between the old and the new one. Look first for items marked as changed behaviour and the "Important notes for upgrading" section; also search the Removed Entities list for the screen or report name.',
+          he: 'קרא כל גרסה שבין הישנה לחדשה. חפש קודם פריטים עם סימון "משנה התנהגות" ואת פרק "הערות חשובות הנוגעות לשדרוג"; חפש גם את שם המסך או הדוח ברשימת Removed Entities.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'CU (cumulative update)', he: 'CU (עדכון מצטבר)' }, meaning: { en: 'A package of fixes for a version, installed after the version itself.', he: 'חבילת תיקונים לגרסה, שמותקנת אחרי הגרסה עצמה.' } },
+      { term: { en: 'Release notes', he: 'תיעוד שינויים (release notes)' }, meaning: { en: 'Priority’s document for each version listing what is new and what behaves differently.', he: 'המסמך של Priority לכל גרסה, שמפרט מה חדש ומה מתנהג אחרת.' } },
+      { term: { en: 'Changed behaviour', he: 'משנה התנהגות' }, meaning: { en: 'A mark in the release notes for changes that apply immediately with the upgrade. Check these first.', he: 'סימון בתיעוד השינויים לשינויים שחלים מיד עם השדרוג. את אלה בודקים קודם.' } },
+      { term: { en: 'Customised (private development)', he: 'מותאם (פיתוח פרטי)' }, meaning: { en: 'A screen, report or program built for one customer by a partner or developer. After an upgrade, the developer checks and fixes it.', he: 'מסך, דוח או תוכנית שנבנו ללקוח אחד על ידי שותף או מפתח. אחרי שדרוג, המפתח בודק ומתקן אותם.' } },
+      { term: { en: 'BIN version', he: 'גרסת BIN' }, meaning: { en: 'The version of Priority’s program files, which can be updated separately from the version number.', he: 'הגרסה של קובצי התוכנה של Priority, שאפשר לעדכן בנפרד ממספר הגרסה.' } },
     ],
   },
   login: {
@@ -271,6 +333,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The user cannot get into Priority. Usually it is a wrong or expired password, a locked user after several failed tries, or a single sign-on (SSO) setting.',
       'המשתמש לא מצליח להיכנס ל-Priority. בדרך כלל מדובר בסיסמה שגויה או שפג תוקפה, במשתמש שננעל אחרי כמה ניסיונות כושלים, או בהגדרת כניסה אחידה (SSO).',
     ),
+    why: {
+      en: 'Priority lets a user in only when the user is active and the password follows the company’s password policy, which can make passwords expire after a set number of days. An inactive user cannot log in even with the right password.',
+      he: 'Priority מכניסה משתמש רק כשהוא פעיל והסיסמה עומדת במדיניות הסיסמאות של החברה, שיכולה לקבוע שהסיסמה פגה אחרי מספר ימים. משתמש לא פעיל לא יכול להיכנס גם עם הסיסמה הנכונה.',
+    },
     reproduce: [
       q('Try to log in with the same user from the same interface (Web or Windows).', 'נסה להתחבר עם אותו משתמש מאותו ממשק (וב או Windows).'),
       qa('otherUser', 'Try with another user and in another browser.', 'נסה עם משתמש אחר ובדפדפן אחר.'),
@@ -281,9 +347,38 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Does the company log in with SSO (Microsoft / Azure AD) or with a Priority password?', 'האם בחברה נכנסים עם SSO (Microsoft / Azure AD) או עם סיסמת Priority?'),
     ],
     checks: [
-      q('Open the Users form (search the menu for "Users"), find the user, and check it is active and not locked.', 'פתח את מסך המשתמשים (חפש בתפריט „משתמשים”), מצא את המשתמש, ובדוק שהוא פעיל ולא נעול.'),
-      q('Ask the user to try once in a private (incognito) browser window, typing the password by hand.', 'בקש מהמשתמש לנסות פעם אחת בחלון גלישה פרטית, ולהקליד את הסיסמה ידנית.'),
-      q('If only some users fail after an SSO change, compare a working user’s login settings with a failing one’s.', 'אם רק חלק מהמשתמשים נכשלים אחרי שינוי SSO, השווה את הגדרות הכניסה של משתמש שעובד לאלה של משתמש שנכשל.'),
+      {
+        ...q('Open the Users form (search the menu for "Users"), find the user, and check it is active and not locked.', 'פתח את מסך המשתמשים (חפש בתפריט „משתמשים”), מצא את המשתמש, ובדוק שהוא פעיל ולא נעול.'),
+        where: {
+          en: 'User Permissions form: System Management > System Maintenance > Users > User Permissions, Permissions tab',
+          he: 'מסך הרשאות מערכת למשתמש (System Management > System Maintenance > Users > User Permissions), לשונית הרשאות',
+        },
+        expect: {
+          en: 'The user is not flagged Inactive User (some versions show an Active User box instead, which must be checked). Changing the flag is for the customer’s administrator. Whether Priority locks a user after wrong passwords is not documented publicly: check in your environment.',
+          he: 'השדה משתמש פעיל מסומן (בחלק מהגרסאות מופיע במקומו Inactive User, שצריך להיות לא מסומן). שינוי הסימון נעשה על ידי מנהל המערכת של הלקוח. האם Priority נועלת משתמש אחרי סיסמאות שגויות לא מתועד באופן ציבורי: בדוק בסביבה שלך.',
+        },
+      },
+      {
+        ...q('Ask the user to try once in a private (incognito) browser window, typing the password by hand.', 'בקש מהמשתמש לנסות פעם אחת בחלון גלישה פרטית, ולהקליד את הסיסמה ידנית.'),
+        expect: {
+          en: 'Works there: the browser on that computer (a saved wrong password or old data) is the cause. Same failure: it is the user or the password; the user can click Forgot Password on the login screen, or the administrator sets a new one with Assign Password.',
+          he: 'שם זה עובד: הסיבה בדפדפן במחשב הזה (סיסמה שגויה שמורה או נתונים ישנים). אותו כשל: הבעיה במשתמש או בסיסמה; המשתמש יכול ללחוץ על שכחתי סיסמה במסך הכניסה, או שמנהל המערכת קובע סיסמה חדשה בתוכנית שינוי סיסמאות.',
+        },
+      },
+      {
+        ...q('If only some users fail after an SSO change, compare a working user’s login settings with a failing one’s.', 'אם רק חלק מהמשתמשים נכשלים אחרי שינוי SSO, השווה את הגדרות הכניסה של משתמש שעובד לאלה של משתמש שנכשל.'),
+        expect: {
+          en: 'Look for a difference in the email address or the sign-in method (Google or Microsoft). For cloud users of Priority Accounts, the email the user types must match the email on their employee record in Priority.',
+          he: 'חפש הבדל בכתובת המייל או בשיטת הכניסה (Google או Microsoft). במשתמשי ענן של Priority Accounts, המייל שהמשתמש מקליד חייב להיות זהה למייל ברשומת העובד שלו ב-Priority.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'SSO (single sign-on)', he: 'SSO (כניסה אחידה)' }, meaning: { en: 'Logging in with the company’s Microsoft or Google account instead of a separate Priority password.', he: 'כניסה עם חשבון Microsoft או Google של החברה, במקום סיסמת Priority נפרדת.' } },
+      { term: { en: 'Priority Accounts', he: 'Priority Accounts' }, meaning: { en: 'Priority’s newer sign-in for cloud customers: a Google or Microsoft account plus a code sent by email.', he: 'שיטת הכניסה החדשה של Priority ללקוחות ענן: חשבון Google או Microsoft ועוד קוד שנשלח במייל.' } },
+      { term: { en: 'Password policy', he: 'מדיניות סיסמאות' }, meaning: { en: 'The company’s rules for passwords: how many days one stays valid, the minimum length, and whether it must be complex.', he: 'הכללים של החברה לסיסמאות: כמה ימים סיסמה תקפה, אורך מינימלי, והאם היא חייבת להיות מורכבת.' } },
+      { term: { en: 'Inactive user', he: 'משתמש לא פעיל' }, meaning: { en: 'A user switched off in User Permissions. It cannot log in, even with the right password.', he: 'משתמש שסומן כלא פעיל במסך הרשאות מערכת למשתמש. הוא לא יכול להיכנס, גם עם הסיסמה הנכונה.' } },
+      { term: { en: 'Private (incognito) window', he: 'חלון גלישה פרטית' }, meaning: { en: 'A browser window that ignores saved passwords and stored data, so it shows whether the browser is the cause.', he: 'חלון דפדפן שמתעלם מסיסמאות שמורות ומנתונים שנשמרו, ולכן מראה אם הדפדפן הוא הסיבה.' } },
     ],
   },
   api: {
@@ -291,6 +386,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Another system talks to Priority through its API. The HTTP code and the response text say why it fails: 400 is Priority refusing the request with a message (bad data, or a user or licence setup), 401 is wrong login details, 403 is no permission, 429 is too many calls too fast, 5xx is an error inside Priority.',
       'מערכת אחרת מדברת עם Priority דרך ה-API. קוד ה-HTTP וטקסט התשובה אומרים למה זה נכשל: 400 Priority דוחה את הבקשה עם הודעה (נתונים שגויים, או הגדרת משתמש או רישיון), 401 פרטי התחברות שגויים, 403 אין הרשאה, 429 יותר מדי בקשות מהר מדי, 5xx שגיאה בתוך Priority.',
     ),
+    why: {
+      en: 'The API works through Priority’s normal screens, so the same checks and messages a user would see also apply to the integration. A failing call is usually the login details, the API user’s setup, or the data that was sent.',
+      he: 'ה-API עובד דרך המסכים הרגילים של Priority, ולכן אותן בדיקות והודעות שמשתמש היה רואה חלות גם על הממשק. קריאה שנכשלת נובעת בדרך כלל מפרטי ההתחברות, מהגדרת משתמש ה-API או מהנתונים שנשלחו.',
+    },
     reproduce: [
       q('Repeat the same request (endpoint, method, authentication) in a tool like Postman and capture the status and response body.', 'חזור על אותה בקשה (endpoint, שיטה, אימות) בכלי כמו Postman ותעד את הסטטוס ואת גוף התשובה.'),
     ],
@@ -301,9 +400,38 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did the API user’s password or token change, or did call volume grow recently?', 'האם הסיסמה או הטוקן של משתמש ה-API השתנו, או שכמות הבקשות גדלה לאחרונה?'),
     ],
     checks: [
-      qa('error', 'Ask the developer for the exact HTTP status code and the response text of one failing call.', 'בקש מהמפתח את קוד ה-HTTP המדויק ואת טקסט התשובה של קריאה אחת שנכשלה.'),
-      q('In the Users form, open the API user and check it is active, not locked, and has an API licence.', 'במסך המשתמשים, פתח את משתמש ה-API ובדוק שהוא פעיל, לא נעול, ויש לו רישיון API.'),
-      q('If it is 429 or many 401s in a row, ask them to slow down and retry with a pause, and to move from basic auth to a personal access token (PAT).', 'אם זה 429 או הרבה 401 ברצף, בקש מהם להאט ולנסות שוב עם השהיה, ולעבור מאימות basic לטוקן אישי (PAT).'),
+      {
+        ...qa('error', 'Ask the developer for the exact HTTP status code and the response text of one failing call.', 'בקש מהמפתח את קוד ה-HTTP המדויק ואת טקסט התשובה של קריאה אחת שנכשלה.'),
+        expect: {
+          en: 'A number (such as 400, 401 or 429) and the full response text. For a 400 the text is usually Priority’s own message: doing the same action by hand in the same screen with the same values usually shows it too. Real passwords or tokens must never be pasted into the ticket.',
+          he: 'מספר (למשל 400, 401 או 429) ואת טקסט התשובה המלא. ב-400 הטקסט הוא בדרך כלל הודעה של Priority עצמה: ביצוע אותה פעולה ידנית באותו מסך עם אותם ערכים בדרך כלל מציג אותה גם כן. אסור להדביק בקריאה סיסמאות או טוקנים אמיתיים.',
+        },
+      },
+      {
+        ...q('In the Users form, open the API user and check it is active, not locked, and has an API licence.', 'במסך המשתמשים, פתח את משתמש ה-API ובדוק שהוא פעיל, לא נעול, ויש לו רישיון API.'),
+        where: {
+          en: 'Personnel File form, API User Name field (for a token: the REST Interface Access Tokens form)',
+          he: 'מסך Personnel File, השדה API User Name (לטוקן: מסך REST Interface Access Tokens)',
+        },
+        expect: {
+          en: 'The integration logs in with the API User Name, which is different from the normal login name. When the login works, a simple call to serviceRoot/GetLoginName returns that user name.',
+          he: 'הממשק מתחבר עם ה-API User Name, שהוא שונה משם הכניסה הרגיל. כשההתחברות עובדת, קריאה פשוטה ל-serviceRoot/GetLoginName מחזירה את שם המשתמש הזה.',
+        },
+      },
+      {
+        ...q('If it is 429 or many 401s in a row, ask them to slow down and retry with a pause, and to move from basic auth to a personal access token (PAT).', 'אם זה 429 או הרבה 401 ברצף, בקש מהם להאט ולנסות שוב עם השהיה, ולעבור מאימות basic לטוקן אישי (PAT).'),
+        expect: {
+          en: 'Two things give 429: too many calls (in the cloud, up to 100 calls a minute) or a login lock (from 26.1, 3 failed logins in 10 minutes lock the user for 30 minutes, even with the right password). After the password or token is fixed in the other system, wait 30 minutes before retrying.',
+          he: 'שני דברים מחזירים 429: יותר מדי קריאות (בענן, עד 100 קריאות בדקה) או נעילת כניסה (מגרסה 26.1, 3 כניסות כושלות בתוך 10 דקות נועלות את המשתמש ל-30 דקות, גם עם הסיסמה הנכונה). אחרי שהסיסמה או הטוקן תוקנו במערכת השנייה, חכה 30 דקות לפני ניסיון חוזר.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'HTTP status code', he: 'קוד סטטוס HTTP' }, meaning: { en: 'The number every API answer starts with: 200/201 means it worked, 4xx means the request was refused, 5xx means an error on the server.', he: 'המספר שכל תשובת API מתחילה בו: 200/201 אומר שזה עבד, 4xx אומר שהבקשה נדחתה, 5xx אומר שגיאה בשרת.' } },
+      { term: { en: 'API user / API User Name', he: 'משתמש API / API User Name' }, meaning: { en: 'The Priority user an integration logs in with. It must be defined as an API user, and its API User Name is set in the Personnel File form.', he: 'משתמש Priority שהממשק מתחבר איתו. הוא חייב להיות מוגדר כמשתמש API, וה-API User Name שלו נקבע במסך Personnel File.' } },
+      { term: { en: 'Basic authentication', he: 'אימות Basic' }, meaning: { en: 'Logging in with a user name and password on every call. Priority marks it as deprecated.', he: 'התחברות עם שם משתמש וסיסמה בכל קריאה. Priority הגדירה אותה כמיושנת.' } },
+      { term: { en: 'PAT (personal access token)', he: 'PAT (טוקן אישי)' }, meaning: { en: 'A token an administrator creates in the REST Interface Access Tokens form, used instead of a password.', he: 'אסימון שמנהל יוצר במסך REST Interface Access Tokens, ומשמש במקום סיסמה.' } },
+      { term: { en: '429 (too many requests)', he: '429 (יותר מדי בקשות)' }, meaning: { en: 'Priority’s answer when calls come too fast, or while the API user is locked after failed logins.', he: 'התשובה של Priority כשהקריאות מגיעות מהר מדי, או כשמשתמש ה-API נעול אחרי כניסות כושלות.' } },
     ],
   },
   backup: {
@@ -311,6 +439,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Backups run outside Priority, on the database server. A failed backup is usually space, permissions or the backup job’s settings, and the backup log shows which.',
       'גיבויים רצים מחוץ ל-Priority, על שרת מסד הנתונים. גיבוי שנכשל הוא בדרך כלל בגלל מקום, הרשאות או הגדרות משימת הגיבוי, ויומן הגיבוי מראה מה מהם.',
     ),
+    why: {
+      en: 'Priority does not make the backup itself: a backup job on the database server does, under a user of its own. When the disk fills up or that user loses access, the job fails even though Priority works normally.',
+      he: 'Priority לא מבצעת את הגיבוי בעצמה: משימת גיבוי על שרת מסד הנתונים מבצעת אותו, תחת משתמש משלה. כשהדיסק מתמלא או שהמשתמש הזה מאבד גישה, המשימה נכשלת למרות ש-Priority עובדת כרגיל.',
+    },
     reproduce: [
       q('Run the backup manually and capture its log.', 'הרץ את הגיבוי ידנית ותעד את היומן שלו.'),
     ],
@@ -319,9 +451,20 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('When did the last successful backup finish?', 'מתי הסתיים הגיבוי המוצלח האחרון?'),
     ],
     checks: [
-      q('Ask IT for the backup log of the last failed run and the last successful one.', 'בקש מה-IT את יומן הגיבוי של הריצה האחרונה שנכשלה ושל האחרונה שהצליחה.'),
+      {
+        ...q('Ask IT for the backup log of the last failed run and the last successful one.', 'בקש מה-IT את יומן הגיבוי של הריצה האחרונה שנכשלה ושל האחרונה שהצליחה.'),
+        expect: {
+          en: 'The failed run’s log usually names the reason (space, access, settings). The date of the last successful run tells how long there has been no backup.',
+          he: 'היומן של הריצה שנכשלה בדרך כלל מציין את הסיבה (מקום, גישה, הגדרות). התאריך של הריצה המוצלחת האחרונה מראה כמה זמן אין גיבוי.',
+        },
+      },
       q('Check there is enough free disk space where the backup is written.', 'ודא שיש מספיק מקום פנוי בדיסק שאליו נכתב הגיבוי.'),
       q('Confirm the backup job still runs as a user with access to the database and the backup folder.', 'ודא שמשימת הגיבוי עדיין רצה תחת משתמש עם גישה למסד הנתונים ולתיקיית הגיבוי.'),
+    ],
+    terms: [
+      { term: { en: 'Database server', he: 'שרת מסד הנתונים' }, meaning: { en: 'The computer that stores Priority’s data. Backups run there, outside Priority.', he: 'המחשב ששומר את הנתונים של Priority. הגיבויים רצים שם, מחוץ ל-Priority.' } },
+      { term: { en: 'Backup job', he: 'משימת גיבוי' }, meaning: { en: 'The scheduled task on the server that copies the database to a backup file. IT owns it.', he: 'המשימה המתוזמנת בשרת שמעתיקה את מסד הנתונים לקובץ גיבוי. היא באחריות ה-IT.' } },
+      { term: { en: 'Backup log', he: 'יומן גיבוי' }, meaning: { en: 'The record each backup run writes: when it ran, whether it succeeded, and the error if it failed.', he: 'הרישום שכל ריצת גיבוי כותבת: מתי רצה, אם הצליחה, ומה השגיאה אם נכשלה.' } },
     ],
   },
   tax_authority: {
@@ -329,18 +472,51 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Invoices above the threshold need an allocation number from the Israel Tax Authority. Failures usually mean the connection (authorisation) to the Tax Authority expired, or a detail on the invoice is not accepted.',
       'חשבוניות מעל הסף צריכות מספר הקצאה מרשות המסים. כשלים בדרך כלל אומרים שהחיבור (ההרשאה) לרשות המסים פג תוקף, או שפרט בחשבונית לא מתקבל.',
     ),
+    why: {
+      en: 'The link to the Tax Authority must be renewed every three months, and an authorised employee has to complete a process on the Tax Authority site. When the link expires or that process was not finished, requests are refused; a customer without a VAT file number also blocks the number.',
+      he: 'את הקישור לרשות המסים חובה לחדש כל שלושה חודשים, ועובד מוסמך צריך להשלים תהליך באתר רשות המסים. כשהקישור פג או שהתהליך לא הושלם, הבקשות נדחות; גם לקוח בלי מספר תיק במע"מ חוסם את קבלת המספר.',
+    },
     reproduce: [
       q('Request an allocation number for one test invoice and note the exact error code.', 'בקש מספר הקצאה עבור חשבונית ניסיון אחת ורשום את קוד השגיאה המדויק.'),
     ],
     questions: [
-      q('What is the exact error code from the Tax Authority (e.g. 404, 406)?', 'מהו קוד השגיאה המדויק מרשות המסים (למשל 404, 406)?'),
+      q('What is the exact error code from the Tax Authority (e.g. 401, 406)?', 'מהו קוד השגיאה המדויק מרשות המסים (למשל 401, 406)?'),
       q('When was the connection to the Tax Authority last authorised (the token must be renewed periodically)?', 'מתי אושר לאחרונה החיבור לרשות המסים (יש לחדש את ההרשאה מדי פעם)?'),
       q('Does it fail for every invoice above the threshold, or only some customers?', 'האם זה נכשל בכל חשבונית מעל הסף, או רק אצל חלק מהלקוחות?'),
     ],
     checks: [
-      q('Write down the exact error code returned for one invoice.', 'רשום את קוד השגיאה המדויק שחזר עבור חשבונית אחת.'),
-      q('Check when the Tax Authority connection was last authorised; if it is old, the person who connected it should re-authorise it.', 'בדוק מתי אושר לאחרונה החיבור לרשות המסים; אם זה מזמן, מי שחיבר אותו צריך לאשר אותו מחדש.'),
-      q('Compare a failing invoice with one that got a number: customer tax ID, amount, date.', 'השווה חשבונית שנכשלה לחשבונית שקיבלה מספר: מספר עוסק של הלקוח, סכום, תאריך.'),
+      {
+        ...q('Write down the exact error code returned for one invoice.', 'רשום את קוד השגיאה המדויק שחזר עבור חשבונית אחת.'),
+        expect: {
+          en: '400 or 401: a connection problem with Priority Connect or a login problem at the Tax Authority. 5XX: a communication problem with Priority Connect or the Tax Authority. 406: the certification process was not completed.',
+          he: '400 או 401: בעיית חיבור ל-Priority Connect או בעיית הזדהות מול רשות המסים. 5XX: בעיית תקשורת עם Priority Connect או עם רשות המסים. 406: תהליך ההסמכה לא הסתיים.',
+        },
+      },
+      {
+        ...q('Check when the Tax Authority connection was last authorised; if it is old, the person who connected it should re-authorise it.', 'בדוק מתי אושר לאחרונה החיבור לרשות המסים; אם זה מזמן, מי שחיבר אותו צריך לאשר אותו מחדש.'),
+        where: {
+          en: 'Check: the Check Token Expiry-Tax Authority program (from 25.0). Renew: Set Up Link to Tax Authority(IL), under Financials > General Ledger > Financial Statements > Taxes > Web Interfaces-Tax Authorities(IL)',
+          he: 'בדיקה: התוכנית בדיקת תוקף טוקן רשות המסים (מגרסה 25.0). חידוש: אתחול קישור לרשויות המס בישראל, בנתיב כספים > הנהלת חשבונות > דו"חות כספיים > מיסים > ממשקים מקוונים לרשויות המס בישראל',
+        },
+        expect: {
+          en: 'The check shows the exact expiry date. To renew, the authorised employee logs in to the Tax Authority site and enters the code sent by SMS or email; marking Receive Reminders sends a reminder before the next expiry.',
+          he: 'הבדיקה מציגה את תאריך התפוגה המדויק. לחידוש, העובד המוסמך מתחבר לאתר רשות המסים ומקליד את הקוד שנשלח ב-SMS או במייל; סימון קבלת תזכורות שולח תזכורת לפני התפוגה הבאה.',
+        },
+      },
+      {
+        ...q('Compare a failing invoice with one that got a number: customer tax ID, amount, date.', 'השווה חשבונית שנכשלה לחשבונית שקיבלה מספר: מספר עוסק של הלקוח, סכום, תאריך.'),
+        where: { en: 'Customers form: VAT File No. and Type of Tax File fields', he: 'מסך Customers: השדות VAT File No. ו-Type of Tax File' },
+        expect: {
+          en: 'VAT File No. is filled in, and a business customer has 2 or 3 in Type of Tax File. Once the number is received, it shows in the invoice’s Tax Authorities ID field.',
+          he: 'השדה VAT File No. מלא, ולקוח עסקי מסומן 2 או 3 ב-Type of Tax File. אחרי שהמספר מתקבל, הוא מופיע בשדה מזהה רשויות המס בחשבונית.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Allocation number', he: 'מספר הקצאה' }, meaning: { en: 'A number the Israel Tax Authority gives an invoice so the customer can deduct the VAT. In Priority it is in the invoice’s Tax Authorities ID field.', he: 'מספר שרשות המסים נותנת לחשבונית כדי שהלקוח יוכל לקזז מע"מ. ב-Priority הוא מופיע בשדה מזהה רשויות המס בחשבונית.' } },
+      { term: { en: 'Threshold', he: 'סף' }, meaning: { en: 'The amount before VAT above which an invoice needs an allocation number. It is set in AmountRequiringApp in Financial Constants and follows the Tax Authority’s publications.', he: 'הסכום לפני מע"מ שמעליו חשבונית צריכה מספר הקצאה. הוא מוגדר ב-AmountRequiringApp בקבועי כספים ומתעדכן לפי פרסומי רשות המסים.' } },
+      { term: { en: 'Tax Authority connection (token)', he: 'החיבור לרשות המסים (טוקן)' }, meaning: { en: 'The authorisation that lets Priority ask the Tax Authority for numbers. It expires and must be renewed every three months.', he: 'ההרשאה שמאפשרת ל-Priority לבקש מספרים מרשות המסים. היא פגה וחובה לחדש אותה כל שלושה חודשים.' } },
+      { term: { en: 'Priority Connect', he: 'Priority Connect' }, meaning: { en: 'The Priority service that links the company to the Tax Authority. On-premises sites need an application server connected to it.', he: 'השירות של Priority שמחבר את החברה לרשות המסים. בהתקנה מקומית צריך שרת אפליקציה מחובר אליו.' } },
     ],
   },
   mobile: {
@@ -348,6 +524,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The problem is in the Priority phone app or an applet. It is usually the app version, the device, or the applet’s settings, so the same action on another phone tells a lot.',
       'הבעיה באפליקציית Priority לטלפון או ביישומון. בדרך כלל מדובר בגרסת האפליקציה, במכשיר או בהגדרות היישומון, ולכן אותה פעולה בטלפון אחר מלמדת הרבה.',
     ),
+    why: {
+      en: 'The phone app uses the same Priority user as the web interface, so comparing the two shows whether the app is the cause. A user gets Priority Mobile only if Mobile is in the licence and the user’s Priority Mobile field is Yes.',
+      he: 'אפליקציית הטלפון משתמשת באותו משתמש Priority כמו ממשק הווב, ולכן השוואה בין השניים מראה אם האפליקציה היא הסיבה. משתמש מקבל Priority Mobile רק אם Mobile כלול ברישיון והשדה Priority Mobile של המשתמש הוא Yes.',
+    },
     reproduce: [
       qa('otherMachine', 'Repeat on the same device and app version, then on another device.', 'חזור על הפעולה באותו מכשיר ובאותה גרסת אפליקציה, ואז במכשיר אחר.'),
     ],
@@ -358,7 +538,18 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
     checks: [
       q('Ask for the app version (in the app’s settings or About) and the phone model.', 'בקש את גרסת האפליקציה (בהגדרות או ב„אודות” של האפליקציה) ואת דגם הטלפון.'),
       q('Have the user log out of the app, log in again, and retry.', 'בקש מהמשתמש להתנתק מהאפליקציה, להתחבר מחדש ולנסות שוב.'),
-      q('Try the same action in the web interface with the same user; if it works there, the problem is in the app or applet.', 'נסה את אותה פעולה בממשק הווב (בדפדפן) עם אותו משתמש; אם שם זה עובד, הבעיה באפליקציה או ביישומון.'),
+      {
+        ...q('Try the same action in the web interface with the same user; if it works there, the problem is in the app or applet.', 'נסה את אותה פעולה בממשק הווב (בדפדפן) עם אותו משתמש; אם שם זה עובד, הבעיה באפליקציה או ביישומון.'),
+        expect: {
+          en: 'Works in the web: the app, the device or the applet is the cause. Fails in the web too: it is the data or the user’s setup, not the phone, so continue as for any Priority problem.',
+          he: 'עובד בווב: הסיבה באפליקציה, במכשיר או ביישומון. נכשל גם בווב: הבעיה בנתונים או בהגדרות המשתמש, לא בטלפון, ולכן ממשיכים כמו בכל בעיה ב-Priority.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Applet', he: 'יישומון' }, meaning: { en: 'A small screen in the Priority phone app made for one task.', he: 'מסך קטן באפליקציית Priority לטלפון, שנבנה למשימה אחת.' } },
+      { term: { en: 'Web interface', he: 'ממשק הווב' }, meaning: { en: 'Priority opened in a browser. The same user and data as in the app, so it is a good comparison.', he: 'Priority שנפתחת בדפדפן. אותו משתמש ואותם נתונים כמו באפליקציה, ולכן זו השוואה טובה.' } },
+      { term: { en: 'Priority Mobile (licence)', he: 'Priority Mobile (רישיון)' }, meaning: { en: 'The right to use the phone app: it must be in the company’s licence and switched on for the user.', he: 'הזכות להשתמש באפליקציה לטלפון: היא חייבת להיות ברישיון של החברה ומופעלת למשתמש.' } },
     ],
   },
   web_interface: {
@@ -366,6 +557,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The problem is in Priority Web in the browser. A browser update, cached old files, blocked pop-ups or an extension often cause it, so another browser or a private window is the fastest test.',
       'הבעיה ב-Priority Web בדפדפן. עדכון דפדפן, קבצים ישנים במטמון, חלונות קופצים חסומים או תוסף גורמים לזה לעתים קרובות, ולכן דפדפן אחר או חלון פרטי הם הבדיקה המהירה ביותר.',
     ),
+    why: {
+      en: 'The browser keeps copies of Priority’s files, so after an update old copies, a blocked pop-up or an extension can break one screen while Priority itself is fine. If nobody can open the web interface but the Windows client works, the application server is the usual cause, which is for IT.',
+      he: 'הדפדפן שומר עותקים של הקבצים של Priority, ולכן אחרי עדכון, עותקים ישנים, חלון קופץ חסום או תוסף יכולים לשבש מסך אחד בזמן ש-Priority עצמה תקינה. אם אף אחד לא מצליח לפתוח את ממשק הווב אבל ממשק Windows עובד, הסיבה הרגילה היא שרת האפליקציה, וזה עניין ל-IT.',
+    },
     reproduce: [
       qa('otherBrowser', 'Repeat in the same browser, then in another browser or a private window.', 'חזור על הפעולה באותו דפדפן, ואז בדפדפן אחר או בחלון פרטי.'),
     ],
@@ -374,9 +569,38 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did the browser update recently, or was a new extension installed?', 'האם הדפדפן התעדכן לאחרונה, או שהותקן תוסף חדש?'),
     ],
     checks: [
-      q('Ask the user to open Priority in a private (incognito) window: Ctrl+Shift+N in Chrome/Edge.', 'בקש מהמשתמש לפתוח את Priority בחלון גלישה פרטית: Ctrl+Shift+N בכרום/אדג׳.'),
-      q('If it works there, clear the browser cache (Ctrl+Shift+Delete → cached images and files) and retry.', 'אם שם זה עובד, נקה את המטמון של הדפדפן (Ctrl+Shift+Delete ← תמונות וקבצים שמורים) ונסה שוב.'),
-      q('Check that pop-ups are allowed for the Priority site (the icon at the right of the address bar).', 'ודא שחלונות קופצים מותרים לאתר של Priority (הסמל בצד שורת הכתובת).'),
+      {
+        ...q('Ask the user to open Priority in a private (incognito) window: Ctrl+Shift+N in Chrome/Edge.', 'בקש מהמשתמש לפתוח את Priority בחלון גלישה פרטית: Ctrl+Shift+N בכרום/אדג׳.'),
+        expect: {
+          en: 'Works there: the browser’s stored files or an extension are the cause. Fails there too: try another browser, then another computer; if it fails everywhere, it is not the browser.',
+          he: 'שם זה עובד: הסיבה בקבצים השמורים בדפדפן או בתוסף. נכשל גם שם: נסה דפדפן אחר, ואז מחשב אחר; אם זה נכשל בכל מקום, הבעיה לא בדפדפן.',
+        },
+      },
+      {
+        ...q('If it works there, clear the browser cache (Ctrl+Shift+Delete → cached images and files) and retry.', 'אם שם זה עובד, נקה את המטמון של הדפדפן (Ctrl+Shift+Delete ← תמונות וקבצים שמורים) ונסה שוב.'),
+        expect: {
+          en: 'After clearing, close the browser, open it again and log in: the screen should now work as it did in the private window.',
+          he: 'אחרי הניקוי, סגור את הדפדפן, פתח אותו שוב והתחבר: המסך אמור לעבוד כמו בחלון הפרטי.',
+        },
+      },
+      {
+        ...q('Check that pop-ups are allowed for the Priority site (the icon at the right of the address bar).', 'ודא שחלונות קופצים מותרים לאתר של Priority (הסמל בצד שורת הכתובת).'),
+        where: {
+          en: 'In Chrome: the Pop-up blocked icon in the address bar > Always allow pop-ups and redirects from [site] > Done',
+          he: 'ב-Chrome: סמל Pop-up blocked בשורת הכתובת > Always allow pop-ups and redirects from [site] > Done',
+        },
+        expect: {
+          en: 'The blocked pop-up icon no longer appears, and repeating the action opens the window that did not open before.',
+          he: 'סמל החלון הקופץ החסום כבר לא מופיע, וחזרה על הפעולה פותחת את החלון שלא נפתח קודם.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Priority Web', he: 'Priority Web' }, meaning: { en: 'Priority opened in a browser, as opposed to the Windows client installed on the computer. Both use the same data.', he: 'Priority שנפתחת בדפדפן, לעומת ממשק Windows שמותקן במחשב. שניהם עובדים על אותם נתונים.' } },
+      { term: { en: 'Cache', he: 'מטמון' }, meaning: { en: 'Copies of website files the browser keeps to load faster. Old copies can break a page after an update.', he: 'עותקים של קובצי אתרים שהדפדפן שומר כדי לטעון מהר יותר. עותקים ישנים יכולים לשבש דף אחרי עדכון.' } },
+      { term: { en: 'Private (incognito) window', he: 'חלון גלישה פרטית' }, meaning: { en: 'A browser window without the stored files and usually without extensions, so it shows whether they are the cause.', he: 'חלון דפדפן בלי הקבצים השמורים ובדרך כלל בלי תוספים, ולכן הוא מראה אם הם הסיבה.' } },
+      { term: { en: 'Pop-up', he: 'חלון קופץ' }, meaning: { en: 'A new window a site opens. Browsers block them unless the site is allowed.', he: 'חלון חדש שאתר פותח. דפדפנים חוסמים אותם אלא אם האתר מותר.' } },
+      { term: { en: 'Extension', he: 'תוסף' }, meaning: { en: 'An add-on installed in the browser (ad blocker, password manager). Some interfere with sites.', he: 'רכיב נוסף שמותקן בדפדפן (חוסם פרסומות, מנהל סיסמאות). חלקם מפריעים לאתרים.' } },
     ],
   },
   reports: {
@@ -566,18 +790,44 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
 
 /**
  * Works in the Windows client, not in Web: the browser checks of web_interface do not apply. Replaces its
- * meaning, checks and reproduce steps (the parity steps come from the failure shape).
+ * meaning, why, terms, checks and reproduce steps (the parity steps come from the failure shape).
  */
-const PARITY: Pick<Entry, 'meaning' | 'checks' | 'reproduce'> = {
+const PARITY: Pick<Entry, 'meaning' | 'why' | 'terms' | 'checks' | 'reproduce'> = {
   meaning: q(
     'The same thing works in the Windows client but not in the Web interface. The two clients do not always support a feature the same way; if it also happens on a standard install, it is most likely Priority’s own behaviour, to escalate, not a setting at the customer.',
     'אותה פעולה עובדת בממשק Windows אבל לא בממשק ה-Web. שני הממשקים לא תמיד תומכים ביכולת באותה צורה; אם זה קורה גם בהתקנה סטנדרטית, סביר שזו התנהגות של Priority עצמה, שיש להעביר ל-Priority, ולא הגדרה אצל הלקוח.',
   ),
+  why: {
+    en: 'Both clients use the same data, but some features are web-only, some menu names differ, and custom programs must follow special rules to work in the browser.',
+    he: 'שני הממשקים עובדים על אותם נתונים, אבל חלק מהיכולות קיימות רק בווב, חלק משמות התפריטים שונים, ותוכניות מותאמות צריכות לעמוד בכללים מיוחדים כדי לעבוד בדפדפן.',
+  },
   reproduce: [],
   checks: [
-    q('Run the same flow in Windows and in Web side by side, and write down the exact step where Web differs.', 'בצע את אותו תהליך ב-Windows וב-Web זה לצד זה, ורשום את השלב המדויק שבו ה-Web שונה.'),
-    q('Check this version’s release notes for Web-interface limitations or changes in this feature (verify; do not assume).', 'בדוק בהערות הגרסה של הגרסה הזו אם יש מגבלות או שינויים בממשק ה-Web ביכולת הזו (יש לוודא, לא להניח).'),
+    {
+      ...q('Run the same flow in Windows and in Web side by side, and write down the exact step where Web differs.', 'בצע את אותו תהליך ב-Windows וב-Web זה לצד זה, ורשום את השלב המדויק שבו ה-Web שונה.'),
+      expect: {
+        en: 'One exact step, with the program or screen name and a screenshot of each interface. A custom (customer-made) program that fails only in Web goes to the partner or developer, not to Priority.',
+        he: 'שלב מדויק אחד, עם שם התוכנית או המסך וצילום מסך מכל ממשק. תוכנית מותאמת (שנבנתה ללקוח) שנכשלת רק ב-Web עוברת לשותף או למפתח, לא ל-Priority.',
+      },
+    },
+    {
+      ...q('Check this version’s release notes for Web-interface limitations or changes in this feature (verify; do not assume).', 'בדוק בהערות הגרסה של הגרסה הזו אם יש מגבלות או שינויים בממשק ה-Web ביכולת הזו (יש לוודא, לא להניח).'),
+      where: {
+        en: 'Priority’s release notes for the version: cdn.priority-software.com/docs/Release_Notes_v24_0_E.pdf (_H for Hebrew)',
+        he: 'תיעוד השינויים של Priority לגרסה: cdn.priority-software.com/docs/Release_Notes_v24_0_H.pdf (_E לאנגלית)',
+      },
+      expect: {
+        en: 'Known examples: the Automations Hub is web-only; running an entity is the Tools menu in Windows but Run > Run Entity (Advanced) in the web; from 24.0, colour themes are not supported in the web.',
+        he: 'דוגמאות ידועות: Automations Hub קיים רק בווב; הרצת ישות היא בתפריט Tools ב-Windows אבל Run > Run Entity (Advanced) בווב; מגרסה 24.0 ערכות צבע לא נתמכות בווב.',
+      },
+    },
     q('If it also happens on a standard install or demo company, prepare an escalation to Priority: version, exact steps, expected vs actual, and a recording.', 'אם זה קורה גם בהתקנה סטנדרטית או בחברת הדגמה, הכן פנייה ל-Priority: גרסה, שלבים מדויקים, תוצאה צפויה מול בפועל, והקלטה.'),
+  ],
+  terms: [
+    { term: { en: 'Windows client', he: 'ממשק Windows' }, meaning: { en: 'The older Priority program installed on the computer. Same data as the web interface, but some features work differently.', he: 'תוכנת Priority הוותיקה שמותקנת במחשב. אותם נתונים כמו בממשק הווב, אבל חלק מהיכולות עובדות אחרת.' } },
+    { term: { en: 'Web interface', he: 'ממשק ה-Web' }, meaning: { en: 'Priority opened in a browser, through the application server.', he: 'Priority שנפתחת בדפדפן, דרך שרת האפליקציה.' } },
+    { term: { en: 'Release notes', he: 'הערות גרסה (release notes)' }, meaning: { en: 'Priority’s document for each version listing what is new and what behaves differently.', he: 'המסמך של Priority לכל גרסה, שמפרט מה חדש ומה מתנהג אחרת.' } },
+    { term: { en: 'Demo company', he: 'חברת הדגמה' }, meaning: { en: 'A standard company without the customer’s settings or custom work. If the problem happens there too, it is most likely Priority’s own behaviour.', he: 'חברה סטנדרטית בלי ההגדרות או הפיתוחים של הלקוח. אם הבעיה קורית גם שם, סביר שזו התנהגות של Priority עצמה.' } },
   ],
 }
 

@@ -14,9 +14,19 @@ import type { CoveredTopic, TicketFacts } from './facts'
  * others when it says the comparison was made (another browser, user or computer; the plug-in installs).
  */
 type AskedFor = 'error' | CoveredTopic
-type Text = { en: string; he: string; askedFor?: AskedFor }
-/** `meaning`: one plain-language line, "what this usually means", shown at the top of the panel. */
-type Entry = { meaning: Text; reproduce: Text[]; questions: Text[]; checks: Text[] }
+type Pair = { en: string; he: string }
+/**
+ * A check may also say where it is in Priority (`where`: menu path or screen name, verbatim) and what the
+ * reader should see when it is done (`expect`). Both are optional; a check without them shows its text only.
+ */
+type Text = Pair & { askedFor?: AskedFor; where?: Pair; expect?: Pair }
+/** One term used in the entry, explained in plain words for a non-technical reader. */
+export type Term = { term: Pair; meaning: Pair }
+/**
+ * `meaning`: one plain-language line, "what this usually means", shown at the top of the panel.
+ * `why`: optional, the usual underlying cause in simple words. `terms`: optional glossary for the entry.
+ */
+type Entry = { meaning: Text; why?: Pair; reproduce: Text[]; questions: Text[]; checks: Text[]; terms?: Term[] }
 
 const q = (en: string, he: string): Text => ({ en, he })
 const qa = (askedFor: AskedFor, en: string, he: string): Text => ({ en, he, askedFor })

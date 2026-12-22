@@ -50,6 +50,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Priority hands its mail to a mail server (Microsoft 365, Gmail or your own). When mail stops, the usual cause is the mail setup or a change on the mail provider’s side, not the document itself.',
       'Priority מעבירה את הדואר לשרת דואר (Microsoft 365, Gmail או שרת של הלקוח). כשדואר מפסיק לצאת, בדרך כלל הסיבה היא הגדרת הדואר או שינוי אצל ספק הדואר, ולא המסמך עצמו.',
     ),
+    why: {
+      en: 'Setting up a mail method again replaces the one before, and mail providers (Microsoft 365 especially) keep tightening their sign-in rules. Scheduled and automatic mail is sent by the system user tabula, with its own mail account, not by the user.',
+      he: 'הגדרה מחדש של שיטת דואר מחליפה את ההגדרה הקודמת, וספקי הדואר (במיוחד Microsoft 365) מחמירים את כללי ההתחברות. דואר מתוזמן ואוטומטי נשלח על ידי משתמש המערכת tabula, עם חשבון דואר משלו, ולא על ידי המשתמש.',
+    },
     reproduce: [
       q('In Priority, open Mail Options and run "Send Test Message" with the same user; note the exact result.', 'ב-Priority, פתח את אפשרויות הדואר והרץ „Send Test Message” עם אותו משתמש; רשום את התוצאה המדויקת.'),
       q('Send {doc} by mail from the same user and note the time and the exact error.', 'שלח את {doc} בדואר מאותו משתמש ורשום את השעה ואת השגיאה המדויקת.'),
@@ -62,9 +66,16 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did anything change with your mail provider recently (new domain, password, Microsoft 365 security settings)?', 'האם השתנה משהו אצל ספק הדואר לאחרונה (דומיין חדש, סיסמה, הגדרות אבטחה ב-Microsoft 365)?'),
     ],
     checks: [
-      q('Open Mail Options (search the menu for "Mail Options") and see which of the three mail methods is active: defining one replaces the previous one.', 'פתח את אפשרויות הדואר (חפש בתפריט „אפשרויות דואר” / Mail Options) ובדוק איזו משלוש שיטות הדואר פעילה: הגדרה של שיטה אחת מחליפה את הקודמת.'),
-      q('If the error is 535 5.7.3 / 5.7.139 on Microsoft 365: Microsoft is phasing out basic SMTP authentication; switch to a secure connection (OAuth) via Priority Connect.', 'אם השגיאה היא 535 5.7.3 / 5.7.139 ב-Microsoft 365: Microsoft מבטלת בהדרגה אימות SMTP בסיסי; עבור לחיבור מאובטח (OAuth) דרך Priority Connect.'),
-      q('In Mail Options, click "Send Test Message" after every change and write down the exact result.', 'במסך אפשרויות הדואר, לחץ „Send Test Message” אחרי כל שינוי ורשום את התוצאה המדויקת.'),
+      { ...q('Open Mail Options (search the menu for "Mail Options") and see which of the three mail methods is active: defining one replaces the previous one.', 'פתח את אפשרויות הדואר (חפש בתפריט „אפשרויות דואר” / Mail Options) ובדוק איזו משלוש שיטות הדואר פעילה: הגדרה של שיטה אחת מחליפה את הקודמת.'), where: { en: 'Options Menu > Mail > Mail Options', he: 'תפריט האפשרויות > דואר > הגדרות דואר (Mail Options)' }, expect: { en: 'One method is set up: Gmail/Office 365, Outlook or Other Servers (SMTP). If it is not the one the customer expects, mail was set up again and the old setup was replaced.', he: 'מוגדרת שיטה אחת: Gmail/Office 365, ‏Outlook או שרתים אחרים (SMTP). אם זו לא השיטה שהלקוח מצפה לה, מישהו הגדיר דואר מחדש וההגדרה הקודמת נמחקה.' } },
+      { ...q('If the error is 535 5.7.3 / 5.7.139 on Microsoft 365: Microsoft is phasing out basic SMTP authentication; switch to a secure connection (OAuth) via Priority Connect.', 'אם השגיאה היא 535 5.7.3 / 5.7.139 ב-Microsoft 365: Microsoft מבטלת בהדרגה אימות SMTP בסיסי; עבור לחיבור מאובטח (OAuth) דרך Priority Connect.'), where: { en: 'Options Menu > Mail > Mail Options > Gmail/Office 365 > Mail Settings', he: 'תפריט האפשרויות > דואר > הגדרות דואר > Gmail/Office 365 > הגדרות דואר' }, expect: { en: 'A browser tab asks to allow Priority to access the mailbox; after the user approves, an OK message appears. The company must be registered with Priority Connect first.', he: 'נפתחת לשונית בדפדפן שמבקשת לאשר לפריוריטי גישה לתיבת הדואר; אחרי שהמשתמש מאשר מופיעה הודעת OK. החברה חייבת להיות רשומה קודם ל-Priority Connect.' } },
+      { ...q('In Mail Options, click "Send Test Message" after every change and write down the exact result.', 'במסך אפשרויות הדואר, לחץ „Send Test Message” אחרי כל שינוי ורשום את התוצאה המדויקת.'), where: { en: 'The setup window of the active method, under Options Menu > Mail > Mail Options', he: 'חלון ההגדרה של השיטה הפעילה, תחת תפריט האפשרויות > דואר > הגדרות דואר' }, expect: { en: 'Good: the test message arrives in the mailbox. Bad: an error such as 535 5.7.139 (sign-in refused) or 5.7.60 (no permission to send as this sender); copy it exactly.', he: 'תקין: הודעת הניסיון מגיעה לתיבת הדואר. לא תקין: שגיאה כמו 535 5.7.139 (ההתחברות נדחתה) או 5.7.60 (אין הרשאה לשלוח בשם השולח הזה); העתק אותה בדיוק.' } },
+    ],
+    terms: [
+      { term: { en: 'Mail Options', he: 'הגדרות דואר (Mail Options)' }, meaning: { en: 'The screen where each user picks how Priority sends their mail.', he: 'המסך שבו כל משתמש בוחר איך פריוריטי שולחת את הדואר שלו.' } },
+      { term: { en: 'SMTP', he: 'SMTP' }, meaning: { en: 'The standard way to send mail through a mail server with a username and password ("Other Servers" in Priority).', he: 'הדרך הרגילה לשלוח דואר דרך שרת דואר עם שם משתמש וסיסמה (בפריוריטי: „שרתים אחרים”).' } },
+      { term: { en: 'OAuth', he: 'OAuth' }, meaning: { en: 'A secure sign-in to Gmail or Microsoft 365 that does not store the password. Priority uses it in the Gmail/Office 365 method.', he: 'התחברות מאובטחת ל-Gmail או ל-Microsoft 365 שלא שומרת את הסיסמה. פריוריטי משתמשת בה בשיטת Gmail/Office 365.' } },
+      { term: { en: 'Priority Connect', he: 'Priority Connect' }, meaning: { en: 'A Priority cloud registration; the Gmail/Office 365 connection needs it.', he: 'רישום לשירות הענן של פריוריטי; החיבור ל-Gmail/Office 365 מחייב אותו.' } },
+      { term: { en: 'tabula', he: 'tabula' }, meaning: { en: 'The Priority system user that runs scheduled tasks (TTS) and sends their mail.', he: 'משתמש המערכת של פריוריטי שמריץ משימות מתוזמנות (TTS) ושולח את הדואר שלהן.' } },
     ],
   },
   tts: {
@@ -72,6 +83,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'TTS is the Priority robot that runs tasks on a timetable (automatic reports, mails, procedures). If tasks stop, usually the TTS service stopped, or the user it runs as is no longer valid.',
       'TTS הוא ה„רובוט” של Priority שמריץ משימות לפי לוח זמנים (דוחות, מיילים ופרוצדורות אוטומטיים). כשמשימות מפסיקות לרוץ, בדרך כלל שירות ה-TTS נעצר או שהמשתמש שהוא רץ תחתיו כבר לא תקין.',
     ),
+    why: {
+      en: 'A scheduled task runs only if the scheduler is on and the task itself is set right: Active, the right time and days, the right company. A manual run can also differ from the scheduled one, because the scheduled run takes its input from the task, not from the person.',
+      he: 'משימה מתוזמנת רצה רק אם המתזמן פועל והמשימה עצמה מוגדרת נכון: פעילה (Active), בשעה ובימים הנכונים, בחברה הנכונה. הרצה ידנית יכולה גם להיות שונה מההרצה המתוזמנת, כי ההרצה המתוזמנת לוקחת את הקלט מהמשימה ולא מהמשתמש.',
+    },
     reproduce: [
       q('Run the failing task manually, as the same user the scheduler uses.', 'הרץ ידנית את המשימה שנכשלת, תחת אותו משתמש שהמתזמן משתמש בו.'),
       q('At the time it should run, check that the TTS service is running.', 'בזמן שהמשימה אמורה לרוץ, בדוק ששירות ה-TTS פעיל.'),
@@ -83,9 +98,14 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('When did the tasks last run successfully, and did anything change since (upgrade, server, user password)?', 'מתי המשימות רצו בהצלחה בפעם האחרונה, והאם משהו השתנה מאז (שדרוג, שרת, סיסמת משתמש)?'),
     ],
     checks: [
-      q('On the server (on-prem): open Windows "Services", find "Tabula Task Scheduler", check it says Running, and restart it if needed.', 'בשרת (התקנה מקומית): פתח את „Services” של Windows, מצא את „Tabula Task Scheduler”, ודא שהוא במצב Running, והפעל מחדש במידת הצורך.'),
-      q('In Priority, search the menu for "TTS" and open the scheduled tasks list: check the task is active and when it last ran.', 'ב-Priority, חפש בתפריט „TTS” ופתח את רשימת המשימות המתוזמנות: ודא שהמשימה פעילה ובדוק מתי רצה לאחרונה.'),
-      q('Check which user the tasks run as, and that this user still exists and its password did not change.', 'בדוק תחת איזה משתמש רצות המשימות, ושהמשתמש עדיין קיים והסיסמה שלו לא השתנתה.'),
+      { ...q('On the server (on-prem): open Windows "Services", find "Tabula Task Scheduler", check it says Running, and restart it if needed.', 'בשרת (התקנה מקומית): פתח את „Services” של Windows, מצא את „Tabula Task Scheduler”, ודא שהוא במצב Running, והפעל מחדש במידת הצורך.'), where: { en: 'Windows "Services" on the Priority server (not inside Priority)', he: '„Services” של Windows בשרת של Priority (לא בתוך Priority)' }, expect: { en: 'Tabula Task Scheduler shows Running. If it is stopped, that alone explains why no task ran.', he: 'Tabula Task Scheduler מופיע במצב Running. אם הוא עצור, זה לבד מסביר למה אף משימה לא רצה.' } },
+      { ...q('In Priority, search the menu for "TTS" and open the scheduled tasks list: check the task is active and when it last ran.', 'ב-Priority, חפש בתפריט „TTS” ופתח את רשימת המשימות המתוזמנות: ודא שהמשימה פעילה ובדוק מתי רצה לאחרונה.'), where: { en: 'Define TTS Tasks (System Management > System Maintenance > Tabula Task Scheduler)', he: 'Define TTS Tasks ‏(System Management > System Maintenance > Tabula Task Scheduler)' }, expect: { en: 'Active is flagged, and Start Time, the days and Company are right. If the scheduler itself is inactive, the system administrator gets a notice when logging in.', he: 'Active מסומן, והשעה (Start Time), הימים והחברה (Company) נכונים. אם המתזמן עצמו לא פעיל, מנהל המערכת מקבל הודעה כשהוא נכנס.' } },
+      { ...q('Check which user the tasks run as, and that this user still exists and its password did not change.', 'בדוק תחת איזה משתמש רצות המשימות, ושהמשתמש עדיין קיים והסיסמה שלו לא השתנתה.'), where: { en: 'The task line in Define TTS Tasks', he: 'שורת המשימה במסך Define TTS Tasks' } },
+    ],
+    terms: [
+      { term: { en: 'TTS (Tabula Task Scheduler)', he: 'TTS (Tabula Task Scheduler)' }, meaning: { en: 'The part of Priority that runs programs and reports by itself at set times.', he: 'החלק של Priority שמריץ תוכניות ודוחות לבד בשעות שנקבעו.' } },
+      { term: { en: 'Define TTS Tasks', he: 'Define TTS Tasks' }, meaning: { en: 'The screen where each scheduled task is set up: what runs, when, in which company.', he: 'המסך שבו מגדירים כל משימה מתוזמנת: מה רץ, מתי ובאיזו חברה.' } },
+      { term: { en: 'Windows Services', he: 'Services של Windows' }, meaning: { en: 'The Windows list of programs that run in the background on the server; the scheduler is one of them.', he: 'הרשימה של Windows של תוכניות שרצות ברקע בשרת; המתזמן הוא אחת מהן.' } },
     ],
   },
   printing: {
@@ -93,6 +113,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Each document prints through a print format: an HTML design or a Word template. Wrong or missing content usually means the format or template no longer matches the data (renamed fields, missing image, wrong format chosen).',
       'כל מסמך מודפס דרך פורמט הדפסה: עיצוב HTML או תבנית Word. תוכן חסר או שגוי בדרך כלל אומר שהפורמט או התבנית כבר לא מתאימים לנתונים (שדה ששונה, תמונה חסרה, פורמט לא נכון נבחר).',
     ),
+    why: {
+      en: 'Priority remembers the last print format each user chose for each document, so two users can print the same record in different formats. A design change shows only in the format, template and language it was made in.',
+      he: 'פריוריטי זוכרת את פורמט ההדפסה האחרון שכל משתמש בחר לכל מסמך, ולכן שני משתמשים יכולים להדפיס את אותה רשומה בפורמטים שונים. שינוי עיצוב מופיע רק בפורמט, בתבנית ובשפה שבהם הוא נעשה.',
+    },
     reproduce: [
       q('Print {doc} for one record, with the same printout format.', 'הדפס את {doc} עבור רשומה אחת, באותו פורמט הדפסה.'),
       q('Try both the HTML printout and the Word template, and compare.', 'נסה גם הדפסת HTML וגם תבנית Word, והשווה.'),
@@ -105,9 +129,15 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did anyone change the document design, the template, or field names recently?', 'האם מישהו שינה לאחרונה את עיצוב המסמך, את התבנית או שמות של שדות?'),
     ],
     checks: [
-      q('Open one affected record, click Print, and in the print window note which format is selected (HTML or Word). Then print the same record in the other format and compare.', 'פתח רשומה אחת שנפגעה, לחץ „הדפסה”, ובחלון ההדפסה רשום איזה פורמט נבחר (HTML או Word). אחר כך הדפס את אותה רשומה בפורמט השני והשווה.'),
-      q('For a Word template: open the Word Templates list (search the menu for "Word Templates"), find the template, and check the file and its images still exist and use the current field names.', 'בתבנית Word: פתח את רשימת תבניות Word (חפש בתפריט „תבניות Word”), מצא את התבנית, ובדוק שהקובץ והתמונות קיימים ומשתמשים בשמות השדות הנוכחיים.'),
-      qa('otherUser', 'Print the same record as another user; if it works for them, compare the print format each user has selected.', 'הדפס את אותה רשומה כמשתמש אחר; אם אצלו זה תקין, השווה את פורמט ההדפסה שכל משתמש בחר.'),
+      { ...q('Open one affected record, click Print, and in the print window note which format is selected (HTML or Word). Then print the same record in the other format and compare.', 'פתח רשומה אחת שנפגעה, לחץ „הדפסה”, ובחלון ההדפסה רשום איזה פורמט נבחר (HTML או Word). אחר כך הדפס את אותה רשומה בפורמט השני והשווה.'), where: { en: 'The print window (Print/Send Options) that opens after the input', he: 'חלון ההדפסה (אפשרויות הדפסה/שליחה) שנפתח אחרי הקלט' }, expect: { en: 'The selected format is the one that was edited. If another format is selected, choose the edited one and print again with Display.', he: 'הפורמט שנבחר הוא זה שנערך. אם נבחר פורמט אחר, בחר את הפורמט שנערך והדפס שוב עם הצגה (Display).' } },
+      { ...q('For a Word template: open the Word Templates list (search the menu for "Word Templates"), find the template, and check the file and its images still exist and use the current field names.', 'בתבנית Word: פתח את רשימת תבניות Word (חפש בתפריט „תבניות Word”), מצא את התבנית, ובדוק שהקובץ והתמונות קיימים ומשתמשים בשמות השדות הנוכחיים.'), where: { en: 'Open the document printout from the menu, then Design > Design Word Template', he: 'פותחים את הדפסת המסמך מהתפריט, ואז Design > Design Word Template' }, expect: { en: 'The edited template is in the list. An edited downloaded copy must be saved as a Word template (.dotx) and uploaded with Upload. If Design is missing, the user lacks the Document Design permission.', he: 'התבנית הערוכה מופיעה ברשימה. עותק שהורד ונערך צריך להישמר כתבנית Word ‏(.dotx) ולהיטען בחזרה עם Upload. אם Design לא מופיע, למשתמש אין הרשאת Document Design.' } },
+      { ...qa('otherUser', 'Print the same record as another user; if it works for them, compare the print format each user has selected.', 'הדפס את אותה רשומה כמשתמש אחר; אם אצלו זה תקין, השווה את פורמט ההדפסה שכל משתמש בחר.'), where: { en: 'The print window (Print/Send Options) of each user', he: 'חלון ההדפסה (אפשרויות הדפסה/שליחה) אצל כל משתמש' }, expect: { en: 'Different formats selected explain the difference: Priority remembers each user’s last choice per document.', he: 'אם נבחרו פורמטים שונים, זה ההסבר: פריוריטי זוכרת את הבחירה האחרונה של כל משתמש בכל מסמך.' } },
+    ],
+    terms: [
+      { term: { en: 'Print format', he: 'פורמט הדפסה' }, meaning: { en: 'One version of a document’s layout (for example Standard or Detailed). The user picks it in the print window.', he: 'גרסה אחת של עיצוב המסמך (למשל רגיל או מפורט). המשתמש בוחר אותה בחלון ההדפסה.' } },
+      { term: { en: 'Word template', he: 'תבנית Word' }, meaning: { en: 'A Word file (.dotx) with Priority data fields inside; Priority fills them in when printing.', he: 'קובץ Word ‏(.dotx) עם שדות נתונים של פריוריטי; פריוריטי ממלאת אותם בזמן ההדפסה.' } },
+      { term: { en: 'Print/Send Options', he: 'אפשרויות הדפסה/שליחה' }, meaning: { en: 'The window that opens when printing a document: Print, Display, Mail, PDF and so on.', he: 'החלון שנפתח כשמדפיסים מסמך: הדפסה, הצגה, דואר, PDF וכדומה.' } },
+      { term: { en: 'Document Design permission', he: 'הרשאת Document Design' }, meaning: { en: 'A per-user flag that allows designing documents and Word templates.', he: 'סימון למשתמש שמאפשר לו לעצב מסמכים ותבניות Word.' } },
     ],
   },
   privileges: {
@@ -115,6 +145,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'What a user may see or do comes from their privileges (usually a privilege group). When one person cannot see something a colleague can, it is almost always a difference in their privileges.',
       'מה שמשתמש רשאי לראות ולעשות נקבע לפי ההרשאות שלו (בדרך כלל קבוצת הרשאות). כשעובד אחד לא רואה משהו שעמית שלו רואה, כמעט תמיד מדובר בהבדל בהרשאות.',
     ),
+    why: {
+      en: 'Users usually inherit their privileges from a group leader. If the group leader’s privileges change, or the user is linked to a different group leader, what they can see changes; new privileges apply only after the user logs in again.',
+      he: 'משתמשים בדרך כלל יורשים את ההרשאות שלהם מראש קבוצה. אם ההרשאות של ראש הקבוצה משתנות, או שהמשתמש מקושר לראש קבוצה אחר, משתנה גם מה שהוא רואה; הרשאות חדשות חלות רק אחרי שהמשתמש נכנס מחדש.',
+    },
     reproduce: [
       q('Log in as the affected user (or a user in the same privilege group) and open the same form or report.', 'התחבר כמשתמש הנפגע (או כמשתמש באותה קבוצת הרשאות) ופתח את אותו מסך או דוח.'),
       qa('otherUser', 'Repeat with a user who has access, and compare.', 'חזור על הפעולה עם משתמש שיש לו גישה, והשווה.'),
@@ -125,9 +159,14 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Is there a colleague who can do it? What is their username?', 'האם יש עמית שכן מצליח? מה שם המשתמש שלו?'),
     ],
     checks: [
-      q('Search the menu for "Privilege Explorer", pick the affected user, and look for the form or report: is it marked as allowed?', 'חפש בתפריט „סייר הרשאות” (באנגלית: Privilege Explorer), בחר את המשתמש הנפגע ומצא את המסך או הדוח: האם הוא מסומן כמותר?'),
-      q('Do the same for a colleague who can access it, and write down what is different (group, line-level or warehouse/branch limits).', 'עשה אותו דבר לעמית שכן יש לו גישה, ורשום מה שונה (קבוצה, הגבלה לרשומות מסוימות, או הגבלה לפי מחסן/סניף).'),
-      q('If privileges were just changed or copied, ask the user to log out and back in, then try again.', 'אם ההרשאות שונו או הועתקו זה עתה, בקש מהמשתמש להתנתק ולהתחבר מחדש, ונסה שוב.'),
+      { ...q('Search the menu for "Privilege Explorer", pick the affected user, and look for the form or report: is it marked as allowed?', 'חפש בתפריט „סייר הרשאות” (באנגלית: Privilege Explorer), בחר את המשתמש הנפגע ומצא את המסך או הדוח: האם הוא מסומן כמותר?'), where: { en: 'Search the menu for "Privilege Explorer", or right-click the form or report in the menu to open the explorer on it', he: 'חפש בתפריט „סייר הרשאות”, או לחץ קליק ימני על המסך או הדוח בתפריט כדי לפתוח את הסייר עליו' }, expect: { en: 'Each item shows its level: green Write/Run, orange Read-only, red No Access (red hides it from the menu). The level usually comes from the user’s group leader, so check the group leader too.', he: 'ליד כל פריט מופיעה רמה: ירוק כתיבה/הרצה, כתום קריאה בלבד, אדום חסום (אדום מסתיר אותו מהתפריט). הרמה בדרך כלל באה מראש הקבוצה של המשתמש, אז בדוק גם את ראש הקבוצה.' } },
+      { ...q('Do the same for a colleague who can access it, and write down what is different (group, line-level or warehouse/branch limits).', 'עשה אותו דבר לעמית שכן יש לו גישה, ורשום מה שונה (קבוצה, הגבלה לרשומות מסוימות, או הגבלה לפי מחסן/סניף).'), where: { en: 'Users form (System Management > System Maintenance > Users > Users), field Privilege Grp Leader', he: 'מסך משתמשי מערכת ‏(System Management > System Maintenance > Users > Users), השדה „הרשאות לפי”' }, expect: { en: 'If the two users have different group leaders, that is usually the difference.', he: 'אם לשני המשתמשים יש ראשי קבוצה שונים, בדרך כלל זה ההבדל.' } },
+      { ...q('If privileges were just changed or copied, ask the user to log out and back in, then try again.', 'אם ההרשאות שונו או הועתקו זה עתה, בקש מהמשתמש להתנתק ולהתחבר מחדש, ונסה שוב.'), expect: { en: 'After logging in again, the user sees the item in the menu.', he: 'אחרי כניסה מחדש, המשתמש רואה את הפריט בתפריט.' } },
+    ],
+    terms: [
+      { term: { en: 'Privilege group (group leader)', he: 'קבוצת הרשאות (ראש קבוצה)' }, meaning: { en: 'A user, often made-up, whose privileges are copied to every user linked to it.', he: 'משתמש, לרוב פיקטיבי, שההרשאות שלו מועתקות לכל המשתמשים שמקושרים אליו.' } },
+      { term: { en: 'Privilege Explorer', he: 'סייר הרשאות' }, meaning: { en: 'A tree that follows the menu, where each form, report and action gets a privilege level.', he: 'עץ שמקביל לתפריט, ובו כל מסך, דוח ופעולה מקבלים רמת הרשאה.' } },
+      { term: { en: 'Read-only / No Access', he: 'קריאה בלבד / חסום' }, meaning: { en: 'Read-only: the user can look but not change. No Access: the item does not appear in the menu at all.', he: 'קריאה בלבד: המשתמש רואה אבל לא יכול לשנות. חסום: הפריט לא מופיע בתפריט בכלל.' } },
     ],
   },
   bpm: {
@@ -135,6 +174,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Documents move through statuses (draft, approved, final…) and business rules can block a change or trigger actions. A stuck or skipped status usually means a rule or the status flow was changed, or a required condition is not met.',
       'מסמכים עוברים בין סטטוסים (טיוטה, מאושר, סופי…) וחוקים עסקיים יכולים לחסום שינוי או להפעיל פעולות. סטטוס תקוע או מדולג בדרך כלל אומר שחוק או תרשים הסטטוסים שונו, או שתנאי נדרש לא מתקיים.',
     ),
+    why: {
+      en: 'Each document type has its own status chart. A document can move only along an arrow (path) to the next status, and a rule on that path can allow only certain users. Time-based rules work only while the scheduler (TTS) is running.',
+      he: 'לכל סוג מסמך יש תרשים סטטוסים משלו. מסמך יכול לעבור רק לאורך חץ (מעבר) לסטטוס הבא, וחוק על המעבר יכול להתיר אותו רק למשתמשים מסוימים. חוקים תלויי-זמן עובדים רק כשהמתזמן (TTS) פועל.',
+    },
     reproduce: [
       q('Take one document of the same type and move it to the same status.', 'קח מסמך אחד מאותו סוג והעבר אותו לאותו סטטוס.'),
       q('For a time-based rule, note when it should have run and check the status history.', 'בחוק מבוסס זמן, רשום מתי היה אמור לרוץ ובדוק את היסטוריית הסטטוסים.'),
@@ -145,9 +188,15 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did anyone change the status flow (BPM chart) or business rules for this document recently?', 'האם מישהו שינה לאחרונה את תרשים הסטטוסים (BPM) או את החוקים העסקיים של המסמך הזה?'),
     ],
     checks: [
-      q('Open the affected document and look at its status history (status changes): who changed it, when, and to what.', 'פתח את המסמך שנפגע והסתכל בהיסטוריית הסטטוסים שלו (שינויי סטטוס): מי שינה, מתי ולאיזה סטטוס.'),
-      q('Try the same status change on a similar document; write down the exact message if it is blocked.', 'נסה את אותו שינוי סטטוס במסמך דומה; אם הוא נחסם, רשום את ההודעה המדויקת.'),
-      q('Open the status flow chart for this document type (BPM) and check the move from the current status to the wanted one is allowed for this user.', 'פתח את תרשים הסטטוסים (BPM) של סוג המסמך ובדוק שהמעבר מהסטטוס הנוכחי לסטטוס הרצוי מותר למשתמש הזה.'),
+      { ...q('Open the affected document and look at its status history (status changes): who changed it, when, and to what.', 'פתח את המסמך שנפגע והסתכל בהיסטוריית הסטטוסים שלו (שינויי סטטוס): מי שינה, מתי ולאיזה סטטוס.'), where: { en: 'The History button on the right of the document, Statuses tab (from 23.1); in older versions the History of Statuses sub-level', he: 'כפתור History בצד ימין של המסמך, לשונית Statuses (מגרסה 23.1); בגרסאות ישנות מסך הבן History of Statuses' }, expect: { en: 'A line for each status change, with the user and the date.', he: 'שורה לכל שינוי סטטוס, עם המשתמש והתאריך.' } },
+      { ...q('Try the same status change on a similar document; write down the exact message if it is blocked.', 'נסה את אותו שינוי סטטוס במסמך דומה; אם הוא נחסם, רשום את ההודעה המדויקת.'), expect: { en: 'If a message appears, its title may show a rule number (from 23.0); write it down, it tells which rule blocked the change.', he: 'אם מופיעה הודעה, בכותרת שלה עשוי להופיע מספר חוק (מגרסה 23.0); רשום אותו, הוא מראה איזה חוק חסם את השינוי.' } },
+      { ...q('Open the status flow chart for this document type (BPM) and check the move from the current status to the wanted one is allowed for this user.', 'פתח את תרשים הסטטוסים (BPM) של סוג המסמך ובדוק שהמעבר מהסטטוס הנוכחי לסטטוס הרצוי מותר למשתמש הזה.'), where: { en: 'Open the document, then its BPM flow chart (for sales orders: BPM Flow Chart-Sales Orders)', he: 'פותחים את המסמך ואז את התרשים לניהול תהליכים שלו (להזמנות לקוח: BPM Flow Chart-Sales Orders)' }, expect: { en: 'An arrow goes from the current status to the wanted one. A red circle on the arrow means an "Allow status change" rule: click the arrow, then Set rules, to see who may make the move.', he: 'יש חץ מהסטטוס הנוכחי לסטטוס הרצוי. עיגול אדום על החץ אומר שיש חוק „לאפשר מעבר סטטוס”: לחץ על החץ ואז על הגדרות חוקים כדי לראות מי מורשה לבצע את המעבר.' } },
+    ],
+    terms: [
+      { term: { en: 'Status', he: 'סטטוס' }, meaning: { en: 'The stage a document is in, such as Draft or Confirmed.', he: 'השלב שבו המסמך נמצא, למשל טיוטה או מאושר.' } },
+      { term: { en: 'BPM chart', he: 'תרשים BPM' }, meaning: { en: 'The picture of a document type’s statuses and the arrows (paths) allowed between them.', he: 'התרשים של הסטטוסים של סוג מסמך והחצים (המעברים) המותרים ביניהם.' } },
+      { term: { en: 'Path', he: 'מעבר' }, meaning: { en: 'An arrow between two statuses: a document may move from one to the other.', he: 'חץ בין שני סטטוסים: מותר להעביר מסמך מאחד לשני.' } },
+      { term: { en: 'Rule', he: 'חוק' }, meaning: { en: 'An automatic "when… then…" action on a status or path, such as sending an email or allowing only some users to make the change.', he: 'פעולה אוטומטית מסוג „אם… אז…” על סטטוס או מעבר, למשל שליחת מייל או התרת המעבר רק למשתמשים מסוימים.' } },
     ],
   },
   interfaces: {
@@ -155,6 +204,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'A load (interface) brings data in from a file, Excel or another system. When only some lines fail, the problem is almost always in those lines’ data (a date, a code, a closed period), not in the load itself.',
       'ממשק טעינה מכניס נתונים מקובץ, מאקסל או ממערכת אחרת. כשרק חלק מהשורות נכשלות, הבעיה כמעט תמיד בנתונים של השורות האלה (תאריך, קוד, תקופה סגורה), ולא בטעינה עצמה.',
     ),
+    why: {
+      en: 'A load runs the same checks as a person typing the data into the screen, so a line with a wrong code or date is rejected. The errors do not pop up: they go to the Load Errors report.',
+      he: 'טעינה מפעילה את אותן בדיקות כמו אדם שמקליד את הנתונים במסך, ולכן שורה עם קוד או תאריך שגויים נדחית. השגיאות לא קופצות על המסך: הן נכתבות לדו"ח Load Errors.',
+    },
     reproduce: [
       q("Run the same load with the customer's file in a test company.", 'הרץ את אותה טעינה עם הקובץ של הלקוח בחברת ניסיון.'),
       q('Reduce the file to the single failing line.', 'צמצם את הקובץ לשורה הבודדת שנכשלת.'),
@@ -165,9 +218,14 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did the file layout change (columns, date format, Excel version) since it last worked?', 'האם מבנה הקובץ השתנה (עמודות, פורמט תאריך, גרסת אקסל) מאז הפעם האחרונה שעבד?'),
     ],
     checks: [
-      q('Open the load’s error report (the interface error report) and copy the exact error of the first failing line.', 'פתח את דוח השגיאות של הטעינה (דוח שגיאות ממשק) והעתק את השגיאה המדויקת של השורה הראשונה שנכשלה.'),
-      q('Look at that line in the file: check dates, codes (customer, part, account) and that the date is not in a closed period.', 'הסתכל על השורה הזו בקובץ: בדוק תאריכים, קודים (לקוח, פריט, חשבון) ושהתאריך לא בתקופה סגורה.'),
-      q('Run the load again with only that line, so you see one clear error instead of many.', 'הרץ את הטעינה שוב עם השורה הזו בלבד, כדי לראות שגיאה אחת ברורה במקום הרבה.'),
+      { ...q('Open the load’s error report (the interface error report) and copy the exact error of the first failing line.', 'פתח את דוח השגיאות של הטעינה (דוח שגיאות ממשק) והעתק את השגיאה המדויקת של השורה הראשונה שנכשלה.'), where: { en: 'The Load Errors report, usually on the same menu as the load', he: 'הדו"ח Load Errors, לרוב באותו תפריט של הטעינה' }, expect: { en: 'One line per failed record with its message, for example a part number not found. The person who ran the load must open it: each user sees only their own load’s messages.', he: 'שורה לכל רשומה שנכשלה עם ההודעה שלה, למשל מספר פריט שלא נמצא. מי שהריץ את הטעינה צריך לפתוח את הדו"ח: כל משתמש רואה רק את ההודעות של הטעינה שלו.' } },
+      { ...q('Look at that line in the file: check dates, codes (customer, part, account) and that the date is not in a closed period.', 'הסתכל על השורה הזו בקובץ: בדוק תאריכים, קודים (לקוח, פריט, חשבון) ושהתאריך לא בתקופה סגורה.'), expect: { en: 'The value named in the error is missing in Priority or written differently. For dates, a day above 12 (for example the 25th) shows at once if day and month are swapped.', he: 'הערך שמוזכר בשגיאה לא קיים ב-Priority או כתוב אחרת. בתאריכים, יום גדול מ-12 (למשל ה-25) מראה מיד אם היום והחודש התחלפו.' } },
+      { ...q('Run the load again with only that line, so you see one clear error instead of many.', 'הרץ את הטעינה שוב עם השורה הזו בלבד, כדי לראות שגיאה אחת ברורה במקום הרבה.'), where: { en: 'The same load the customer ran, or Load Data on the Form Load (EDI) menu (System Management > Database Interface)', he: 'אותה טעינה שהלקוח הריץ, או Load Data בתפריט Form Load (EDI) ‏(System Management > Database Interface)' }, expect: { en: 'Either one clear message in Load Errors, or the record appears in the target screen.', he: 'או הודעה אחת ברורה ב-Load Errors, או שהרשומה מופיעה במסך היעד.' } },
+    ],
+    terms: [
+      { term: { en: 'Interface (form load)', he: 'ממשק טעינה' }, meaning: { en: 'A mapping that brings records from a file into a Priority screen, as if someone typed them.', he: 'מיפוי שמכניס רשומות מקובץ למסך ב-Priority, כאילו מישהו הקליד אותן.' } },
+      { term: { en: 'Load Errors report', he: 'הדו"ח Load Errors' }, meaning: { en: 'The report that lists the lines a load rejected and why.', he: 'הדו"ח שמציג את השורות שהטעינה דחתה ואת הסיבה.' } },
+      { term: { en: 'Reload', he: 'Reload' }, meaning: { en: 'Running the load again for only the lines that did not load yet, so nothing is created twice.', he: 'הרצה חוזרת של הטעינה רק לשורות שעוד לא נטענו, כך ששום דבר לא נוצר פעמיים.' } },
     ],
   },
   installation: {
@@ -175,6 +233,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'This is about the server side: installing or changing the application server, client or certificates. These need the customer’s IT person, and the exact installer or Windows error decides the next step.',
       'מדובר בצד השרת: התקנה או שינוי של שרת האפליקציה, הלקוח או תעודות. לרוב נדרש איש ה-IT של הלקוח, והשגיאה המדויקת של ההתקנה או של Windows קובעת את הצעד הבא.',
     ),
+    why: {
+      en: 'Usually something on the server or the PC changed or is missing: a Windows update, an expired or untrusted SSL certificate, a stopped Windows service, or an install run without Windows administrator rights.',
+      he: 'בדרך כלל משהו בשרת או במחשב השתנה או חסר: עדכון Windows, תעודת SSL שפג תוקפה או שהמחשב לא סומך עליה, שירות Windows שנעצר, או התקנה שהורצה בלי הרשאות מנהל ב-Windows.',
+    },
     reproduce: [
       q('Repeat the failing step on the server and capture the full error and the Windows event log entry.', 'חזור על השלב שנכשל בשרת ותעד את השגיאה המלאה ואת הרשומה ביומן האירועים של Windows.'),
     ],
@@ -185,8 +247,13 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
     ],
     checks: [
       q('Ask the IT person for a screenshot of the full installer error, not just the last line.', 'בקש מאיש ה-IT צילום מסך של שגיאת ההתקנה המלאה, לא רק השורה האחרונה.'),
-      q('On the server, open Windows "Event Viewer" → Windows Logs → Application, and note the errors from the same time.', 'בשרת, פתח את „Event Viewer” של Windows ← Windows Logs ← Application, ורשום את השגיאות מאותה שעה.'),
+      { ...q('On the server, open Windows "Event Viewer" → Windows Logs → Application, and note the errors from the same time.', 'בשרת, פתח את „Event Viewer” של Windows ← Windows Logs ← Application, ורשום את השגיאות מאותה שעה.'), where: { en: 'Windows Event Viewer on the server (not inside Priority)', he: 'Event Viewer של Windows בשרת (לא בתוך Priority)' }, expect: { en: 'Entries of level Error at the time of the failure; copy their source and full text.', he: 'רשומות ברמת Error בזמן הכישלון; העתק את המקור ואת הטקסט המלא שלהן.' } },
       q('Check whether a Windows update, certificate renewal or server move happened just before.', 'בדוק אם ממש לפני כן היה עדכון Windows, חידוש תעודה או העברת שרת.'),
+    ],
+    terms: [
+      { term: { en: 'Application server', he: 'שרת אפליקציה' }, meaning: { en: 'The server (IIS) that delivers Priority to browsers.', he: 'השרת (IIS) שמגיש את Priority לדפדפנים.' } },
+      { term: { en: 'SSL certificate', he: 'תעודת SSL' }, meaning: { en: 'The file that lets browsers trust the Priority address. If it expired or is not trusted on a PC, the browser shows a security warning.', he: 'הקובץ שמאפשר לדפדפן לסמוך על הכתובת של Priority. אם פג תוקפו או שהמחשב לא סומך עליו, הדפדפן מציג אזהרת אבטחה.' } },
+      { term: { en: 'Event Viewer', he: 'Event Viewer' }, meaning: { en: 'The Windows log of errors and events on a computer or server.', he: 'היומן של Windows שמתעד שגיאות ואירועים במחשב או בשרת.' } },
     ],
   },
   database: {
@@ -194,6 +261,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The error comes from the database under Priority (SQL Server or Oracle). The exact error code tells what happened: a lock, a full disk, a broken table after a restore, and so on.',
       'השגיאה מגיעה ממסד הנתונים שמתחת ל-Priority (SQL Server או Oracle). קוד השגיאה המדויק אומר מה קרה: נעילה, דיסק מלא, טבלה פגומה אחרי שחזור וכדומה.',
     ),
+    why: {
+      en: 'The message comes from the database, not from Priority’s own checks. Usually something changed on the database server (a restore, a server move, a full disk), or one screen or program has a broken database step.',
+      he: 'ההודעה מגיעה ממסד הנתונים, ולא מהבדיקות של Priority עצמה. בדרך כלל משהו השתנה בשרת מסד הנתונים (שחזור, העברת שרת, דיסק מלא), או שבמסך או בתוכנית אחת יש שלב תקול מול מסד הנתונים.',
+    },
     reproduce: [
       q('Repeat the same action and capture the full SQL/Oracle error text.', 'חזור על אותה פעולה ותעד את טקסט שגיאת ה-SQL/Oracle המלא.'),
     ],
@@ -204,8 +275,13 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
     ],
     checks: [
       q('Copy the full error text exactly (codes like 80040e14 or ORA-…); it is the main clue.', 'העתק את טקסט השגיאה המלא בדיוק (קודים כמו 80040e14 או ORA-…); זה הרמז העיקרי.'),
-      q('Check whether it happens in one form or report only: try a different screen with the same user.', 'בדוק אם זה קורה רק במסך או דוח אחד: נסה מסך אחר עם אותו משתמש.'),
+      { ...q('Check whether it happens in one form or report only: try a different screen with the same user.', 'בדוק אם זה קורה רק במסך או דוח אחד: נסה מסך אחר עם אותו משתמש.'), expect: { en: 'Only one screen fails: the problem is in that screen or report (ask whether it was customized). Every screen fails: the problem is the database server itself.', he: 'רק מסך אחד נכשל: הבעיה במסך או בדוח הזה (שאל אם בוצעו בו התאמות). כל המסכים נכשלים: הבעיה בשרת מסד הנתונים עצמו.' } },
       q('Ask IT whether the database server disk is full or a restore or move happened recently.', 'שאל את ה-IT אם הדיסק של שרת מסד הנתונים מלא, או אם היה שחזור או העברה לאחרונה.'),
+    ],
+    terms: [
+      { term: { en: 'SQL Server / Oracle', he: 'SQL Server / Oracle' }, meaning: { en: 'The database software that stores Priority’s data under the hood.', he: 'תוכנת מסד הנתונים ששומרת את הנתונים של Priority מאחורי הקלעים.' } },
+      { term: { en: 'Restore', he: 'שחזור' }, meaning: { en: 'Bringing the database back from a backup copy.', he: 'החזרת מסד הנתונים מעותק גיבוי.' } },
+      { term: { en: 'Error code', he: 'קוד שגיאה' }, meaning: { en: 'The number in the database message (for example 80040e14 or ORA-…) that tells what went wrong.', he: 'המספר בהודעת מסד הנתונים (למשל 80040e14 או ORA-…) שמראה מה השתבש.' } },
     ],
   },
   licensing: {
@@ -213,6 +289,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Priority counts users against the licences bought. "Too many users" when few are working usually means old sessions that did not close, or a different licence type (mobile, API) being used up.',
       'Priority סופרת משתמשים מול הרישיונות שנרכשו. הודעה על יותר מדי משתמשים כשמעטים עובדים בדרך כלל אומרת שיש חיבורים ישנים שלא נסגרו, או שנגמר סוג רישיון אחר (מובייל, API).',
     ),
+    why: {
+      en: 'The licence sets how many users and which modules (Mobile, WMS, API) the company may use. A licence message means a limit was reached, or the flags on the users do not match what the licence covers.',
+      he: 'הרישיון קובע כמה משתמשים ואילו מודולים (מובייל, WMS, ‏API) החברה רשאית להפעיל. הודעת רישיון אומרת שהגיעו למגבלה, או שהסימונים על המשתמשים לא תואמים למה שהרישיון כולל.',
+    },
     reproduce: [
       q('Log in when the same number of users are connected and capture the exact message.', 'התחבר כשאותו מספר משתמשים מחוברים ותעד את ההודעה המדויקת.'),
     ],
@@ -224,7 +304,12 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
     checks: [
       q('Search the menu for the list of logged-in users and count who is really connected right now.', 'חפש בתפריט את רשימת המשתמשים המחוברים וספור מי באמת מחובר עכשיו.'),
       q('Look for old sessions (users who closed the browser without logging out) and ask them to log out properly.', 'חפש חיבורים ישנים (משתמשים שסגרו את הדפדפן בלי להתנתק) ובקש מהם להתנתק כראוי.'),
-      q('Check whether mobile or API users are also counted, and which licence type ran out.', 'בדוק אם גם משתמשי מובייל או API נספרים, ואיזה סוג רישיון נגמר.'),
+      { ...q('Check whether mobile or API users are also counted, and which licence type ran out.', 'בדוק אם גם משתמשי מובייל או API נספרים, ואיזה סוג רישיון נגמר.'), where: { en: 'User Permissions form (System Management > System Maintenance > Users > User Permissions): the App-Only License and Priority Mobile flags', he: 'מסך הרשאות מערכת למשתמש ‏(System Management > System Maintenance > Users > User Permissions): הסימונים App-Only License ו-Priority Mobile' }, expect: { en: 'The number of users marked App-Only License matches the application users in the licence (checked from 24.0), and a user’s Priority Mobile field is Yes only if Mobile is in the licence.', he: 'מספר המשתמשים שמסומנים App-Only License תואם למספר משתמשי האפליקציה ברישיון (נבדק מגרסה 24.0), והשדה Priority Mobile מסומן Yes רק אם מובייל כלול ברישיון.' } },
+    ],
+    terms: [
+      { term: { en: 'Licence', he: 'רישיון' }, meaning: { en: 'What the company bought from Priority: how many users, and which modules such as Mobile, WMS or API.', he: 'מה שהחברה רכשה מ-Priority: כמה משתמשים, ואילו מודולים כמו מובייל, WMS או API.' } },
+      { term: { en: 'API licence', he: 'רישיון API' }, meaning: { en: 'Covers other systems that connect to Priority (a website, Power BI). From 25.1 all API users share one transaction pool based on the licence.', he: 'מכסה מערכות אחרות שמתחברות ל-Priority (אתר, Power BI). מגרסה 25.1 כל משתמשי ה-API חולקים מאגר פעולות אחד לפי הרישיון.' } },
+      { term: { en: 'Mobile licence', he: 'רישיון מובייל' }, meaning: { en: 'A user gets Priority Mobile only if Mobile is in the licence and the user’s Priority Mobile field is Yes.', he: 'משתמש מקבל Priority Mobile רק אם מובייל כלול ברישיון והשדה Priority Mobile שלו מסומן Yes.' } },
     ],
   },
   performance: {

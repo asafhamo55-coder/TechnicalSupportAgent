@@ -23,6 +23,8 @@ export type CaseRow = {
   status: 'open' | 'diagnosing' | 'resolved' | 'unresolved'
   locale: 'he' | 'en'
   closed_at: string | null
+  /** Last "Open in Claude" click (migration 0010). Missing before the migration is applied. */
+  opened_in_claude_at?: string | null
 }
 
 export type CaseDetail = CaseRow & {
@@ -53,6 +55,12 @@ export async function insertCase({ db, ownerId }: Ctx, input: NewCaseInput): Pro
     .single()
   if (error) throw error
   return { caseId: data.id as string }
+}
+
+/** Stamps the case as just opened in claude.ai. */
+export async function markOpenedInClaude({ db }: Ctx, caseId: string, at: string = new Date().toISOString()): Promise<void> {
+  const { error } = await db.from('cases').update({ opened_in_claude_at: at }).eq('id', caseId)
+  if (error) throw error
 }
 
 export async function getCaseDetail({ db }: Ctx, caseId: string): Promise<CaseDetail | null> {

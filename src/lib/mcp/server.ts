@@ -19,15 +19,20 @@ The customer reply (explain.customerReply) must not contain links except to offi
 type Registrar = Pick<McpServer, 'registerTool'>
 
 /**
- * `onCall` (optional) hears the tool NAME of each call, never its arguments. It runs alongside the
- * handler and its failure is ignored, so it can never slow down or break a tool call.
+ * `onCall` (optional) hears the tool NAME of each call, never its arguments. It is fired and forgotten:
+ * never awaited, and its failure (thrown or rejected) is ignored, so it can never slow down or break a tool call.
  */
 export function registerTools(server: Registrar, tools: ToolDef[], onCall?: (tool: string) => Promise<unknown>): void {
   for (const t of tools) {
     server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: t.inputSchema }, async (args: unknown) => {
-      if (!onCall) return t.handler(args)
-      const [result] = await Promise.all([t.handler(args), onCall(t.name).catch(() => undefined)])
-      return result
+      if (onCall) {
+        try {
+          void onCall(t.name).catch(() => undefined)
+        } catch {
+          // A recorder that throws synchronously is ignored too.
+        }
+      }
+      return t.handler(args)
     })
   }
 }

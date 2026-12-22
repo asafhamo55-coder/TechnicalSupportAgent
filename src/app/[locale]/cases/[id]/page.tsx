@@ -4,6 +4,8 @@ import { createServerClient } from '@/lib/supabase/server'
 import { getCaseDetail } from '@/lib/cases/repo'
 import { isTaxonomyKey } from '@/lib/ai/schemas'
 import { loadThumbnails } from '@/lib/knowledge/images'
+import { loadConnectorLastAt } from '@/lib/health/load'
+import { claudeSetupReason } from '@/lib/health/claude-setup'
 import { CaseScreen } from '@/components/case/CaseScreen'
 import { CaseStatus } from '@/components/case/CaseStatus'
 
@@ -31,6 +33,14 @@ export default async function CasePage({
   const thumbs = detail.sources.length ? await loadThumbnails(db, detail.sources.map((s) => s.itemId)) : null
   const sources = thumbs?.size ? detail.sources.map((s) => (thumbs.has(s.itemId) ? { ...s, images: thumbs.get(s.itemId) } : s)) : detail.sources
 
+  // "Claude isn't connected" banner: only worth a heartbeat read while there is no diagnosis.
+  const claudeSetup = detail.diagnosis
+    ? null
+    : claudeSetupReason(
+        { hasDiagnosis: false, connectorLastAt: await loadConnectorLastAt(db), openedInClaudeAt: detail.opened_in_claude_at },
+        Date.now(),
+      )
+
   const category = detail.category && isTaxonomyKey(detail.category) ? t(`taxonomy.${detail.category}`) : null
   const meta = [
     <span key="id" dir="ltr" className="num">
@@ -52,6 +62,7 @@ export default async function CasePage({
     <CaseScreen
       detail={{ ...detail, sources }}
       autoOpenSave={save === '1'}
+      claudeSetup={claudeSetup}
       header={{
         title: detail.title ?? detail.body.split('\n')[0].slice(0, 90),
         meta: <CaseStatus status={detail.status} />,

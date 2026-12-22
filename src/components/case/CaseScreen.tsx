@@ -17,6 +17,9 @@ import { Card } from '@/ui/components/Card'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { DiagnosisView } from './DiagnosisView'
 import { LazyCloseCaseSheet } from './LazyCloseCaseSheet'
+import { OpenInClaudeLink } from './OpenInClaudeLink'
+import { ClaudeSetupBanner } from './ClaudeSetupBanner'
+import type { ClaudeSetupReason } from '@/lib/health/claude-setup'
 import { AssistPanel } from '@/components/assist/AssistPanel'
 import { CaseAttachments } from '@/components/attachments/CaseAttachments'
 import { CustomerMessageComposer } from '@/components/replies/CustomerMessageComposer'
@@ -37,11 +40,14 @@ export function CaseScreen({
   detail,
   header,
   autoOpenSave = false,
+  claudeSetup = null,
 }: {
   detail: CaseDetail
   header?: CaseHeader
   /** Open the close form straight away (the home screen's "Save this fix" links here with ?save=1). */
   autoOpenSave?: boolean
+  /** Why Claude looks not connected (decided on the server), or null. Shown only while there is no diagnosis. */
+  claudeSetup?: ClaudeSetupReason | null
 }) {
   const t = useTranslations('caseView')
   const tSave = useTranslations('saveFix')
@@ -89,15 +95,14 @@ export function CaseScreen({
     })
 
   const openLink = (
-    <a
+    <OpenInClaudeLink
+      caseId={detail.id}
       href={claudeUrl(detail.id, detail.locale, detail.attachmentCount ?? 0)}
-      target="_blank"
-      rel="noopener noreferrer"
       className={buttonVariants({ variant: detail.diagnosis ? 'secondary' : 'primary', size: 'lg' })}
     >
       <ExternalLink aria-hidden />
       {t('openInClaude')}
-    </a>
+    </OpenInClaudeLink>
   )
   const canClose = Boolean(detail.diagnosis) && isOpenStatus(detail.status)
   const anyWorked = feedback.some((f) => f.outcome === 'worked')
@@ -189,6 +194,7 @@ export function CaseScreen({
         />
       ) : (
         <>
+          {claudeSetup && <ClaudeSetupBanner reason={claudeSetup} />}
           <EmptyState
             icon={<Hourglass />}
             title={t('noDiagnosis')}

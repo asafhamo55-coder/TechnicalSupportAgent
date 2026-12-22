@@ -5,7 +5,9 @@ vi.mock('@/lib/supabase/server', () => ({ createServerClient: async () => ({ aut
 const insertCase = vi.fn()
 const setStepFeedback = vi.fn()
 const getCaseDetail = vi.fn()
+const markOpenedInClaude = vi.fn()
 vi.mock('./repo', () => ({
+  markOpenedInClaude: (...a: unknown[]) => markOpenedInClaude(...a),
   insertCase: (...a: unknown[]) => insertCase(...a),
   setStepFeedback: (...a: unknown[]) => setStepFeedback(...a),
   getCaseDetail: (...a: unknown[]) => getCaseDetail(...a),
@@ -125,4 +127,29 @@ test('a failed close is reported, not thrown', async () => {
   confirmClose.mockRejectedValue(new Error('upsert failed'))
   vi.spyOn(console, 'error').mockImplementation(() => {})
   expect(await actions.closeCaseAction(CASE, draft)).toEqual({ ok: false, error: 'failed' })
+})
+
+test('"Open in Claude" stamps the case; a bad id, a signed-out user or a failed write never throw', async () => {
+  expect(await actions.openedInClaudeAction(CASE)).toEqual({ ok: true })
+  expect(markOpenedInClaude.mock.calls[0][1]).toBe(CASE)
+  expect(await actions.openedInClaudeAction('nope')).toEqual({ ok: false, error: 'invalid', fields: ['caseId'] })
+  signedOut()
+  expect(await actions.openedInClaudeAction(CASE)).toEqual(AUTH)
+  signedIn()
+  markOpenedInClaude.mockRejectedValue(new Error('column "opened_in_claude_at" does not exist'))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  expect(await actions.openedInClaudeAction(CASE)).toEqual({ ok: false, error: 'failed' })
+  expect(markOpenedInClaude).toHaveBeenCalledTimes(2)
+})
+
+test('"Analyze in Claude" stamps the new case, and still returns it when the stamp fails', async () => {
+  expect(await actions.createCaseForClaudeAction(form())).toEqual({ ok: true, caseId: CASE, locale: 'he' })
+  expect(markOpenedInClaude.mock.calls[0][1]).toBe(CASE)
+  markOpenedInClaude.mockRejectedValue(new Error('migration 0010 not applied'))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  expect(await actions.createCaseForClaudeAction(form())).toEqual({ ok: true, caseId: CASE, locale: 'he' })
+  // The plain "Save" button does not count as opening in Claude.
+  markOpenedInClaude.mockClear()
+  await actions.createCaseAction({}, form())
+  expect(markOpenedInClaude).not.toHaveBeenCalled()
 })

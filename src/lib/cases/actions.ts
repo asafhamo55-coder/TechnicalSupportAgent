@@ -106,7 +106,32 @@ export async function createCaseAction(_prev: CreateCaseState, form: FormData): 
 
 /** Saves the case and returns its id, so the client can open Claude on it (no redirect). */
 export async function createCaseForClaudeAction(form: FormData): Promise<ActionResult<{ caseId: string; locale: 'he' | 'en' }>> {
-  return createCase(form)
+  const res = await createCase(form)
+  if (res.ok) await stampOpenedInClaude(res.caseId)
+  return res
+}
+
+/**
+ * Best effort: remembers that the case was just opened in claude.ai, so the case page can tell when the
+ * connector never answered. Never throws; a failure (e.g. migration 0010 not applied) is only logged.
+ */
+async function stampOpenedInClaude(caseId: string): Promise<ActionResult> {
+  try {
+    const ctx = await allowedCtxOr()
+    if (isAuth(ctx)) return ctx
+    await repo.markOpenedInClaude(ctx, caseId)
+    return { ok: true }
+  } catch (e) {
+    console.error('openedInClaude failed', e instanceof Error ? e.message : e)
+    return FAILED
+  }
+}
+
+/** "Open in Claude" was clicked on an existing case. Never throws; the link opens whatever this returns. */
+export async function openedInClaudeAction(caseId: unknown): Promise<ActionResult> {
+  const id = CaseId.safeParse(caseId)
+  if (!id.success) return invalid(['caseId'])
+  return stampOpenedInClaude(id.data)
 }
 
 /**

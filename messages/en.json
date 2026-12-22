@@ -157,7 +157,25 @@
     "back": "All cases",
     "created": "Created {date}",
     "diagnosis": "Diagnosis",
-    "waiting": "Checking for the diagnosis every few seconds…"
+    "waiting": "Checking for the diagnosis every few seconds…",
+    "claudeSetup": {
+      "title": "Claude isn't connected to the app",
+      "never": "Claude hasn't reached this app yet, so it can't read the case or save its diagnosis here. Add the connector once in claude.ai:",
+      "noResponse": "You opened this case in Claude more than 10 minutes ago, but Claude hasn't reached the app since, so no diagnosis can arrive. Usually the connector isn't added, or isn't switched on in that chat:",
+      "steps": {
+        "s1": "Open claude.ai, then Settings → Connectors.",
+        "s2": "Click Add custom connector.",
+        "s3": "Name: Priority Support Agent",
+        "s4": "URL: press \"Copy connector URL\" below and paste it. Then click Add.",
+        "s5": "Start a new chat, open the tools menu and make sure Priority Support Agent is switched on. Then press \"Open in Claude\" again."
+      },
+      "copyUrl": "Copy connector URL",
+      "copied": "Copied",
+      "urlNote": "The URL contains a secret password. Paste it only into claude.ai and never share it.",
+      "notConfigured": "The connector URL isn't set up yet.",
+      "copyFailed": "Couldn't copy the URL.",
+      "accountLink": "See the Account page"
+    }
   },
   "close": {
     "title": "Close case",

@@ -384,6 +384,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'A report shows wrong, missing or doubled numbers. Usually it is the parameters (dates, filters), a document that was not finalised, or a recent change in setup, not a bug.',
       'דוח מציג מספרים שגויים, חסרים או כפולים. בדרך כלל הסיבה היא הפרמטרים (תאריכים, מסננים), מסמך שעדיין לא סופי (טיוטה), או שינוי הגדרות לאחרונה, ולא באג.',
     ),
+    why: {
+      en: 'A report only shows what its input lets through and what the user may see. Since version 22.1, data permissions also limit the input, so two users can get different results with the same values.',
+      he: 'דוח מציג רק את מה שהקלט שלו מאפשר ואת מה שהמשתמש רשאי לראות. מגרסה 22.1 הרשאות הנתונים חלות גם על הקלט, ולכן שני משתמשים יכולים לקבל תוצאות שונות עם אותם ערכים.',
+    },
     reproduce: [
       q('Run the report with the same parameters, then with a minimal date range.', 'הרץ את הדוח עם אותם פרמטרים, ואז עם טווח תאריכים מינימלי.'),
     ],
@@ -392,9 +396,34 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Can you give one example (a customer, item or invoice) where the number is wrong, and what it should be?', 'אפשר דוגמה אחת (לקוח, פריט או חשבונית) שבה המספר שגוי, ומה הוא אמור להיות?'),
     ],
     checks: [
-      q('Ask for a screenshot of the report’s parameter screen, then run it yourself with exactly the same values.', 'בקש צילום מסך של מסך הפרמטרים של הדוח, והרץ אותו בעצמך עם אותם ערכים בדיוק.'),
-      q('Pick one wrong line and open the source document: is it final (not a draft) and inside the dates?', 'בחר שורה אחת שגויה ופתח את מסמך המקור: האם הוא סופי (לא טיוטה) ובתוך טווח התאריכים?'),
-      q('Compare with another place that shows the same number (e.g. the customer or item ledger) to see which one is right.', 'השווה למקום אחר שמציג את אותו מספר (למשל כרטסת לקוח או פריט) כדי לראות איזה מהם נכון.'),
+      {
+        ...q('Ask for a screenshot of the report’s parameter screen, then run it yourself with exactly the same values.', 'בקש צילום מסך של מסך הפרמטרים של הדוח, והרץ אותו בעצמך עם אותם ערכים בדיוק.'),
+        where: { en: 'The report’s input (parameters) window, which opens before the report runs.', he: 'חלון הקלט (הפרמטרים) של הדוח, שנפתח לפני שהדוח רץ.' },
+        expect: {
+          en: 'You get the same result as the customer. If you see data and the user does not, it is most likely the user’s permissions (data permissions, or the branch they work in), not the report.',
+          he: 'מתקבלת אותה תוצאה כמו אצל הלקוח. אם אצלך יש נתונים ואצל המשתמש אין, סביר שזו שאלה של ההרשאות של המשתמש (הרשאות נתונים, או הסניף שהוא עובד בו), ולא של הדוח.',
+        },
+      },
+      {
+        ...q('Pick one wrong line and open the source document: is it final (not a draft) and inside the dates?', 'בחר שורה אחת שגויה ופתח את מסמך המקור: האם הוא סופי (לא טיוטה) ובתוך טווח התאריכים?'),
+        expect: {
+          en: 'A document still in draft, or dated outside the range, is the likely reason for that line. If it is final and inside the dates, look at the other filters and the permissions.',
+          he: 'מסמך שעדיין בטיוטה, או שהתאריך שלו מחוץ לטווח, הוא כנראה הסיבה לשורה הזו. אם הוא סופי ובתוך התאריכים, בדוק את שאר המסננים ואת ההרשאות.',
+        },
+      },
+      {
+        ...q('Compare with another place that shows the same number (e.g. the customer or item ledger) to see which one is right.', 'השווה למקום אחר שמציג את אותו מספר (למשל כרטסת לקוח או פריט) כדי לראות איזה מהם נכון.'),
+        expect: {
+          en: 'If the other place is right and a standard report is wrong with normal input, escalate to Priority with the version, the input and screenshots. A custom report goes to whoever built it.',
+          he: 'אם המקום האחר נכון ודוח סטנדרטי שגוי עם קלט רגיל, העבר ל-Priority עם הגרסה, הקלט וצילומי מסך. דוח מותאם עובר למי שבנה אותו.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Parameters (input)', he: 'פרמטרים (קלט)' }, meaning: { en: 'The values filled in before a report runs, such as a date range or a customer.', he: 'הערכים שממלאים לפני שהדוח רץ, למשל טווח תאריכים או לקוח.' } },
+      { term: { en: 'Draft (not final)', he: 'טיוטה (לא סופי)' }, meaning: { en: 'A document that was saved but not finalised yet.', he: 'מסמך שנשמר אבל עדיין לא הפך לסופי.' } },
+      { term: { en: 'Data permissions', he: 'הרשאות נתונים' }, meaning: { en: 'Limits on which records a user may see, for example by branch. Since version 22.1 they also apply to report input.', he: 'הגבלות על הרשומות שמשתמש רשאי לראות, למשל לפי סניף. מגרסה 22.1 הן חלות גם על הקלט לדוחות.' } },
+      { term: { en: 'Ledger', he: 'כרטסת' }, meaning: { en: 'The list of all movements for one customer or item, with the running balance.', he: 'רשימת כל התנועות של לקוח או פריט אחד, עם היתרה המצטברת.' } },
     ],
   },
   hardware_cloud: {
@@ -402,6 +431,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The problem is in the environment Priority runs on (cloud, server, network) rather than in Priority’s screens. Exact times help match it to server logs.',
       'הבעיה בסביבה ש-Priority רצה עליה (ענן, שרת, רשת) ולא במסכים של Priority. שעות מדויקות עוזרות להתאים ליומני השרת.',
     ),
+    why: {
+      en: 'Every user works through the same server and network. When one of them is slow or down, many users or a whole office are hit at the same time, and nothing on the user’s own screen explains it.',
+      he: 'כל המשתמשים עובדים דרך אותו שרת ואותה רשת. כשאחד מהם איטי או לא זמין, משתמשים רבים או משרד שלם נפגעים באותו זמן, ושום דבר במסך של המשתמש לא מסביר את זה.',
+    },
     reproduce: [
       q('Repeat the action and note the exact time and error, to match the server logs.', 'חזור על הפעולה ורשום את השעה והשגיאה המדויקות, כדי להתאים ליומני השרת.'),
     ],
@@ -410,9 +443,26 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Is it all users at all sites, or one office or network?', 'האם זה כל המשתמשים בכל האתרים, או משרד או רשת אחת?'),
     ],
     checks: [
-      q('Write down the exact times it happened; they are needed to look at the server logs.', 'רשום את השעות המדויקות שבהן זה קרה; צריך אותן כדי לבדוק את יומני השרת.'),
-      q('Check whether it is all users or one office: ask a user at another site to try.', 'בדוק אם זה כל המשתמשים או משרד אחד: בקש ממשתמש באתר אחר לנסות.'),
+      {
+        ...q('Write down the exact times it happened; they are needed to look at the server logs.', 'רשום את השעות המדויקות שבהן זה קרה; צריך אותן כדי לבדוק את יומני השרת.'),
+        expect: {
+          en: 'A short list: date, exact time, user and site for each time it happened. With it, whoever runs the server can find the matching lines in the logs.',
+          he: 'רשימה קצרה: תאריך, שעה מדויקת, משתמש ואתר לכל פעם שזה קרה. איתה, מי שמנהל את השרת יכול למצוא את השורות המתאימות ביומנים.',
+        },
+      },
+      {
+        ...q('Check whether it is all users or one office: ask a user at another site to try.', 'בדוק אם זה כל המשתמשים או משרד אחד: בקש ממשתמש באתר אחר לנסות.'),
+        expect: {
+          en: 'If the other site works normally, look at the affected office’s network or internet. If everyone is affected, it is the server or the cloud.',
+          he: 'אם באתר האחר הכול עובד כרגיל, בדוק את הרשת או האינטרנט במשרד שנפגע. אם כולם נפגעים, הבעיה בשרת או בענן.',
+        },
+      },
       q('For Priority Cloud, check the Priority status/maintenance announcements for that time.', 'ב-Priority בענן, בדוק אם הייתה הודעת תחזוקה או תקלה של Priority באותה שעה.'),
+    ],
+    terms: [
+      { term: { en: 'Priority Cloud', he: 'Priority בענן' }, meaning: { en: 'Priority hosted by Priority Software, not on the customer’s own server.', he: 'Priority שמאוחסנת אצל Priority Software, ולא על שרת של הלקוח.' } },
+      { term: { en: 'Server logs', he: 'יומני השרת' }, meaning: { en: 'Files where the server records what happened and when; exact times are needed to find the right lines.', he: 'קבצים שבהם השרת רושם מה קרה ומתי; צריך שעות מדויקות כדי למצוא את השורות הנכונות.' } },
+      { term: { en: 'Network', he: 'רשת' }, meaning: { en: 'The connection between the users’ computers and the Priority server: the office network and the internet.', he: 'החיבור בין המחשבים של המשתמשים לשרת של Priority: הרשת המשרדית והאינטרנט.' } },
     ],
   },
   payments: {
@@ -420,6 +470,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Payments and bank files go between Priority and an outside party (SHVA, the bank, Masav). The outside party’s error or reference number usually says exactly what was rejected.',
       'תשלומים וקבצי בנק עוברים בין Priority לגורם חיצוני (שב"א, הבנק, מס"ב). השגיאה או מספר האסמכתא של הגורם החיצוני בדרך כלל אומרים בדיוק מה נדחה.',
     ),
+    why: {
+      en: 'Priority prepares the payment or the file, but the outside party decides whether to accept it. So the answer is usually in their error or reference number, not in Priority’s screens.',
+      he: 'Priority מכינה את התשלום או את הקובץ, אבל הגורם החיצוני מחליט אם לקבל אותו. לכן התשובה נמצאת בדרך כלל בשגיאה או במספר האסמכתא שלו, ולא במסכים של Priority.',
+    },
     reproduce: [
       q('Repeat the transmission or payment for one record and note the reference number.', 'חזור על השידור או התשלום עבור רשומה אחת ורשום את מספר האסמכתא.'),
     ],
@@ -428,9 +482,26 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Does it fail for every payment or only some (one bank, one card type)?', 'האם זה נכשל בכל תשלום או רק בחלק (בנק אחד, סוג כרטיס אחד)?'),
     ],
     checks: [
-      q('Write down the exact error or reference number from SHVA or the bank for one failed payment.', 'רשום את השגיאה או מספר האסמכתא המדויקים משב"א או מהבנק עבור תשלום אחד שנכשל.'),
-      q('Compare a failed payment with one that went through: bank, account details, amount, date.', 'השווה תשלום שנכשל לתשלום שעבר: בנק, פרטי חשבון, סכום, תאריך.'),
+      {
+        ...q('Write down the exact error or reference number from SHVA or the bank for one failed payment.', 'רשום את השגיאה או מספר האסמכתא המדויקים משב"א או מהבנק עבור תשלום אחד שנכשל.'),
+        expect: {
+          en: 'One failed payment with its exact error or reference number, date and amount, ready to look up with SHVA or the bank.',
+          he: 'תשלום אחד שנכשל, עם השגיאה או מספר האסמכתא המדויקים, התאריך והסכום, מוכן לבדיקה מול שב"א או הבנק.',
+        },
+      },
+      {
+        ...q('Compare a failed payment with one that went through: bank, account details, amount, date.', 'השווה תשלום שנכשל לתשלום שעבר: בנק, פרטי חשבון, סכום, תאריך.'),
+        expect: {
+          en: 'The detail that differs (bank, account, amount or date) is usually the one that was rejected. If nothing differs, the cause is more likely on the outside party’s side.',
+          he: 'הפרט ששונה (בנק, חשבון, סכום או תאריך) הוא בדרך כלל זה שנדחה. אם אין שום הבדל, סביר יותר שהסיבה אצל הגורם החיצוני.',
+        },
+      },
       q('Ask whether the bank or SHVA changed anything recently (terminal, file format, certificate).', 'שאל אם הבנק או שב"א שינו משהו לאחרונה (מסוף, פורמט קובץ, תעודה).'),
+    ],
+    terms: [
+      { term: { en: 'SHVA', he: 'שב"א' }, meaning: { en: 'The Israeli company that passes credit card transactions between businesses and the card companies.', he: 'החברה הישראלית שמעבירה עסקאות כרטיסי אשראי בין בתי העסק לחברות האשראי.' } },
+      { term: { en: 'Masav', he: 'מס"ב' }, meaning: { en: 'The Israeli banks’ clearing centre for payments sent as a file, such as salaries and supplier payments.', he: 'מרכז הסליקה של הבנקים בישראל לתשלומים שנשלחים בקובץ, כמו משכורות ותשלומים לספקים.' } },
+      { term: { en: 'Reference number', he: 'מספר אסמכתא' }, meaning: { en: 'The number the outside party gives a transaction; with it they can find the transaction on their side.', he: 'המספר שהגורם החיצוני נותן לפעולה; בעזרתו הוא יכול למצוא את הפעולה אצלו.' } },
     ],
   },
   form_design: {
@@ -438,6 +509,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'The user wants to change how a screen looks (move, hide or add fields and columns). Whether they may do it depends on their design privileges, and the screen itself may be locked for design; designing a printed document is a different privilege.',
       'המשתמש רוצה לשנות איך מסך נראה (להזיז, להסתיר או להוסיף שדות ועמודות). האם מותר למשתמש לעשות זאת תלוי בהרשאות העיצוב שלו, וייתכן שהמסך עצמו נעול לעיצוב; עיצוב מסמך מודפס הוא הרשאה אחרת.',
     ),
+    why: {
+      en: 'Design rights are extra system rights given to each user separately, and designing printouts is a different right from designing screens. A changed right only takes effect after the user leaves Priority and enters again.',
+      he: 'הרשאות עיצוב הן הרשאות מערכת נוספות שניתנות לכל משתמש בנפרד, ועיצוב הדפסות הוא הרשאה אחרת מעיצוב מסכים. הרשאה ששונתה נכנסת לתוקף רק אחרי שהמשתמש יוצא מ-Priority ונכנס שוב.',
+    },
     reproduce: [
       q('Log in as the affected user (or ask them to share their screen) and open the same screen, e.g. the customer card.', 'התחבר כמשתמש שנתקל בבעיה (או בקש ממנו לשתף מסך) ופתח את אותו מסך, למשל כרטיס הלקוח.'),
       q('Try the exact design action they want (move, hide or add a field) and write down what happens: the option is missing, greyed out, or shows a message.', 'נסה את פעולת העיצוב המדויקת שהמשתמש רוצה (להזיז, להסתיר או להוסיף שדה) ורשום מה קורה: האפשרות חסרה, אפורה, או שמופיעה הודעה.'),
@@ -450,9 +525,34 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did the user log out and back in after the privileges were changed?', 'האם המשתמש התנתק והתחבר מחדש אחרי שההרשאות שונו?'),
     ],
     checks: [
-      q('Open the user’s system privileges (the screen where "עיצוב מערכת" / "עיצוב מסמכים" are ticked) and confirm the right one is ticked: document design is for printouts, not for screens. (The names may differ in your version.)', 'פתח את הרשאות המערכת של המשתמש (המסך שבו מסומנים „עיצוב מערכת” / „עיצוב מסמכים”) וודא שהאפשרות הנכונה מסומנת: עיצוב מסמכים מיועד להדפסות ולא למסכים. (השמות עשויים להיות שונים בגרסה שלך.)'),
-      q('Check whether the user belongs to a privilege group, and whether the group’s settings apply instead of the personal ones.', 'בדוק אם המשתמש משויך לקבוצת הרשאות, והאם ההגדרות של הקבוצה חלות במקום ההגדרות האישיות.'),
-      q('Ask the user to log out and back in, then try once on a simple screen and once on the customer card, to see if it is one screen or all of them.', 'בקש מהמשתמש להתנתק ולהתחבר מחדש, ואז לנסות פעם במסך פשוט ופעם בכרטיס הלקוח, כדי לראות אם זה מסך אחד או כולם.'),
+      {
+        ...q('Open the user’s system privileges (the screen where "עיצוב מערכת" / "עיצוב מסמכים" are ticked) and confirm the right one is ticked: document design is for printouts, not for screens. (The names may differ in your version.)', 'פתח את הרשאות המערכת של המשתמש (המסך שבו מסומנים „עיצוב מערכת” / „עיצוב מסמכים”) וודא שהאפשרות הנכונה מסומנת: עיצוב מסמכים מיועד להדפסות ולא למסכים. (השמות עשויים להיות שונים בגרסה שלך.)'),
+        where: { en: 'User Permissions form: System Management > System Maintenance > Users > User Permissions', he: 'המסך הרשאות מערכת למשתמש (User Permissions): System Management > System Maintenance > Users > User Permissions' },
+        expect: {
+          en: 'The user’s line has the screen-design right ticked. If only Document Design is ticked, the user can design printouts (the Design option in a document printout) but not screens.',
+          he: 'בשורה של המשתמש מסומנת הרשאת עיצוב המסכים. אם מסומן רק Document Design (עיצוב מסמכים), המשתמש יכול לעצב הדפסות (האפשרות Design בהדפסת מסמך) אבל לא מסכים.',
+        },
+      },
+      {
+        ...q('Check whether the user belongs to a privilege group, and whether the group’s settings apply instead of the personal ones.', 'בדוק אם המשתמש משויך לקבוצת הרשאות, והאם ההגדרות של הקבוצה חלות במקום ההגדרות האישיות.'),
+        where: { en: 'Users form (System Management > System Maintenance > Users > Users), the Privilege Grp Leader field', he: 'המסך משתמשי מערכת (Users), ‏System Management > System Maintenance > Users > Users, השדה הרשאות לפי (Privilege Grp Leader)' },
+        expect: {
+          en: 'The field shows the group leader the user inherits privileges from; an empty field means the user is a group leader. Compare with a user who can design screens.',
+          he: 'השדה מציג את ראש הקבוצה שהמשתמש יורש ממנו הרשאות; שדה ריק אומר שהמשתמש הוא בעצמו ראש קבוצה. השווה למשתמש שכן מצליח לעצב מסכים.',
+        },
+      },
+      {
+        ...q('Ask the user to log out and back in, then try once on a simple screen and once on the customer card, to see if it is one screen or all of them.', 'בקש מהמשתמש להתנתק ולהתחבר מחדש, ואז לנסות פעם במסך פשוט ופעם בכרטיס הלקוח, כדי לראות אם זה מסך אחד או כולם.'),
+        expect: {
+          en: 'If every screen refuses, it is still the user’s rights. If only one screen refuses, that screen itself is the limit.',
+          he: 'אם כל המסכים מסרבים, זו עדיין שאלה של הרשאות המשתמש. אם רק מסך אחד מסרב, המגבלה במסך עצמו.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'System privileges (User Permissions)', he: 'הרשאות מערכת (User Permissions)' }, meaning: { en: 'Extra rights set per user, such as designing or managing privileges.', he: 'הרשאות נוספות שמוגדרות לכל משתמש בנפרד, כמו עיצוב או ניהול הרשאות.' } },
+      { term: { en: 'Document design', he: 'עיצוב מסמכים' }, meaning: { en: 'The right to design printed documents and Word templates, not screens.', he: 'ההרשאה לעצב מסמכים מודפסים ותבניות Word, ולא מסכים.' } },
+      { term: { en: 'Privilege group (group leader)', he: 'קבוצת הרשאות (ראש קבוצה)' }, meaning: { en: 'A user whose privileges are copied to every user linked to it.', he: 'משתמש שההרשאות שלו מועתקות לכל המשתמשים שמקושרים אליו.' } },
     ],
   },
   procedures: {
@@ -460,6 +560,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'A procedure is a Priority program that does work in steps (closing a period, building a report, updating data). When one fails, its own message and the parameters it was run with usually say why.',
       'פרוצדורה היא תוכנית ב-Priority שמבצעת עבודה בשלבים (סגירת תקופה, הפקת דוח, עדכון נתונים). כשהיא נכשלת, ההודעה שלה והפרמטרים שאיתם הורצה בדרך כלל מסבירים למה.',
     ),
+    why: {
+      en: 'A procedure works only on the records its input matches and the user may see (since version 22.1, data permissions also limit the input). Most failures are the input, the user’s permissions, a message nobody read, or a bug in a custom procedure.',
+      he: 'פרוצדורה עובדת רק על הרשומות שהקלט שלה מתאים להן ושהמשתמש רשאי לראות (מגרסה 22.1 הרשאות הנתונים חלות גם על הקלט). רוב הכשלים הם הקלט, ההרשאות של המשתמש, הודעה שאף אחד לא קרא, או באג בפרוצדורה מותאמת.',
+    },
     reproduce: [
       q('Run the same procedure with the same parameters as the same user, and write down the step where it stops and the exact message.', 'הרץ את אותה פרוצדורה עם אותם פרמטרים כאותו משתמש, ורשום באיזה שלב היא נעצרת ואת ההודעה המדויקת.'),
       q('Run it again with a smaller range (one month, one item) and compare.', 'הרץ שוב עם טווח קטן יותר (חודש אחד, פריט אחד) והשווה.'),
@@ -470,9 +574,35 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Did it work before? What changed since then (upgrade, data, settings)?', 'האם היא עבדה בעבר? מה השתנה מאז (שדרוג, נתונים, הגדרות)?'),
     ],
     checks: [
-      q('Ask for a screenshot of the parameters screen and of the message at the end.', 'בקש צילום מסך של מסך הפרמטרים ושל ההודעה בסוף.'),
-      q('Run it yourself with the same parameters, then with a smaller range, and see whether the message changes.', 'הרץ בעצמך עם אותם פרמטרים, ואז עם טווח קטן יותר, ובדוק אם ההודעה משתנה.'),
-      q('Check whether the procedure is customised (its name usually starts with the customer’s prefix); if so, whoever built it should look too.', 'בדוק אם הפרוצדורה מותאמת אישית (השם שלה בדרך כלל מתחיל בקידומת של הלקוח); אם כן, גם מי שבנה אותה צריך לבדוק.'),
+      {
+        ...q('Ask for a screenshot of the parameters screen and of the message at the end.', 'בקש צילום מסך של מסך הפרמטרים ושל ההודעה בסוף.'),
+        where: { en: 'The input (parameters) screen that opens when the procedure is run from the menu.', he: 'מסך הקלט (הפרמטרים) שנפתח כשמריצים את הפרוצדורה מהתפריט.' },
+        expect: {
+          en: 'Two screenshots: the values that were used, and the full text of the message. Often the message itself says what to fix (missing data, wrong status).',
+          he: 'שני צילומי מסך: הערכים שהוזנו, והנוסח המלא של ההודעה. לעתים קרובות ההודעה עצמה אומרת מה לתקן (נתון חסר, סטטוס שגוי).',
+        },
+      },
+      {
+        ...q('Run it yourself with the same parameters, then with a smaller range, and see whether the message changes.', 'הרץ בעצמך עם אותם פרמטרים, ואז עם טווח קטן יותר, ובדוק אם ההודעה משתנה.'),
+        expect: {
+          en: 'If it works for you but not for the user, check the user’s data permissions. If it finishes with no message and nothing happens, it may run in the background, or, for a procedure that creates records, the errors are in the Load Errors report.',
+          he: 'אם אצלך זה עובד ואצל המשתמש לא, בדוק את הרשאות הנתונים של המשתמש. אם היא מסתיימת בלי הודעה ושום דבר לא קורה, ייתכן שהיא רצה ברקע, או, בפרוצדורה שיוצרת רשומות, שהשגיאות נמצאות בדוח Load Errors.',
+        },
+      },
+      {
+        ...q('Check whether the procedure is customised (its name usually starts with the customer’s prefix); if so, whoever built it should look too.', 'בדוק אם הפרוצדורה מותאמת אישית (השם שלה בדרך כלל מתחיל בקידומת של הלקוח); אם כן, גם מי שבנה אותה צריך לבדוק.'),
+        expect: {
+          en: 'A custom procedure usually has a four-letter prefix. Send its developer the exact name, the input and the message.',
+          he: 'לפרוצדורה מותאמת יש בדרך כלל קידומת של ארבע אותיות. שלח למפתח שלה את השם המדויק, את הקלט ואת ההודעה.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Procedure', he: 'פרוצדורה' }, meaning: { en: 'A program run from the menu that carries out a set of steps in a fixed order.', he: 'תוכנית שמריצים מהתפריט ומבצעת סדרת צעדים בסדר קבוע.' } },
+      { term: { en: 'Parameters (input)', he: 'פרמטרים (קלט)' }, meaning: { en: 'The values the user fills in before the procedure runs, such as dates or customers.', he: 'הערכים שהמשתמש ממלא לפני שהפרוצדורה רצה, כמו תאריכים או לקוחות.' } },
+      { term: { en: 'Custom procedure', he: 'פרוצדורה מותאמת' }, meaning: { en: 'A procedure built for this customer, usually by a partner; standard ones cannot be changed, only copied.', he: 'פרוצדורה שנבנתה עבור הלקוח, בדרך כלל על ידי שותף; פרוצדורות סטנדרטיות אי אפשר לשנות, רק להעתיק.' } },
+      { term: { en: 'Load Errors', he: 'Load Errors' }, meaning: { en: 'The report that lists lines a procedure could not load; each user sees only the errors of their own run.', he: 'הדוח שמציג שורות שהפרוצדורה לא הצליחה לטעון; כל משתמש רואה רק את השגיאות של ההרצה שלו.' } },
+      { term: { en: 'Data permissions', he: 'הרשאות נתונים' }, meaning: { en: 'Limits on which records a user may see; since version 22.1 they also limit the input of programs.', he: 'הגבלות על הרשומות שמשתמש רשאי לראות; מגרסה 22.1 הן מגבילות גם את הקלט של תוכניות.' } },
     ],
   },
   inventory: {
@@ -480,6 +610,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Stock quantities come from the documents that move goods (goods receipts, delivery notes, transfers, counts). A wrong or negative balance almost always traces back to one of those documents, often one not finalised or with the wrong warehouse.',
       'כמויות המלאי נובעות מהמסמכים שמזיזים סחורה (קבלות סחורה, תעודות משלוח, העברות, ספירות). יתרה שגויה או שלילית כמעט תמיד מגיעה ממסמך כזה, לעתים קרובות מסמך שעדיין לא סופי או עם מחסן שגוי.',
     ),
+    why: {
+      en: 'Most stock problems are a document that was not finished (a receipt still pending, a count prepared before later movements) or a control that blocks a move on purpose. For example, from version 23.1 companies with online perpetual inventory cannot record a move that makes a warehouse go negative.',
+      he: 'רוב בעיות המלאי הן מסמך שלא הושלם (קבלת סחורה שעדיין ממתינה, ספירה שהוכנה לפני תנועות מאוחרות יותר) או בקרה שחוסמת תנועה בכוונה. למשל, מגרסה 23.1 חברות שעובדות עם מלאי תמידי אונליין לא יכולות לרשום תנועה שתביא מחסן ליתרה שלילית.',
+    },
     reproduce: [
       q('Open the item’s stock movements (item ledger) for the warehouse in question and find where the balance stops matching.', 'פתח את תנועות המלאי של הפריט (כרטסת פריט) במחסן הרלוונטי ומצא מאיפה היתרה מפסיקה להתאים.'),
       q('Open the document at that point and check its status, warehouse and quantity.', 'פתח את המסמך שבנקודה הזו ובדוק את הסטטוס, המחסן והכמות שלו.'),
@@ -489,9 +623,34 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Was there a stock count, transfer or goods receipt for this item recently?', 'האם הייתה לאחרונה ספירה, העברה או קבלת סחורה של הפריט הזה?'),
     ],
     checks: [
-      q('Pick one item and write down the expected and the shown quantity, per warehouse.', 'בחר פריט אחד ורשום את הכמות הצפויה ואת הכמות המוצגת, לפי מחסן.'),
-      q('Look through that item’s recent documents for one still in draft or not finalised.', 'עבור על המסמכים האחרונים של הפריט וחפש מסמך שעדיין בטיוטה או לא סופי.'),
-      q('Check the warehouse on each recent document; goods put in the wrong warehouse look like missing stock.', 'בדוק את המחסן בכל אחד מהמסמכים האחרונים; סחורה שנרשמה במחסן הלא נכון נראית כמו מלאי חסר.'),
+      {
+        ...q('Pick one item and write down the expected and the shown quantity, per warehouse.', 'בחר פריט אחד ורשום את הכמות הצפויה ואת הכמות המוצגת, לפי מחסן.'),
+        expect: {
+          en: 'A short table: item, warehouse, expected quantity, shown quantity. The warehouse where the two differ is where to look.',
+          he: 'טבלה קצרה: פריט, מחסן, כמות צפויה, כמות מוצגת. המחסן שבו שתי הכמויות שונות הוא המקום לחפש בו.',
+        },
+      },
+      {
+        ...q('Look through that item’s recent documents for one still in draft or not finalised.', 'עבור על המסמכים האחרונים של הפריט וחפש מסמך שעדיין בטיוטה או לא סופי.'),
+        expect: {
+          en: 'A receipt or transfer still pending explains stock that seems missing. Finalise it first, then check the balance again.',
+          he: 'קבלת סחורה או העברה שעדיין ממתינה מסבירה מלאי שנראה חסר. קודם הופכים אותה לסופית, ואז בודקים שוב את היתרה.',
+        },
+      },
+      {
+        ...q('Check the warehouse on each recent document; goods put in the wrong warehouse look like missing stock.', 'בדוק את המחסן בכל אחד מהמסמכים האחרונים; סחורה שנרשמה במחסן הלא נכון נראית כמו מלאי חסר.'),
+        expect: {
+          en: 'If a document went to another warehouse, the stock is there, not lost; it is moved with a proper inventory transfer.',
+          he: 'אם מסמך נרשם למחסן אחר, המלאי נמצא שם ולא נעלם; מעבירים אותו בתנועת העברה מסודרת.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Goods receipt (GRV)', he: 'קבלת סחורה (GRV)' }, meaning: { en: 'The document that records goods arriving from a vendor.', he: 'התעודה שרושמת סחורה שהגיעה מספק.' } },
+      { term: { en: 'Item ledger', he: 'כרטסת פריט' }, meaning: { en: 'The list of an item’s stock movements, with the balance after each one.', he: 'רשימת תנועות המלאי של פריט, עם היתרה אחרי כל תנועה.' } },
+      { term: { en: 'Stock count', he: 'ספירת מלאי' }, meaning: { en: 'A count of the real stock, compared with the quantity Priority calculated.', he: 'ספירה של המלאי בפועל, שמושווית לכמות ש-Priority חישבה.' } },
+      { term: { en: 'Finalised', he: 'סופי' }, meaning: { en: 'A document that was completed; until then it does not count as a done movement.', he: 'מסמך שהושלם; עד אז הוא לא נחשב תנועה שבוצעה.' } },
+      { term: { en: 'Perpetual inventory', he: 'מלאי תמידי' }, meaning: { en: 'Posting stock movements to the accounts, so a stock problem can also show up in finance.', he: 'רישום תנועות המלאי בהנהלת החשבונות, כך שבעיית מלאי יכולה להופיע גם בכספים.' } },
     ],
   },
   invoicing: {
@@ -499,6 +658,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'An invoice shows the wrong price, discount or VAT. The price usually comes from a price list, a customer-specific price or a discount rule, so the question is which one Priority picked and why.',
       'חשבונית מציגה מחיר, הנחה או מע"מ שגויים. המחיר מגיע בדרך כלל ממחירון, ממחיר ייחודי ללקוח או מכלל הנחה, ולכן השאלה היא איזה מהם Priority בחרה ולמה.',
     ),
+    why: {
+      en: 'A line’s price comes from a setting (price list, customer price or discount), and the VAT rate depends on the date. So either a setting is wrong or out of date, or the line was changed by hand.',
+      he: 'המחיר בשורה מגיע מהגדרה (מחירון, מחיר ללקוח או הנחה), ושיעור המע"מ תלוי בתאריך. לכן או שהגדרה שגויה או לא מעודכנת, או שהשורה שונתה ידנית.',
+    },
     reproduce: [
       q('Open {doc}, pick one line with the wrong amount, and note the item, quantity, price, discount and VAT.', 'פתח את {doc}, בחר שורה אחת עם סכום שגוי, ורשום פריט, כמות, מחיר, הנחה ומע"מ.'),
       q('Create a test document for the same customer and item and see which price comes in.', 'צור מסמך ניסיון לאותו לקוח ואותו פריט ובדוק איזה מחיר נכנס.'),
@@ -508,9 +671,26 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       q('Does the customer have a special price list or discount? Did prices change recently?', 'האם ללקוח יש מחירון או הנחה מיוחדים? האם המחירים השתנו לאחרונה?'),
     ],
     checks: [
-      q('Write down for one line: item, quantity, unit price, discount and VAT, and what each should be.', 'רשום לשורה אחת: פריט, כמות, מחיר יחידה, הנחה ומע"מ, ומה כל אחד מהם אמור להיות.'),
+      {
+        ...q('Write down for one line: item, quantity, unit price, discount and VAT, and what each should be.', 'רשום לשורה אחת: פריט, כמות, מחיר יחידה, הנחה ומע"מ, ומה כל אחד מהם אמור להיות.'),
+        expect: {
+          en: 'One line where you can point at the exact field that is wrong: price, discount or VAT. That field decides what to check next.',
+          he: 'שורה אחת שבה אפשר להצביע על השדה המדויק שגוי: מחיר, הנחה או מע"מ. השדה הזה קובע מה בודקים הלאה.',
+        },
+      },
       q('Check the customer’s price list and the item’s price on the document date.', 'בדוק את המחירון של הלקוח ואת מחיר הפריט בתאריך המסמך.'),
-      q('Create the same line in a new test document; if the price is right there, something on the original document was changed by hand.', 'צור את אותה שורה במסמך ניסיון חדש; אם שם המחיר נכון, משהו במסמך המקורי שונה ידנית.'),
+      {
+        ...q('Create the same line in a new test document; if the price is right there, something on the original document was changed by hand.', 'צור את אותה שורה במסמך ניסיון חדש; אם שם המחיר נכון, משהו במסמך המקורי שונה ידנית.'),
+        expect: {
+          en: 'If the new line is also wrong, the setup is the cause: send the partner the document number, customer, item and the price expected.',
+          he: 'אם גם בשורה החדשה המחיר שגוי, הסיבה בהגדרות: שלח לשותף את מספר המסמך, הלקוח, הפריט והמחיר שציפו לו.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Price list', he: 'מחירון' }, meaning: { en: 'A list of item prices that can be linked to customers.', he: 'רשימת מחירי פריטים שאפשר לשייך ללקוחות.' } },
+      { term: { en: 'VAT', he: 'מע"מ' }, meaning: { en: 'The tax added to the price; its rate is set by date, so an old date can bring an old rate.', he: 'המס שמתווסף למחיר; השיעור שלו נקבע לפי תאריך, ולכן תאריך ישן יכול להביא שיעור ישן.' } },
+      { term: { en: 'Test document', he: 'מסמך ניסיון' }, meaning: { en: 'A new document made only to see which price Priority brings in; do not finalise it.', he: 'מסמך חדש שנוצר רק כדי לראות איזה מחיר Priority מביאה; אל תהפוך אותו לסופי.' } },
     ],
   },
   browser_extension: {
@@ -518,6 +698,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Some Priority features (for example Analytics, or opening files from the web interface) need a helper: the Priority Web Extension in the browser, or the Priority Plug-in on the computer. When it will not install, the browser’s own rules or the company’s IT policy are the usual cause, not Priority’s data.',
       'חלק מהיכולות של Priority (למשל Analytics, או פתיחת קבצים מממשק הווב) צריכות רכיב עזר: התוסף Priority Web Extension בדפדפן, או Priority Plug-in במחשב. כשהוא לא מותקן, הסיבה הרגילה היא הכללים של הדפדפן עצמו או מדיניות ה-IT בארגון, ולא הנתונים ב-Priority.',
     ),
+    why: {
+      en: 'The browser decides which extensions may run, and the company’s IT can add its own rules on top. So the same Priority site can work on one computer and fail on another with a different browser version or policy.',
+      he: 'הדפדפן מחליט אילו תוספים מותר להפעיל, וה-IT בארגון יכול להוסיף כללים משלו. לכן אותו אתר Priority יכול לעבוד במחשב אחד ולהיכשל במחשב אחר עם גרסת דפדפן או מדיניות שונה.',
+    },
     reproduce: [
       q('On the customer’s computer, open the same browser, note its exact version, and start the extension install from the same place the customer used.', 'במחשב של הלקוח, פתח את אותו דפדפן, רשום את הגרסה המדויקת שלו, והתחל את התקנת התוסף מאותו מקום שהלקוח השתמש בו.'),
       q('Copy the exact text of any warning the browser shows.', 'העתק את הנוסח המדויק של כל אזהרה שהדפדפן מציג.'),
@@ -530,9 +714,30 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       qa('plugin', 'Is the Priority Plug-in installed and working on the same computer?', 'האם Priority Plug-in מותקן ועובד באותו מחשב?'),
     ],
     checks: [
-      q('Write down the exact browser and version (type edge://version or chrome://version in the address bar) and the exact warning text.', 'רשום את הדפדפן והגרסה המדויקים (הקלד edge://version או chrome://version בשורת הכתובת) ואת נוסח האזהרה המדויק.'),
+      {
+        ...q('Write down the exact browser and version (type edge://version or chrome://version in the address bar) and the exact warning text.', 'רשום את הדפדפן והגרסה המדויקים (הקלד edge://version או chrome://version בשורת הכתובת) ואת נוסח האזהרה המדויק.'),
+        where: { en: 'The browser’s address bar: edge://version in Edge, chrome://version in Chrome.', he: 'שורת הכתובת של הדפדפן: edge://version באדג׳, chrome://version בכרום.' },
+        expect: {
+          en: 'A page whose first line shows the browser name and its full version number. Copy that line together with the warning text.',
+          he: 'דף שבשורה הראשונה שלו מופיעים שם הדפדפן ומספר הגרסה המלא. העתק את השורה הזו יחד עם נוסח האזהרה.',
+        },
+      },
       q('Likely, verify: Chrome and Edge have been phasing out older "Manifest V2" extensions, which shows warnings like "no longer meets standards / may be removed soon". Check the Priority release notes for the current Web Extension version and the Priority version it needs.', 'סביר, יש לוודא: Chrome ו-Edge מוציאים משימוש בהדרגה תוספים ישנים מסוג „Manifest V2”, וזה מציג אזהרות כמו „no longer meets standards / may be removed soon”. בדוק בהערות הגרסה של Priority מהי הגרסה העדכנית של ה-Web Extension ואיזו גרסת Priority היא דורשת.'),
-      q('Ask IT whether a company policy blocks or limits extensions (type edge://policy or chrome://policy), and try once in a new browser profile.', 'שאל את ה-IT אם מדיניות ארגונית חוסמת או מגבילה תוספים (הקלד edge://policy או chrome://policy), ונסה פעם אחת בפרופיל דפדפן חדש.'),
+      {
+        ...q('Ask IT whether a company policy blocks or limits extensions (type edge://policy or chrome://policy), and try once in a new browser profile.', 'שאל את ה-IT אם מדיניות ארגונית חוסמת או מגבילה תוספים (הקלד edge://policy או chrome://policy), ונסה פעם אחת בפרופיל דפדפן חדש.'),
+        where: { en: 'The browser’s address bar: edge://policy in Edge, chrome://policy in Chrome.', he: 'שורת הכתובת של הדפדפן: edge://policy באדג׳, chrome://policy בכרום.' },
+        expect: {
+          en: 'A list of the rules IT has set. If any of them mention extensions, IT has to allow the Priority extension. If the page says no policies are set, the company policy is not the cause.',
+          he: 'רשימה של הכללים שה-IT הגדיר. אם אחד מהם עוסק בתוספים (extensions), ה-IT צריך לאשר את התוסף של Priority. אם בדף כתוב שאין מדיניות מוגדרת, המדיניות הארגונית אינה הסיבה.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: 'Priority Web Extension', he: 'Priority Web Extension' }, meaning: { en: 'An add-on installed in the browser that some Priority web features need.', he: 'תוסף שמותקן בדפדפן ושחלק מהיכולות של Priority בווב צריכות אותו.' } },
+      { term: { en: 'Priority Plug-in', he: 'Priority Plug-in' }, meaning: { en: 'A small program installed on the computer itself, not in the browser.', he: 'תוכנה קטנה שמותקנת במחשב עצמו, ולא בדפדפן.' } },
+      { term: { en: 'Manifest V2', he: 'Manifest V2' }, meaning: { en: 'An older format of browser extensions that Chrome and Edge have been phasing out.', he: 'פורמט ישן של תוספי דפדפן ש-Chrome ו-Edge מוציאים משימוש בהדרגה.' } },
+      { term: { en: 'Company policy', he: 'מדיניות ארגונית' }, meaning: { en: 'Rules IT pushes to the browser, for example which extensions may be installed.', he: 'כללים שה-IT מחיל על הדפדפן, למשל אילו תוספים מותר להתקין.' } },
+      { term: { en: 'Browser profile', he: 'פרופיל דפדפן' }, meaning: { en: 'A separate set of settings and extensions in the same browser; a new one starts clean.', he: 'סט נפרד של הגדרות ותוספים באותו דפדפן; פרופיל חדש מתחיל נקי.' } },
     ],
   },
   office_export: {
@@ -540,6 +745,10 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       'Priority hands data to Excel (or Word) installed on the same computer. When that breaks, or Priority closes while exporting, the cause is usually that computer’s Office installation, its version or bitness, or a very large export, not the data itself.',
       'Priority מעבירה נתונים לאקסל (או ל-Word) שמותקן באותו מחשב. כשזה נכשל, או ש-Priority נסגרת בזמן הייצוא, הסיבה היא בדרך כלל התקנת ה-Office במחשב הזה, הגרסה או ה-32/64 ביט שלה, או ייצוא גדול מאוד, ולא הנתונים עצמם.',
     ),
+    why: {
+      en: 'The export depends on the Office installed on that computer. So when it fails on one computer and works on another, the difference is usually that computer’s Office or the size of the export.',
+      he: 'הייצוא תלוי ב-Office שמותקן באותו מחשב. לכן כשהוא נכשל במחשב אחד ועובד במחשב אחר, ההבדל הוא בדרך כלל ה-Office של המחשב הזה או גודל הייצוא.',
+    },
     reproduce: [
       q('Export the same screen to Excel as the same user, with the same filter, and note how many rows it has.', 'ייצא את אותו מסך לאקסל כאותו משתמש, עם אותו סינון, ורשום כמה שורות יש בו.'),
       qa('otherMachine', 'Repeat the same export on another workstation with the same user.', 'חזור על אותו ייצוא בעמדה אחרת עם אותו משתמש.'),
@@ -551,9 +760,33 @@ export const GUIDANCE: Record<TaxonomyKey, Entry> = {
       qa('otherMachine', 'Does it happen on other computers or for other users too?', 'האם זה קורה גם במחשבים אחרים או אצל משתמשים אחרים?'),
     ],
     checks: [
-      q('Ask for the exact Office and Windows version and bitness (in Excel: File → Account → About Excel).', 'בקש את גרסת ה-Office וה-Windows המדויקות וה-32/64 ביט (באקסל: קובץ ← חשבון ← אודות Excel).'),
-      q('Try a smaller export (filter to fewer rows); if that works, the size of the export is the trigger.', 'נסה ייצוא קטן יותר (סנן לפחות שורות); אם זה עובד, גודל הייצוא הוא הגורם.'),
-      q('Compare with a computer where the export works: Office version and bitness, and whether Excel opens normally on its own.', 'השווה למחשב שבו הייצוא עובד: גרסת Office ו-32/64 ביט, והאם אקסל נפתח כרגיל בפני עצמו.'),
+      {
+        ...q('Ask for the exact Office and Windows version and bitness (in Excel: File → Account → About Excel).', 'בקש את גרסת ה-Office וה-Windows המדויקות וה-32/64 ביט (באקסל: קובץ ← חשבון ← אודות Excel).'),
+        where: { en: 'In Excel: File → Account → About Excel.', he: 'באקסל: קובץ ← חשבון ← אודות Excel.' },
+        expect: {
+          en: 'A window with the Excel version and build; the end of that line says 32-bit or 64-bit.',
+          he: 'חלון עם הגרסה וה-Build של אקסל; בסוף השורה כתוב 32-bit או 64-bit.',
+        },
+      },
+      {
+        ...q('Try a smaller export (filter to fewer rows); if that works, the size of the export is the trigger.', 'נסה ייצוא קטן יותר (סנן לפחות שורות); אם זה עובד, גודל הייצוא הוא הגורם.'),
+        expect: {
+          en: 'Small export works, full one fails: the number of rows is the trigger, so export in parts or narrow the filter.',
+          he: 'ייצוא קטן עובד והמלא נכשל: מספר השורות הוא הגורם, ולכן מייצאים בחלקים או מצמצמים את הסינון.',
+        },
+      },
+      {
+        ...q('Compare with a computer where the export works: Office version and bitness, and whether Excel opens normally on its own.', 'השווה למחשב שבו הייצוא עובד: גרסת Office ו-32/64 ביט, והאם אקסל נפתח כרגיל בפני עצמו.'),
+        expect: {
+          en: 'A different Office version or bitness is the likely cause. If Excel does not open normally even on its own, it is an Office problem for IT.',
+          he: 'גרסת Office או 32/64 ביט שונים הם הסיבה הסבירה. אם אקסל לא נפתח כרגיל גם בפני עצמו, זו בעיית Office שעוברת ל-IT.',
+        },
+      },
+    ],
+    terms: [
+      { term: { en: '32-bit / 64-bit (bitness)', he: '32/64 ביט' }, meaning: { en: 'The two editions of Office; which one is installed can matter when another program hands it data.', he: 'שתי המהדורות של Office; איזו מהן מותקנת יכול להשפיע כשתוכנה אחרת מעבירה אליה נתונים.' } },
+      { term: { en: 'Workstation', he: 'עמדה' }, meaning: { en: 'The user’s computer, where Priority and Office run.', he: 'המחשב של המשתמש, שבו רצים Priority ו-Office.' } },
+      { term: { en: 'Filter', he: 'סינון' }, meaning: { en: 'Conditions that limit which rows the screen shows, and so which rows are exported.', he: 'תנאים שמגבילים אילו שורות המסך מציג, ולכן אילו שורות מיוצאות.' } },
     ],
   },
   other: {
